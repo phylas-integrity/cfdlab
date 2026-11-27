@@ -1,0 +1,63 @@
+{
+ "phase": "11",
+ "sha": "ef345aa0cf67d906fc6011f9c072255b70e89278",
+ "time": "2026-11-27T00:28:24.176731+00:00",
+ "results": [
+  {
+   "id": "P11-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/ad/test_taylor.py tests/ad/test_dot_product.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................................................................ [ 51%]\n.....................................................................    [100%]\n141 passed in 1048.33s (0:17:28)"
+  },
+  {
+   "id": "P11-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/ad/test_closed_form.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "............................                                             [100%]\n28 passed in 73.66s (0:01:13)"
+  },
+  {
+   "id": "P11-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/ad/test_checkpoint_memory.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".........................                                                [100%]\n25 passed in 36.03s"
+  },
+  {
+   "id": "P11-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/ad/test_continuous_adjoint.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...                                                                      [100%]\n3 passed in 14.64s"
+  },
+  {
+   "id": "P11-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/ad/test_steady_ift.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".....                                                                    [100%]\n5 passed in 34.18s"
+  },
+  {
+   "id": "P11-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/uq/test_pce_mc.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".....                                                                    [100%]\n5 passed in 16.86s"
+  },
+  {
+   "id": "P11-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/uq/test_laplace_sbc.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "....                                                                     [100%]\n4 passed in 24.40s"
+  },
+  {
+   "id": "P11-C08",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/uq/test_ensembles.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...........                                                              [100%]\n11 passed in 33.72s"
+  }
+ ]
+}

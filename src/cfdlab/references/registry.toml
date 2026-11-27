@@ -1,0 +1,646 @@
+# Reference registry (KICKOFF Appendix G). Phase 0 seed: every entry UNVERIFIED.
+# Only the provenance-auditor sets status = "VERIFIED", with a verbatim quote and locator
+# read from the primary source. Values recalled from memory are never entered.
+# Where a value is derived analytically, the entry records the derivation and the source
+# equation number instead of a number.
+
+[toro2009_table4_1]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Toro, Riemann Solvers and Numerical Methods for Fluid Dynamics, 3rd ed., Springer 2009"
+locator = "Table 4.1 (initial states, tests 1-5)"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route (docs/design/phase-03.md section 13; docs/decisions/gates.md rule 2), attempted 2026-11-20 by the provenance-auditor. No value entered; nothing filled from memory or from secondary sources. Locator hint (TOC only): the 3rd-edition table of contents (Springer extras file 9783540252023-t1.pdf) puts "4.3.3 Numerical Tests" on p. 129, so the table is expected on pp. 129-130; the table itself was not seen.
+(1) Author and publisher pages: Springer Extra Materials Archive https://extras.springer.com/?query=978-3-540-25202-3 -> download /downloads/sgw-extras/2009/978-3-540-49834-6 (zip, 200 OK) holds only the ch. 2 sample chapter (c1), the 3rd-ed. preface (p1) and the TOC (t1); no ch. 4, no test data. link.springer.com/book/10.1007/b79761 links only that archive. Toro's university pages: www.ing.unitn.it/~toroe (Wayback 2014 books.html, read) lists the book with store links only, no test data; current host does not resolve. Toro's II i-Math School course, Malaga 2010 (edanya.uma.es/NSPDE, ef toro): 3-RSs.pdf and "lab session.pdf" read; the lab session lists a six-test set for the Godunov/FORCE codes (Test 1 "Modified Sod", ... "Stationary Contact 2") with a single input file shown and no star values, and does not identify it as Table 4.1, so it cannot verify the table; practicas.zip 404. numerica.co.uk is now an unrelated accounting firm (Wayback CDX).
+(2) arXiv and open copies: Toro, Muller and Siviglia, arXiv:2005.04898 (Table 4) and Toro and Tokareva, arXiv:2412.03522 (Table 1), both read: each prints a seven-test set with exact u* and p*, attributed to Toro et al. 2020, not to the book; neither paper says it reprints the book's Table 4.1 and the book table could not be seen to compare, so neither verifies it. Web searches for an author-posted ch. 4 or "4.3.3 Numerical Tests" text found only secondary copies (Zou lecture notes at pas.rochester.edu, SWIFT code, Athena pages, other papers quoting Toro); these are not primary and were not used.
+(3) Previews: Springer page-one preview of 10.1007/b79761_4 (3rd ed.) covers pp. 115-116 only (2 pages); full chapter PDF paywalled (redirects to the chapter landing page). 2nd ed. (10.1007/978-3-662-03915-1_4) and 1st ed. (10.1007/978-3-662-03490-3_4) previews: 2 pages each, no Table 4. Google Books: 3rd-ed. eBook volume SqEjX0um8o0C is "view_partial" (hardcover ofxFnwEACAAJ is no-preview), but search-inside and page requests were refused (books.googleapis.com 429 daily quota; books.google.com 429 and CAPTCHA redirect; output=text 403). archive.org: only riemannsolversnu0000toro (2009), access-restricted, is_printdisabled (borrow-only), so it does not count.
+(4) Einfeldt, Munz, Roe and Sjogreen 1991, doi:10.1016/0021-9991(91)90211-3 (test-2 row only): closed access (Crossref license Elsevier TDM user license only; Semantic Scholar isOpenAccess false; OpenAlex oa_status closed, no repository copy); ScienceDirect 403. Substitute key einfeldt1991_123_problem therefore not added.
+Outcome: rule 2 failure branch; the conductor blocks P03-C01 and P03-C07 (kind reference)."""
+
+[toro2009_table4_2]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Toro, Riemann Solvers and Numerical Methods for Fluid Dynamics, 3rd ed., Springer 2009"
+locator = "Table 4.2 (exact star p and u, tests 1-5)"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route (docs/design/phase-03.md section 13; docs/decisions/gates.md rule 2), attempted 2026-11-20 by the provenance-auditor, with the same sources and outcomes as toro2009_table4_1 (see its notes): (1) the Springer extras zip for 978-3-540-49834-6 holds only ch. 2, the preface and the TOC; Toro's unitn pages (Wayback) and the Malaga 2010 course files print no star values for the book's tests. (2) arXiv:2005.04898 (Table 4) and arXiv:2412.03522 (Table 1), both by Toro, print exact u* and p* for a seven-test set that neither paper identifies as the book's Table 4.1/4.2 (no book copy to compare), so they do not verify Table 4.2; only secondary copies of the book's values were found and none was used. (3) The Springer previews of ch. 4 (3rd, 2nd, 1st ed.) are 2 pages each (pp. 115-116 in the 3rd ed.); section 4.3.3 "Numerical Tests" starts on p. 129 per the TOC. Google Books (SqEjX0um8o0C, partial view) refused every request (429, CAPTCHA, 403). archive.org copy is borrow-only (is_printdisabled). (4) Einfeldt et al. 1991 does not apply to Table 4.2 (star values) and is closed access anyway. The location of the star values in Table 4.2 (not a neighbouring table) could not be confirmed. band_kind left at the seed value; set it to "proposed" (Q3 ruling) when the key is VERIFIED.
+Outcome: rule 2 failure branch; the conductor blocks P03-C01 (kind reference)."""
+
+[hairer_wanner_rk4_imag_limit]
+value = 2.8284271247461903
+band = 0.0
+band_kind = "derived"
+units = ""
+method = "derived"
+source = "Hairer and Wanner, Solving Ordinary Differential Equations II, 2nd ed., Springer 1996, doi:10.1007/978-3-642-05221-7"
+locator = "Sect. IV.2, Theorem 2.2, p. 16 (stability function of an explicit order-p, p-stage RK method; RK4 stability polynomial)"
+quote = "Source formula (HW II Thm 2.2, p. 16, read 2026-11-18, verbatim): \"If the Runge-Kutta method is of order p, then R(z) = 1 + z + z^2/2! + ... + z^p/p! + O(z^{p+1}).\" The stability function of an explicit s-stage method is a polynomial of degree at most s, so for s = p = 4 the O(z^5) term vanishes and R(z) = 1 + z + z^2/2 + z^3/6 + z^4/24 exactly. Derivation (SymPy, exact): with z = i y, y real, |R(iy)|^2 - 1 = y^6 (y^2 - 8) / 576, so |R(iy)| <= 1 iff y^2 <= 8, i.e. the imaginary-axis stability limit is |y| <= 2 sqrt(2) = 2.8284271247461903."
+status = "VERIFIED"
+notes = """VERIFIED by derivation under the human standing rule 1 (2026-11-19, docs/decisions/gates.md): the value follows analytically from a formula read in the primary source. tests/unit/time/test_stability.py derives 2 sqrt(2) itself (SymPy root of |R(iy)|^2 - 1, then bisection on the RK4 stepper) and never reads this stored number. History: 2026-11-18 the page stating the imaginary-axis interval was not readable online (Springer preview stops at p. 16; unige 403; Tuebingen refused; Google Books 429; archive.org print-disabled); only secondary sources quoted ~2.83."""
+
+# Split key (docs/design/phase-05.md section 12, build step P, 2026-11-20): free-free leaves VERIFIED by
+# derivation (rule 1); rigid-rigid leaves under rule 2. Ra = g alpha dT d^3 / (kappa nu); k = horizontal
+# wavenumber times the layer depth d.
+[chandrasekhar1961_ra_c.free_free]
+value = 657.5113644795165
+band = 0.0
+band_kind = "derived"
+units = "dimensionless (Rayleigh number g alpha dT d^3 / (kappa nu))"
+method = "derived"
+source = "Rayleigh, On convection currents in a horizontal layer of fluid, when the higher temperature is on the under side, Phil. Mag. (6) 32 (1916) 529-546; reprinted in Scientific Papers vol. VI (Cambridge 1920), paper 412, pp. 432-446 (read: archive.org item scientificpapers06rayliala, PDF sha256 4951b8b47962642c9f6f75bf2b3fb71b0e13bf27efae3552e3140c14d7980368, PDF pages 460-461). Chandrasekhar, Hydrodynamic and Hydromagnetic Stability, Oxford 1961, ch. II (free-free dispersion relation) could not be read."
+locator = "Rayleigh 1916, Scientific Papers VI, paper 412, pp. 440-441, eqs. (39)-(44): instability condition beta' gamma (l^2 + m^2) > kappa nu sigma^3 with sigma = l^2 + m^2 + s^2, s = pi/zeta (two free boundaries, w = d^2w/dz^2 = theta = 0); equivalently Chandrasekhar 1961 ch. II free-free dispersion relation Ra = (pi^2 + k^2)^3 / k^2"
+quote = "Derivation: (SymPy 1.14.0, exact) R(k) = (pi^2 + k^2)^3 / k^2, k > 0; solve(diff(R, k), k) = [sqrt(2)*pi/2]; R(sqrt(2) pi/2) = 27*pi**4/4 = 657.5113644795165; d2R/dk2 at the minimizer = 36 pi^2 > 0 (minimum). R(k) is Rayleigh's eq. (39) at equality made dimensionless: Ra = beta' gamma zeta^4/(kappa nu), k^2 = (l^2 + m^2) zeta^2, s = pi/zeta. Source formula (Rayleigh 1916, Scientific Papers VI pp. 440-441, read from the page images 2026-11-20, verbatim): \"There is a positive root only when beta' gamma (l^2 + m^2) > kappa nu sigma^3. ....(39)\" ... \"sigma = 3s^2/2, l^2 + m^2 = 1/2 s^2, ....(42) and beta' gamma = 27 kappa nu s^4/4. ....(43)\" ... \"The condition of instability when l, m, and s are all unrestricted is accordingly beta' gamma > 27 pi^4 kappa nu / (4 zeta^4). ....(44)\" (Greek letters and exponents transliterated). Rayleigh's own (42)-(44) agree with the SymPy result."
+status = "VERIFIED"
+notes = """VERIFIED by derivation under the human standing rule 1 (docs/decisions/gates.md) by the provenance-auditor, 2026-11-20. tests/validation/boussinesq/test_rb_onset.py (P05-C11) derives the value itself and never reads this stored number. Chandrasekhar 1961 tried: archive.org items hydrodynamichydr0000chan (1981 Dover), bwb_Y0-BUJ-099 (1961) and plasmaphysicshyd0000chan are access-restricted (borrow only); Google Books API 429 (daily quota). Rayleigh 1916 was read instead (contract names it): archive.org scientificpapers06rayliala (public domain, full view); the djvu OCR text garbles (42)-(43), so pages 440-441 were rendered (pdftoppm, PDF pages 460-461) and read from the images."""
+
+[chandrasekhar1961_ra_c.free_free_k]
+value = 2.221441469079183
+band = 0.0
+band_kind = "derived"
+units = "dimensionless (horizontal wavenumber times layer depth)"
+method = "derived"
+source = "Rayleigh, On convection currents in a horizontal layer of fluid, when the higher temperature is on the under side, Phil. Mag. (6) 32 (1916) 529-546; reprinted in Scientific Papers vol. VI (Cambridge 1920), paper 412, pp. 432-446 (read: archive.org item scientificpapers06rayliala, PDF sha256 4951b8b47962642c9f6f75bf2b3fb71b0e13bf27efae3552e3140c14d7980368, PDF pages 460-461). Chandrasekhar, Hydrodynamic and Hydromagnetic Stability, Oxford 1961, ch. II (free-free dispersion relation) could not be read."
+locator = "Rayleigh 1916, Scientific Papers VI, paper 412, pp. 440-441, eqs. (39)-(42): minimizing wavenumber l^2 + m^2 = s^2/2 with s = pi/zeta; equivalently Chandrasekhar 1961 ch. II free-free dispersion relation Ra = (pi^2 + k^2)^3 / k^2"
+quote = "Derivation: (SymPy 1.14.0, exact) R(k) = (pi^2 + k^2)^3 / k^2, k > 0; solve(diff(R, k), k) = [sqrt(2)*pi/2], i.e. k_c = pi/sqrt(2) = 2.221441469079183; d2R/dk2 there = 36 pi^2 > 0 (minimum), R(k_c) = 27 pi^4/4. Source formula (Rayleigh 1916, Scientific Papers VI pp. 440-441, read from the page images 2026-11-20, verbatim): \"There is a positive root only when beta' gamma (l^2 + m^2) > kappa nu sigma^3. ....(39)\" ... \"sigma = 3s^2/2, l^2 + m^2 = 1/2 s^2, ....(42)\" with \"The smallest value of s is pi/zeta\", so k^2 = (l^2 + m^2) zeta^2 = pi^2/2 (Greek letters and exponents transliterated)."
+status = "VERIFIED"
+notes = """VERIFIED by derivation under rule 1 by the provenance-auditor, 2026-11-20; same sources and attempts as chandrasekhar1961_ra_c.free_free. The test derives the value and never reads it."""
+
+[chandrasekhar1961_ra_c.rigid_rigid]
+value = nan
+band = nan
+band_kind = "proposed"
+units = "dimensionless (Rayleigh number g alpha dT d^3 / (kappa nu))"
+source = "Chandrasekhar, Hydrodynamic and Hydromagnetic Stability, Oxford 1961; cross-check Reid and Harris, Phys. Fluids 1 (1958) 102, doi:10.1063/1.1705871"
+locator = "Chandrasekhar 1961 ch. II, table of critical Rayleigh numbers and wavenumbers (both boundaries rigid); table and page not seen"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route (docs/decisions/gates.md), provenance-auditor 2026-11-20; nothing filled from memory or secondary sources. Band when verified: 1 percent of the value, proposed from the criterion (contract section 10 P05-C11); the conductor sets it by amendment. Tried: (1) Chandrasekhar 1961: archive.org advancedsearch finds hydrodynamichydr0000chan (1981), bwb_Y0-BUJ-099 (1961) and plasmaphysicshyd0000chan, all access-restricted (borrow only, not readable here); Google Books API 429 (daily quota). (2) Reid and Harris 1958: OpenAlex oa_status closed, no repository copy; pubs.aip.org 403. (3) Rayleigh 1916 (read for the free-free leaves) treats only the free-free case and says the rigid case \"entails much complication\" (p. 439), so it gives no rigid value. Outcome: rule 2 failure branch; P05-C11 is blocked with kind reference while this leaf is UNVERIFIED (the free-free test still runs)."""
+
+[chandrasekhar1961_ra_c.rigid_rigid_k]
+value = nan
+band = nan
+band_kind = "proposed"
+units = "dimensionless (horizontal wavenumber times layer depth)"
+source = "Chandrasekhar, Hydrodynamic and Hydromagnetic Stability, Oxford 1961; cross-check Reid and Harris, Phys. Fluids 1 (1958) 102, doi:10.1063/1.1705871"
+locator = "Chandrasekhar 1961 ch. II, table of critical Rayleigh numbers and wavenumbers (both boundaries rigid); table and page not seen"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route, provenance-auditor 2026-11-20; same attempts and outcome as chandrasekhar1961_ra_c.rigid_rigid (Chandrasekhar 1961 copies borrow-only, Google Books 429, Reid and Harris 1958 closed and AIP 403)."""
+
+[orszag1971_re_c]
+value = 5772.22
+band = 0.005
+band_kind = "published"
+units = ""
+method = "tabulated"
+source = "Orszag, Accurate solution of the Orr-Sommerfeld stability equation, J. Fluid Mech. 50(4) (1971) 689-703, doi:10.1017/S0022112071002842"
+locator = "Abstract (article abstract as published, read on the Cambridge Core page the DOI resolves to: https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/accurate-solution-of-the-orrsommerfeld-stability-equation/39D4D85F9939CC4E2F4A7EF127DFB046); critical Reynolds number, plane Poiseuille flow"
+quote = "The method is applied to the stability of plane Poiseuille flow; it is found that the critical Reynolds number is 5772·22."
+status = "VERIFIED"
+notes = """VERIFIED under the human standing rule 2 (docs/decisions/gates.md; docs/design/phase-06.md section 11) by the provenance-auditor, 2026-11-20. The quote is the article's own abstract, read on the publisher page the DOI resolves to (HTTP 200, citation_abstract metadata and abstract div agree); "5772·22" uses the journal's decimal middle dot, i.e. 5772.22. Band: half a unit of the last printed digit (5772.22 stands for [5772.215, 5772.225]); the source states no uncertainty, so the band is the printed precision (section 17 item 9: precision 1e-2 is coarser than 1e-3). The full text (pp. 689-703) was not readable: the Cambridge Core PDF link (citation_pdf_url) returns the HTML access page; no author or institutional copy was found (web search 2026-11-20; a Scribd upload was not used, it is neither). The abstract does not state the Reynolds-number definition or alpha_c; the test derives those conventions itself."""
+
+# Split key (docs/design/phase-05.md section 12, build step P, 2026-11-20). When VERIFIED, each leaf becomes a CSV
+# data file src/cfdlab/references/data/ghia1982_<leaf>.csv (columns y,u or x,v; header records the printed
+# decimals q_i) with its sha256. All four leaves are UNVERIFIED: no open copy of the article was found.
+[ghia1982.re100_u]
+value = nan
+band = nan
+band_kind = "proposed"
+units = "dimensionless (u / U_lid at y / L along the vertical centerline)"
+source = "Ghia, Ghia and Shin, High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method, J. Comput. Phys. 48 (1982) 387-411, doi:10.1016/0021-9991(82)90058-4"
+locator = "Table I (u-velocity along the vertical line through the geometric center of the cavity), column Re = 100; not seen"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route (docs/decisions/gates.md), provenance-auditor 2026-11-20; nothing filled from memory or from secondary copies. Band: V&V20 proposed (contract D2), formula fixed in section 10 P05-C07. Tried: (1) Publisher: ScienceDirect pii 0021999182900584 403; Crossref license Elsevier TDM user license only; api.elsevier.com full text needs an API key (400 without). (2) Open copies: OpenAlex oa_status closed, any_repository_has_fulltext false; CiteSeerX 10.1.1.413.9651 PDF 404 (redirects to a Wayback 404). (3) Author reports: DTIC ADA126405 and ADA135762 (apps.dtic.mil) 403; the Wayback copy of www.dtic.mil/.../a126405.pdf (Ghia and Ghia, AFOSR report AFL 82-8-65, Aug. 1982, read) only summarizes the cavity work (Fig. 6, contour-value Table 1 at Re 10000) and prints no centerline tables; a126405 is not the article. (4) Web search found only Scribd uploads and a GitHub gist of values (secondary, not used). Outcome: rule 2 failure branch; P05-C07 is blocked with kind reference while any ghia1982 leaf is UNVERIFIED. Phase 08 step P re-try (provenance-auditor 2026-11-26, docs/design/phase-08.md section 11), routes not tried in Phase 05: (5) NASA NTRS API: 70 records for Ghia, none the JCP article; the two nearest (19860036291 "Multi-grid technique for the solution of incompressible Navier-Stokes equations", 1984, and 19840066325 "On numerical simulation of viscous flows", 1983, K. N. Ghia and U. Ghia) are citation-only (downloadsAvailable false) and are not the article. (6) arXiv API (au:Ghia AND ti:cavity): 0 hits. (7) Unpaywall: is_oa false, has_repository_copy false; Semantic Scholar openAccessPdf CLOSED. (8) Wayback: the 2023-04-06 snapshot of the ScienceDirect article page is the abstract and "Purchase PDF" page only; the CDX index (CiteULike file ghia_82_high.pdf named on BibSonomy) was offline. (9) Authors' institutional pages (University of Cincinnati): a web search found no author copy; MaRDI portal Publication:1839127 is metadata only. Only Scribd uploads and a GitHub gist were found again (secondary, not used). Outcome: still rule 2 failure; P08-C08 is reference-blocked while any ghia1982 leaf is UNVERIFIED."""
+
+[ghia1982.re100_v]
+value = nan
+band = nan
+band_kind = "proposed"
+units = "dimensionless (v / U_lid at x / L along the horizontal centerline)"
+source = "Ghia, Ghia and Shin, High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method, J. Comput. Phys. 48 (1982) 387-411, doi:10.1016/0021-9991(82)90058-4"
+locator = "Table II (v-velocity along the horizontal line through the geometric center of the cavity), column Re = 100; not seen"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route, provenance-auditor 2026-11-20; same attempts and outcome as ghia1982.re100_u (ScienceDirect 403, OpenAlex closed, CiteSeerX 404, DTIC 403 and the archived AFOSR report has no centerline tables). Phase 08 step P re-try 2026-11-26 (NTRS, arXiv, Unpaywall, Semantic Scholar, Wayback, author pages): no open copy; see ghia1982.re100_u."""
+
+[ghia1982.re1000_u]
+value = nan
+band = nan
+band_kind = "proposed"
+units = "dimensionless (u / U_lid at y / L along the vertical centerline)"
+source = "Ghia, Ghia and Shin, High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method, J. Comput. Phys. 48 (1982) 387-411, doi:10.1016/0021-9991(82)90058-4"
+locator = "Table I (u-velocity along the vertical line through the geometric center of the cavity), column Re = 1000; not seen"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route, provenance-auditor 2026-11-20; same attempts and outcome as ghia1982.re100_u. Phase 08 step P re-try 2026-11-26 (NTRS, arXiv, Unpaywall, Semantic Scholar, Wayback, author pages): no open copy; see ghia1982.re100_u."""
+
+[ghia1982.re1000_v]
+value = nan
+band = nan
+band_kind = "proposed"
+units = "dimensionless (v / U_lid at x / L along the horizontal centerline)"
+source = "Ghia, Ghia and Shin, High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method, J. Comput. Phys. 48 (1982) 387-411, doi:10.1016/0021-9991(82)90058-4"
+locator = "Table II (v-velocity along the horizontal line through the geometric center of the cavity), column Re = 1000; not seen"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route, provenance-auditor 2026-11-20; same attempts and outcome as ghia1982.re100_u. Phase 08 step P re-try 2026-11-26 (NTRS, arXiv, Unpaywall, Semantic Scholar, Wayback, author pages): no open copy; see ghia1982.re100_u."""
+
+# New key (docs/design/phase-05.md section 12): independent Re 1000 centerline data for u_ref in P05-C07 (not a
+# reference key of P05-C07; no band of its own). UNVERIFIED: u_ref is the half-digit term only.
+[botella_peyret1998.re1000_u]
+value = nan
+band = nan
+band_kind = "proposed"
+units = "dimensionless (u / U_lid along the vertical centerline)"
+source = "Botella and Peyret, Benchmark spectral results on the lid-driven cavity flow, Comput. Fluids 27 (1998) 421-433, doi:10.1016/S0045-7930(98)00002-4"
+locator = "Re 1000 vertical-centerline u table; table number and tabulated points not seen"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route, provenance-auditor 2026-11-20; nothing filled from memory or secondary sources. No band of its own (contract section 12). Tried: (1) Publisher: Crossref license Elsevier TDM user license only; api.elsevier.com full text needs an API key (400 without). (2) Open copies: OpenAlex oa_status closed, no repository full text; CiteSeerX 10.1.1.454.2675 PDF 404; HAL API search (authLastName Botella, title lid-driven cavity) 0 hits; a CORE link (core.ac.uk/download/145235701.pdf) returned by a web search is 403 to scripted and WebFetch access, so its identity was not confirmed and it was not used. Outcome: per contract section 10 P05-C07, u_ref uses the half-digit term only; P05-C07 is not blocked by this key."""
+
+[botella_peyret1998.re1000_v]
+value = nan
+band = nan
+band_kind = "proposed"
+units = "dimensionless (v / U_lid along the horizontal centerline)"
+source = "Botella and Peyret, Benchmark spectral results on the lid-driven cavity flow, Comput. Fluids 27 (1998) 421-433, doi:10.1016/S0045-7930(98)00002-4"
+locator = "Re 1000 horizontal-centerline v table; table number and tabulated points not seen"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route, provenance-auditor 2026-11-20; same attempts and outcome as botella_peyret1998.re1000_u."""
+
+# Split keys (docs/design/phase-05.md section 12, build step P, 2026-11-20). value = midpoint and band = half-width
+# of the published "lower bound" / "upper bound" rows. Read in the authors' text "Benchmark Computations of Laminar
+# Flow Around a Cylinder" (M. Schafer and S. Turek, with support by F. Durst, E. Krause and R. Rannacher; Heidelberg
+# preprint version, 20 pp.), PDF at https://www2.karlin.mff.cuni.cz/~hron/NMMO403/dfg_benchmark_results.pdf
+# (downloaded 2026-11-20, sha256 e020ab261b2d3a0675edb89c9c5af8b1383ee0584d89f12e3a7dce988be5465b). The Springer
+# chapter (doi:10.1007/978-3-322-89849-4_39) is closed, so its page and table numbers were not compared.
+[schafer_turek1996_2d1.c_d]
+value = 5.58
+band = 0.01
+band_kind = "published"
+units = "dimensionless (c_D = 2 F_D / (rho U_mean^2 D))"
+method = "tabulated"
+source = "Schafer and Turek, Benchmark computations of laminar flow around a cylinder, in Flow Simulation with High-Performance Computers II, Notes Numer. Fluid Mech. 52 (1996) 547-566, doi:10.1007/978-3-322-89849-4_39; read in the authors' preprint text, https://www2.karlin.mff.cuni.cz/~hron/NMMO403/dfg_benchmark_results.pdf"
+locator = "Table 3 'Results for steady test case 2D-1' (preprint p. 12), last two rows 'lower bound' and 'upper bound', column cD"
+quote = "Table 3: Results for steady test case 2D-1 ... columns: Unknowns cD cL La dP ... \"lower bound 5.5700 0.0104 0.0842 0.1172\" / \"upper bound 5.5900 0.0110 0.0852 0.1176\". Section 4: \"In the last row of each table estimated intervals for the 'exact' results are indicated (as suggested by the authors on the basis of the obtained solutions).\" (dP stands for the Delta P column.)"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20. Interval [5.5700, 5.5900] -> value 5.58, band 0.01 (published). Featflow route tried first as the contract asks: www.featflow.de fails the TLS handshake (SEC_E_ILLEGAL_MESSAGE) and http redirects to it; the TU Dortmund mirror https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark1_re20.html (read) prints no bounds table, only spectral reference values attributed to Nabh 1998 ("C_D = 5.57953523384", "C_L = 0.010618948146"), which lie inside the 1996 intervals (consistency check, not the verified value). Original-paper routes: wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf and .txt 404; Springer chapter closed (OpenAlex closed). The read copy is the authors' own text (title page with author affiliations, Erlangen and Heidelberg) hosted on a Charles University course page, not a re-tabulation."""
+
+[schafer_turek1996_2d1.c_l]
+value = 0.0107
+band = 0.0003
+band_kind = "published"
+units = "dimensionless (c_L = 2 F_L / (rho U_mean^2 D))"
+method = "tabulated"
+source = "Schafer and Turek, Benchmark computations of laminar flow around a cylinder, in Flow Simulation with High-Performance Computers II, Notes Numer. Fluid Mech. 52 (1996) 547-566, doi:10.1007/978-3-322-89849-4_39; read in the authors' preprint text, https://www2.karlin.mff.cuni.cz/~hron/NMMO403/dfg_benchmark_results.pdf"
+locator = "Table 3 'Results for steady test case 2D-1' (preprint p. 12), last two rows 'lower bound' and 'upper bound', column cL"
+quote = "Table 3: Results for steady test case 2D-1 ... columns: Unknowns cD cL La dP ... \"lower bound 5.5700 0.0104 0.0842 0.1172\" / \"upper bound 5.5900 0.0110 0.0852 0.1176\". Section 4: \"In the last row of each table estimated intervals for the 'exact' results are indicated (as suggested by the authors on the basis of the obtained solutions).\""
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20. Interval [0.0104, 0.0110] -> value 0.0107, band 0.0003 (published). Same sources and attempts as schafer_turek1996_2d1.c_d; Featflow's Nabh 1998 value 0.010618948146 lies inside the interval."""
+
+[schafer_turek1996_2d2.c_d_max]
+value = 3.23
+band = 0.01
+band_kind = "published"
+units = "dimensionless (c_D = 2 F_D / (rho U_mean^2 D)), maximum over one period"
+method = "tabulated"
+source = "Schafer and Turek, Benchmark computations of laminar flow around a cylinder, in Flow Simulation with High-Performance Computers II, Notes Numer. Fluid Mech. 52 (1996) 547-566, doi:10.1007/978-3-322-89849-4_39; read in the authors' preprint text, https://www2.karlin.mff.cuni.cz/~hron/NMMO403/dfg_benchmark_results.pdf"
+locator = "Table 4 'Results for time-periodic test case 2D-2' (preprint p. 13), last two rows 'lower bound' and 'upper bound', column cDmax"
+quote = "Table 4: Results for time-periodic test case 2D-2 ... columns: Unknowns (Space, Time) cDmax cLmax St dP ... \"lower bound 3.2200 0.9900 0.2950 2.4600\" / \"upper bound 3.2400 1.0100 0.3050 2.5000\". Section 4: \"In the last row of each table estimated intervals for the 'exact' results are indicated (as suggested by the authors on the basis of the obtained solutions).\""
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20. Interval [3.2200, 3.2400] -> value 3.23, band 0.01 (published). Featflow 2D-2 page (TU Dortmund mirror, dfg_benchmark2_re100.html, read) prints per-level results, not bounds; its 2014 official data (media/dfg_bench2new_2d/20141124_dfg_bench2_official.zip, sha256 08db59605b2f60efc512d2bbc79628ea5d1cc720c0986938a16920884a0215be) give max c_D 3.2273925778 (bdforces_q2_lv6_dt4), inside the interval. Other attempts as schafer_turek1996_2d1.c_d."""
+
+[schafer_turek1996_2d2.c_l_max]
+value = nan
+band = nan
+band_kind = "published"
+units = "dimensionless (c_L = 2 F_L / (rho U_mean^2 D)), maximum over one period"
+source = "Schafer and Turek, Benchmark computations of laminar flow around a cylinder, in Flow Simulation with High-Performance Computers II, Notes Numer. Fluid Mech. 52 (1996) 547-566, doi:10.1007/978-3-322-89849-4_39; read in the authors' preprint text, https://www2.karlin.mff.cuni.cz/~hron/NMMO403/dfg_benchmark_results.pdf"
+locator = "Table 4 'Results for time-periodic test case 2D-2' (preprint p. 13), last two rows 'lower bound' and 'upper bound', column cLmax"
+quote = ""
+status = "UNVERIFIED"
+notes = """Left UNVERIFIED by the provenance-auditor, 2026-11-20, because the primary sources disagree (agent rule: CONFLICT; the Phase 0 seed test admits only VERIFIED or seed-state UNVERIFIED leaves, so the conflict is recorded here and the conductor rules). Source A, Schafer and Turek 1996 Table 4 (preprint p. 13, read): "lower bound 3.2200 0.9900 0.2950 2.4600" / "upper bound 3.2400 1.0100 0.3050 2.5000" (columns cDmax cLmax St dP), i.e. cLmax in [0.99, 1.01] (midpoint 1.00, half-width 0.01). Source B, the Featflow official 2D-2 benchmark data (Turek's group), TU Dortmund mirror https://wwwold.mathematik.tu-dortmund.de/~featflow/media/dfg_bench2new_2d/20141124_dfg_bench2_official.zip (sha256 08db59605b2f60efc512d2bbc79628ea5d1cc720c0986938a16920884a0215be, Q2/P1disc, 'higher-order line integration', 'of higher quality'): max of column 5 (vert, c_L) = 0.98657070159 (lv6_dt4), 0.98633407886 (lv6_dt2), 0.98619484017 (lv5_dt4); the same page's table prints max(C_L) 0.9859 at level 6, k = 1/200. Both lie below the 1996 lower bound 0.99 (|min C_L| = 1.0213, also outside). Same c_L definition (C_L = 2 F_L / (U_mean^2 L), U_mean = 1, L = 0.1) on both pages. P05-C09 (gpu) stays blocked by this leaf until the conductor rules on which source and band to use."""
+
+[schafer_turek1996_2d2.st]
+value = 0.3
+band = 0.005
+band_kind = "published"
+units = "dimensionless (St = D f / U_mean)"
+method = "tabulated"
+source = "Schafer and Turek, Benchmark computations of laminar flow around a cylinder, in Flow Simulation with High-Performance Computers II, Notes Numer. Fluid Mech. 52 (1996) 547-566, doi:10.1007/978-3-322-89849-4_39; read in the authors' preprint text, https://www2.karlin.mff.cuni.cz/~hron/NMMO403/dfg_benchmark_results.pdf"
+locator = "Table 4 'Results for time-periodic test case 2D-2' (preprint p. 13), last two rows 'lower bound' and 'upper bound', column St"
+quote = "Table 4: Results for time-periodic test case 2D-2 ... columns: Unknowns (Space, Time) cDmax cLmax St dP ... \"lower bound 3.2200 0.9900 0.2950 2.4600\" / \"upper bound 3.2400 1.0100 0.3050 2.5000\". Section 2: \"The Strouhal number is defined as St = Df/U, where f is the frequency of separation.\""
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20. Interval [0.2950, 0.3050] -> value 0.300, band 0.005 (published). The Featflow 2D-2 page prints St 0.30188 at level 6 (k = 1/200), inside the interval. Other attempts as schafer_turek1996_2d1.c_d."""
+
+# Split key (docs/design/phase-05.md section 12, build step P, 2026-11-20). Read in the open-access article PDF
+# https://comptes-rendus.academie-sciences.fr/mecanique/item/10.1016/j.crme.2008.02.004.pdf (downloaded 2026-11-20,
+# 7 pages, sha256 5e38ae30fa0bc1c788fa1f021cbb85f85ff17fff81f0078efb43154e76372c29). The source states no
+# uncertainty: band_kind = "proposed", band = nan until the conductor's amendment / decision D2 sets it.
+[ouertatani2008_nu.ra1e4]
+value = 2.1581
+band = nan
+band_kind = "proposed"
+units = "dimensionless (mean Nusselt number Nu_H through the hot bottom wall)"
+method = "tabulated"
+source = "Ouertatani, Ben Cheikh, Ben Beya and Lili, Numerical simulation of two-dimensional Rayleigh-Benard convection in an enclosure, C. R. Mecanique 336 (2008) 464-470, doi:10.1016/j.crme.2008.02.004, https://comptes-rendus.academie-sciences.fr/mecanique/item/10.1016/j.crme.2008.02.004.pdf"
+locator = "Table 5 'Benchmark solutions for 10^3 <= Ra <= 10^6' (p. 470), row Ra = 10^4, column NuH"
+quote = "Table 5 / Benchmark solutions for 10^3 <= Ra <= 10^6 / Ra NuH NuC umax vmax / ... 10^4 2.1581 2.1580 0.25228 0.26369 / 10^5 3.9103 3.9103 0.34434 0.37569 ... Text: \"we report in Table 5 our benchmark solutions ... The table summarizes the mean Nusselt numbers NuH and NuC through the hot and the cold wall\"."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20 (pdftotext -raw and -layout of p. 470 agree on the row order). Band: proposed (source states none); the conductor sets it (D2, contract section 10 P05-C12). Grid for Table 5: 256 x 256 non-uniform (text: \"the 256^2 grid is fine enough\"; conclusion \"A relatively fine grid corresponding to 256^2 nodes was selected\")."""
+
+[ouertatani2008_nu.ra1e5]
+value = 3.9103
+band = nan
+band_kind = "proposed"
+units = "dimensionless (mean Nusselt number Nu_H through the hot bottom wall)"
+method = "tabulated"
+source = "Ouertatani, Ben Cheikh, Ben Beya and Lili, Numerical simulation of two-dimensional Rayleigh-Benard convection in an enclosure, C. R. Mecanique 336 (2008) 464-470, doi:10.1016/j.crme.2008.02.004, https://comptes-rendus.academie-sciences.fr/mecanique/item/10.1016/j.crme.2008.02.004.pdf"
+locator = "Table 5 'Benchmark solutions for 10^3 <= Ra <= 10^6' (p. 470), row Ra = 10^5, column NuH"
+quote = "Table 5 / Benchmark solutions for 10^3 <= Ra <= 10^6 / Ra NuH NuC umax vmax / ... 10^4 2.1581 2.1580 0.25228 0.26369 / 10^5 3.9103 3.9103 0.34434 0.37569 ..."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20. Band: proposed (source states none); the conductor sets it. Equals the 256 x 256 row of Table 2 (3.9103)."""
+
+[ouertatani2008_nu.table2_ra1e5_n32]
+value = 3.8971
+band = nan
+band_kind = "proposed"
+units = "dimensionless (mean Nusselt number Nu_H through the hot bottom wall), Ra = 1e5, Pr = 0.71"
+method = "tabulated"
+source = "Ouertatani, Ben Cheikh, Ben Beya and Lili, Numerical simulation of two-dimensional Rayleigh-Benard convection in an enclosure, C. R. Mecanique 336 (2008) 464-470, doi:10.1016/j.crme.2008.02.004, https://comptes-rendus.academie-sciences.fr/mecanique/item/10.1016/j.crme.2008.02.004.pdf"
+locator = "Table 2 'Convergence of umax, vmax and NuH with grid refinement' (p. 467), row 32 x 32, column NuH"
+quote = "Table 2 / Convergence of umax, vmax and NuH with grid refinement / Grid size umax vmax NuH / 32 x 32 0.3419 0.3714 3.8971 / 64 x 64 0.3438 0.3748 3.9072 / 128 x 128 0.3442 0.3756 3.9097 / 256 x 256 0.3443 0.3756 3.9103. Text (p. 466): \"a series of trial calculations for the case Ra = 10^5 and Pr = 0.71 were conducted for different non-uniform grid distributions, i.e., 32^2, 64^2, 128^2 and 256^2. Table 2 shows the convergence\"."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20 (used for u_ref in P05-C12). Band: proposed (source states none); the conductor sets it."""
+
+[ouertatani2008_nu.table2_ra1e5_n64]
+value = 3.9072
+band = nan
+band_kind = "proposed"
+units = "dimensionless (mean Nusselt number Nu_H through the hot bottom wall), Ra = 1e5, Pr = 0.71"
+method = "tabulated"
+source = "Ouertatani, Ben Cheikh, Ben Beya and Lili, Numerical simulation of two-dimensional Rayleigh-Benard convection in an enclosure, C. R. Mecanique 336 (2008) 464-470, doi:10.1016/j.crme.2008.02.004, https://comptes-rendus.academie-sciences.fr/mecanique/item/10.1016/j.crme.2008.02.004.pdf"
+locator = "Table 2 'Convergence of umax, vmax and NuH with grid refinement' (p. 467), row 64 x 64, column NuH"
+quote = "Table 2 / Convergence of umax, vmax and NuH with grid refinement / Grid size umax vmax NuH / 32 x 32 0.3419 0.3714 3.8971 / 64 x 64 0.3438 0.3748 3.9072 / 128 x 128 0.3442 0.3756 3.9097 / 256 x 256 0.3443 0.3756 3.9103"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20. Band: proposed (source states none); the conductor sets it."""
+
+[ouertatani2008_nu.table2_ra1e5_n128]
+value = 3.9097
+band = nan
+band_kind = "proposed"
+units = "dimensionless (mean Nusselt number Nu_H through the hot bottom wall), Ra = 1e5, Pr = 0.71"
+method = "tabulated"
+source = "Ouertatani, Ben Cheikh, Ben Beya and Lili, Numerical simulation of two-dimensional Rayleigh-Benard convection in an enclosure, C. R. Mecanique 336 (2008) 464-470, doi:10.1016/j.crme.2008.02.004, https://comptes-rendus.academie-sciences.fr/mecanique/item/10.1016/j.crme.2008.02.004.pdf"
+locator = "Table 2 'Convergence of umax, vmax and NuH with grid refinement' (p. 467), row 128 x 128, column NuH"
+quote = "Table 2 / Convergence of umax, vmax and NuH with grid refinement / Grid size umax vmax NuH / 32 x 32 0.3419 0.3714 3.8971 / 64 x 64 0.3438 0.3748 3.9072 / 128 x 128 0.3442 0.3756 3.9097 / 256 x 256 0.3443 0.3756 3.9103"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20. Band: proposed (source states none); the conductor sets it."""
+
+[ouertatani2008_nu.table2_ra1e5_n256]
+value = 3.9103
+band = nan
+band_kind = "proposed"
+units = "dimensionless (mean Nusselt number Nu_H through the hot bottom wall), Ra = 1e5, Pr = 0.71"
+method = "tabulated"
+source = "Ouertatani, Ben Cheikh, Ben Beya and Lili, Numerical simulation of two-dimensional Rayleigh-Benard convection in an enclosure, C. R. Mecanique 336 (2008) 464-470, doi:10.1016/j.crme.2008.02.004, https://comptes-rendus.academie-sciences.fr/mecanique/item/10.1016/j.crme.2008.02.004.pdf"
+locator = "Table 2 'Convergence of umax, vmax and NuH with grid refinement' (p. 467), row 256 x 256, column NuH"
+quote = "Table 2 / Convergence of umax, vmax and NuH with grid refinement / Grid size umax vmax NuH / 32 x 32 0.3419 0.3714 3.8971 / 64 x 64 0.3438 0.3748 3.9072 / 128 x 128 0.3442 0.3756 3.9097 / 256 x 256 0.3443 0.3756 3.9103"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20. Band: proposed (source states none); the conductor sets it."""
+
+# Split key (docs/design/phase-06.md section 11): one leaf per P06-C09 assertion, each with its own band.
+# Common source: the reference file spectral_Re1600_512.gdiag (https://cfd.ku.edu/hiocfd/spectral_Re1600_512.gdiag,
+# sha256 60bfeaee2dd32de1b9e7171c70cf3774b6053d82a785d526c055547a0757017a, 2002 lines, downloaded 2026-11-20),
+# described in HiOCFD problem C3.5 section 9 (https://cfd.ku.edu/hiocfd/case_c3.5.pdf). The HOW4 case page
+# https://how4.cenaero.be/content/bs1-dns-taylor-green-vortex-re1600 and its BS1_TaylorGreenVortexRe1600.pdf
+# (sha256 ae0d22813d70e3e762ed9c9f43686dd793f8fd49d12e6aced2ae8f90375181d1) define the case but link no data file
+# and print no peak values. No source states a band: band_kind = "proposed", band = nan until the conductor's
+# amendment entry sets it (nan fails assert_within_band, so nothing passes on an unset band).
+[hiocfd_tgv1600.series]
+band = nan
+band_kind = "proposed"
+units = "dimensionless (t in t_c = L/V0; eps = -dEk/dt scaled by rho0, V0, L)"
+method = "tabulated"
+data = "data/hiocfd_tgv1600_series.csv"
+sha256 = "867702de5fda736d5e39b36e5c6f8f21ef3eb3e34c3dba64e8fc2f284a9fb6c9"
+source = "HiOCFD workshop problem C3.5 (Taylor-Green vortex Re = 1600), UCL dealiased pseudo-spectral DNS on 512^3, file spectral_Re1600_512.gdiag, https://cfd.ku.edu/hiocfd/spectral_Re1600_512.gdiag"
+locator = "spectral_Re1600_512.gdiag, all 2000 data rows (t = 0.0 to 19.99, step 0.01), columns 1 (Time) and 3 (Dissipation rate -dE/dt); C3.5 section 9 'Reference data'"
+quote = "File header: \"# Spectral code - 512*512*512\" / \"# Time  -  Energy  -  Dissipation rate (-dE/dt) - Enstrophy\"; first row \"0.0 0.125 0.00046874284 0.375\". C3.5 section 9: \"These results have been grid-converged on a 512^3 grid\" ... \"spectral Re1600 512.gdiag provides the evolution of dimensionless values of Ek, eps = -dEk/dt and E.\" (C3.5 superscript and Greek letter rendered as ^3 and eps)"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20. The CSV copies columns 1 and 3 of the file as printed strings (no reformatting), with a # provenance header; np.loadtxt gives a (2000, 2) array. Band: proposed (source states none); the conductor adds the amendment entry with the series band."""
+
+[hiocfd_tgv1600.peak_dissipation]
+value = 0.012857528187
+band = nan
+band_kind = "proposed"
+units = "dimensionless (eps = -dEk/dt scaled by rho0, V0, L)"
+method = "tabulated"
+source = "HiOCFD workshop problem C3.5 (Taylor-Green vortex Re = 1600), UCL dealiased pseudo-spectral DNS on 512^3, file spectral_Re1600_512.gdiag, https://cfd.ku.edu/hiocfd/spectral_Re1600_512.gdiag"
+locator = "spectral_Re1600_512.gdiag, maximum row of column 3 (Dissipation rate -dE/dt): data row at t = 8.97 (file line 900); no source prints the peak as a scalar"
+quote = "Maximum row of the file: \"8.97 0.0867895646809 0.012857528187 10.2861271303\" (columns Time, Energy, Dissipation rate (-dE/dt), Enstrophy); neighbours \"8.96 0.0869181382534 0.012856792911 10.285530757\" and \"8.98 0.0866609876896 0.012857444413 10.2860690874\"."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20: maximum of column 3 over all 2000 rows, read from the file. Consistency: the central difference of column 2 at t = 8.97 gives -dEk/dt = 0.01285752819. The peak is sampled on the file's 0.01 time grid. Band: proposed (source states none); the conductor adds the amendment entry."""
+
+[hiocfd_tgv1600.peak_time]
+value = 8.97
+band = nan
+band_kind = "proposed"
+units = "dimensionless (t / t_c, t_c = L/V0)"
+method = "tabulated"
+source = "HiOCFD workshop problem C3.5 (Taylor-Green vortex Re = 1600), UCL dealiased pseudo-spectral DNS on 512^3, file spectral_Re1600_512.gdiag, https://cfd.ku.edu/hiocfd/spectral_Re1600_512.gdiag"
+locator = "spectral_Re1600_512.gdiag, column 1 (Time) of the maximum row of column 3 (file line 900); no source prints the peak time as a scalar (the BS1 case PDF says only that the maximum occurs at t ~ 8 t_c)"
+quote = "Maximum row of the file: \"8.97 0.0867895646809 0.012857528187 10.2861271303\" (columns Time, Energy, Dissipation rate (-dE/dt), Enstrophy)."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-20. Time resolution of the file is 0.01, so the peak time is known only to the sampling grid (neighbouring rows differ by < 1e-6 in eps). Band: proposed (source states none); the conductor adds the amendment entry."""
+
+# Split key (split-key rule; human ruling docs/decisions/references.md "P04-C10 reference", Phase 04 amendment 10):
+# one leaf per P04-C10 comparison, pattern of hiocfd_tgv1600. Common source: the reference that HiOCFD problem C3.5
+# (https://cfd.ku.edu/hiocfd/case_c3.5.pdf, sha256 8497332831fef0ab04d9e394d114a97e2db4ceccc1c998cbc46cd677fde9909e)
+# names in section 9 for its M0 = 0.10 compressible case: the UCL spectral 512^3 file spectral_Re1600_512.gdiag
+# (https://cfd.ku.edu/hiocfd/spectral_Re1600_512.gdiag), read from https://cfd.ku.edu/hiocfd/data.tgz (sha256
+# e479672283b56166c5884dfb849cda80b9d2d63f8abc419073d97827010dc54a; member sha256
+# 8e01c0024ae2dde20df8dc77a20fa7fb41c3abef2fc528a2ac684afed96d6429, 2002 lines, LF, no CR). Columns 1 and 3 of all
+# 2000 rows match data/hiocfd_tgv1600_series.csv string for string. band = nan, band_kind = "proposed": the band is
+# computed in the test from the measured Ma^2 term (1.5 g_peak), not stored here.
+[tgv_compressible_reference.series]
+band = nan
+band_kind = "proposed"
+units = "dimensionless (t in t_c = L/V0; Ek and eps = -dEk/dt scaled by rho0, V0, L); incompressible reference for the M0 = 0.10 case"
+method = "tabulated"
+data = "data/tgv_compressible_reference_series.csv"
+sha256 = "b7604a12a366d2d287d98da8d4f37213620c23f1acb7b2f9dfd3d266b4fa461a"
+rows = 2000
+source = "HiOCFD workshop problem C3.5 (Taylor-Green vortex Re = 1600; compressible variant M0 = 0.10), https://cfd.ku.edu/hiocfd/case_c3.5.pdf, section 9 reference: UCL dealiased pseudo-spectral DNS on 512^3, file spectral_Re1600_512.gdiag, https://cfd.ku.edu/hiocfd/spectral_Re1600_512.gdiag"
+locator = "spectral_Re1600_512.gdiag, all 2000 data rows (file lines 3 to 2002, t = 0.0 to 19.99, step 0.01), columns 1 (Time), 2 (Energy) and 3 (Dissipation rate -dE/dt); C3.5 section 9 'Reference data'; M0 from C3.5 section 3 'Flow Conditions'"
+quote = "C3.5 section 9: \"The results will be compared to a reference incompressible flow solution.\" ... \"spectral Re1600 512.gdiag provides the evolution of dimensionless values of Ek, eps = -dEk/dt and E.\" C3.5 section 3: \"The Mach number used is small enough that the solutions obtained for the velocity and pressure fields are indeed very close to those obtained assuming an incompressible flow: M0 = V0/c0 = 0.10\". File header: \"# Spectral code - 512*512*512\" / \"# Time  -  Energy  -  Dissipation rate (-dE/dt) - Enstrophy\"; first row \"0.0 0.125 0.00046874284 0.375\"; last row \"19.99 0.0215673592481 0.001873496392 1.49879524842\". (C3.5 fraction, superscript and Greek letter rendered as V0/c0, ^3 and eps)"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-24, under the human ruling of 2026-11-23 (docs/decisions/references.md "P04-C10 reference"; docs/decisions/phase04-contract-amendments.md item 10): tgv_compressible_reference is the reference C3.5 section 9 names, the incompressible spectral solution; the compressibility gap is measured in the test (checks (b), (c)), not absorbed into the band. The CSV copies columns 1, 2 and 3 of the file as printed strings (no reformatting), with a # provenance header; np.loadtxt(delimiter=",") gives a (2000, 3) array. Supersedes the UNVERIFIED rule-2 route of 2026-11-23 (DeBonis NASA/TM-2013-217850, HiOCFD pages, HOW4 BS1, HOW5 WS1, arXiv 1609.01277: no tabulated compressible E_k(t) reference found). Band: proposed; computed in the test as 1.5 g_peak from the measured Ma^2 term."""
+
+[tgv_compressible_reference.peak_dissipation]
+value = 0.012857528187
+band = nan
+band_kind = "proposed"
+units = "dimensionless (eps = -dEk/dt scaled by rho0, V0, L); incompressible reference for the M0 = 0.10 case"
+method = "tabulated"
+source = "HiOCFD workshop problem C3.5 (Taylor-Green vortex Re = 1600; compressible variant M0 = 0.10), https://cfd.ku.edu/hiocfd/case_c3.5.pdf, section 9 reference: UCL dealiased pseudo-spectral DNS on 512^3, file spectral_Re1600_512.gdiag, https://cfd.ku.edu/hiocfd/spectral_Re1600_512.gdiag"
+locator = "spectral_Re1600_512.gdiag, maximum row of column 3 (Dissipation rate -dE/dt) over all 2000 data rows: data row at t = 8.97 (file line 900); C3.5 section 9 'Reference data'; no source prints the peak as a scalar"
+quote = "C3.5 section 9: \"The results will be compared to a reference incompressible flow solution.\" C3.5 section 3: \"The Mach number used is small enough that the solutions obtained for the velocity and pressure fields are indeed very close to those obtained assuming an incompressible flow: M0 = V0/c0 = 0.10\". Maximum row of the file: \"8.97 0.0867895646809 0.012857528187 10.2861271303\" (columns Time, Energy, Dissipation rate (-dE/dt), Enstrophy); neighbours \"8.96 0.0869181382534 0.012856792911 10.285530757\" and \"8.98 0.0866609876896 0.012857444413 10.2860690874\"."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-24, under the human ruling of 2026-11-23 (docs/decisions/references.md "P04-C10 reference"; Phase 04 amendment 10): maximum of column 3 over all 2000 rows, read from the file; equals hiocfd_tgv1600.peak_dissipation (same file). Sampled on the file's 0.01 time grid. Band: proposed; computed in the test as 1.5 g_peak from the measured Ma^2 term."""
+
+[tgv_compressible_reference.peak_time]
+value = 8.97
+band = nan
+band_kind = "proposed"
+units = "dimensionless (t / t_c, t_c = L/V0); incompressible reference for the M0 = 0.10 case"
+method = "tabulated"
+source = "HiOCFD workshop problem C3.5 (Taylor-Green vortex Re = 1600; compressible variant M0 = 0.10), https://cfd.ku.edu/hiocfd/case_c3.5.pdf, section 9 reference: UCL dealiased pseudo-spectral DNS on 512^3, file spectral_Re1600_512.gdiag, https://cfd.ku.edu/hiocfd/spectral_Re1600_512.gdiag"
+locator = "spectral_Re1600_512.gdiag, column 1 (Time) of the maximum row of column 3 (file line 900); C3.5 section 9 'Reference data'; no source prints the peak time as a scalar"
+quote = "C3.5 section 9: \"The results will be compared to a reference incompressible flow solution.\" C3.5 section 3: \"The Mach number used is small enough that the solutions obtained for the velocity and pressure fields are indeed very close to those obtained assuming an incompressible flow: M0 = V0/c0 = 0.10\". Maximum row of the file: \"8.97 0.0867895646809 0.012857528187 10.2861271303\" (columns Time, Energy, Dissipation rate (-dE/dt), Enstrophy)."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-24, under the human ruling of 2026-11-23 (docs/decisions/references.md "P04-C10 reference"; Phase 04 amendment 10). Time resolution of the file is 0.01, so the peak time is known only to the sampling grid (neighbouring rows differ by < 1e-6 in eps). Band: proposed; computed in the test from the measured Ma^2 term."""
+
+[zhong1996_solcx.solcx]
+value = 6.26791937e-4
+band = nan
+band_kind = "published"
+units = "dimensionless (vertical velocity u_y at (x, y) = (0.25, 0.5), unit box, unit viscosity left of the jump)"
+method = "derived"
+source = "Zhong, Analytic solutions for Stokes' flow with lateral variations in viscosity, Geophys. J. Int. 124(1) (1996) 18-28, doi:10.1111/j.1365-246X.1996.tb06349.x (Crossref: Geophysical Journal International; the seed string 'Phys. Earth Planet. Inter.' was wrong); Duretz, May, Gerya and Tackley, Discretization errors and free surface stabilization in the finite difference and marker-in-cell method for applied geodynamics: A numerical study, Geochem. Geophys. Geosyst. 12(7) (2011), doi:10.1029/2011GC003567 (read: open copy ETH Research Collection doi:10.3929/ethz-c-000038797, PDF sha256 3a72c55dba7daa52329f335cfe23c80923d51854051b9322452a8021dfe00a75)"
+locator = "Duretz et al. 2011 section 4.1.1, p. 11 of 26, eqs. (36)-(38): Omega = [0, 1] x [0, 1], free slip on all sides, F = (0, -sin(pi y) cos(pi x))^T, eta = 1 for 0 <= x <= 0.5 and 10^6 for 0.5 < x <= 1; Zhong 1996 section 2, p. 20, eq. (25): single-mode buoyancy delta rho(x', z') = -sin(k_z z') cos(k_x x') with k_x = m pi/L, solved by the propagator (Green's function) method of section 2"
+quote = "Derivation: (mpmath 1.3.0 at 40 digits, cfdlab.verification.exact.stokes.solcx_solution(eta_ratio=1e6, x_jump=0.5).derivation.fields_mp) Equation -div(2 eta eps(u)) + grad p = F, div u = 0 on [0, 1]^2, free slip. Ansatz u = (U(x) cos(pi y), V(x) sin(pi y)), p = P(x) cos(pi y); continuity gives V = -U'/pi. In each constant-viscosity half eta (U'''' - 2 pi^2 U'' + pi^4 U) = pi^2 sin(pi x), so U = (a + b x) e^{pi x} + (c + d x) e^{-pi x} + sin(pi x)/(4 pi^2 eta) and P = eta (U''' - pi^2 U')/pi^2 + cos(pi x)/pi. Eight conditions fix the eight coefficients: U = U'' = 0 at x = 0 and x = 1 (free slip), and continuity of U, U', eta (U'' + pi^2 U) (shear traction) and eta (U''' - 3 pi^2 U') (normal traction) at x = 1/2; mpmath.lu_solve. Result u_y(0.25, 0.5) = 0.000626791937295840153129026410125 (40-digit run 2026-11-23), printed 6.26791937e-4; the float64 evaluation gives 6.267919372958344e-4. Source text (Duretz et al. 2011 p. 11, read from the rendered page): \"F = (0, - sin(pi y) cos(pi x))^T. (36)\" ... \"rho(x, y) = sin(pi y) cos(pi x). (37)\" ... \"eta(x, y) = { 1, if 0 <= x <= 0.5; 10^6, if 0.5 < x <= 1. (38)\" ... \"A complete description of the analytic solution is provided by Zhong [1996].\" Zhong 1996 p. 20: \"Solutions with single-mode driving forces are more suitable for studying the mode-coupling effects due to lateral variations in viscosity. Suppose that delta rho(x', z') = - sin(k_z z') cos(k_x x'), (25) where k_x = m pi/L\" (Greek letters transliterated)."
+status = "VERIFIED"
+notes = """VERIFIED by derivation under rule 1 (docs/decisions/gates.md; docs/design/phase-07.md section 11) by the provenance-auditor, 2026-11-23. tests/verification/fem/test_solcx.py (P07-C06) derives its expected fields itself and never reads this entry; band = nan is unused. Sources read: Duretz et al. 2011 open copy (ETH Research Collection, via the DSpace REST API bitstream; the handle page answered HTTP 429/500 and Wiley pdfdirect 403), p. 11 of 26 rendered at 150 dpi, eqs. (36)-(40); Zhong 1996 PDF served by the OUP article page (sha256 c3e521b7daf762abd8cb4a0b4f931ae9465ab691fa744ca688431cf2e430f2de), p. 20 rendered, eqs. (22)-(25). Discrepancy recorded: the ASPECT manual SolCx page (documentation text only, no code read) states the same viscosity law (1 for x_1 <= 0.5, 10^6 for x_1 > 0.5) but prints the density as rho(x) = sin(pi x_1) cos(pi x_2), with x and y swapped relative to Duretz eq. (37) rho = sin(pi y) cos(pi x) and the single-mode form of Zhong eq. (25); this entry follows the primary sources."""
+
+[zhong1996_solcx.solkz]
+value = -2.46460045e-6
+band = nan
+band_kind = "published"
+units = "dimensionless (vertical velocity u_y at (x, y) = (0, 0.5), unit box, eta(0) = 1)"
+method = "derived"
+source = "Duretz, May, Gerya and Tackley, Geochem. Geophys. Geosyst. 12(7) (2011), doi:10.1029/2011GC003567 (read: open copy ETH Research Collection doi:10.3929/ethz-c-000038797, PDF sha256 3a72c55dba7daa52329f335cfe23c80923d51854051b9322452a8021dfe00a75); Revenaugh and Parsons, Dynamic topography and gravity anomalies for fluid layers whose viscosity varies exponentially with depth, Geophys. J. Int. 90(2) (1987) 349-368, doi:10.1111/j.1365-246X.1987.tb00731.x (the exponential-viscosity solution Duretz cites)"
+locator = "Duretz et al. 2011 section 4.1.2, p. 11 of 26, eqs. (39)-(40): Omega = [0, 1] x [0, 1], free slip, F = (0, -sin(2y) cos(3 pi x))^T, eta(y) = exp(2By), viscosity contrast 10^6; Revenaugh and Parsons 1987 section 2, p. 351, eqs. (4)-(7): eta(z) = eta_0 exp(gamma z), the stream-function equation with the 2 gamma and gamma^2 terms, and its horizontal Fourier transform (a constant-coefficient fourth-order ODE per wavenumber after division by eta)"
+quote = "Derivation: (mpmath 1.3.0 at 40 digits, SymPy 1.14.0 for the ODE coefficients, cfdlab.verification.exact.stokes.solkz_solution(contrast=1e6).derivation.fields_mp) Equation -div(2 eta eps(u)) + grad p = F, div u = 0 on [0, 1]^2, free slip, eta = exp(2 B y) with exp(2B) = 10^6 (B = ln(10^6)/2). Ansatz u = (U(y) sin(k x), V(y) cos(k x)), k = 3 pi, p = P(y) cos(k x); continuity gives U = -V'/k and P = (2 eta k^2 U - (eta (U' - k V))')/k. The y-momentum divided by eta is the constant-coefficient ODE V''''/k^2 + (4B/k^2) V''' + (4B^2/k^2 - 2) V'' - 4B V' + (4B^2 + k^2) V = -sin(2y) e^{-2By}. V = sum_j c_j e^{lam_j y} + a_+ e^{mu_+ y} + a_- e^{mu_- y}, lam_j the roots of the characteristic quartic L (mpmath.polyroots), mu_pm = -2B pm 2i, a_+ = -1/(2i L(mu_+)), a_- = 1/(2i L(mu_-)); V = V'' = 0 at y = 0, 1 fix the c_j (complex mpmath.lu_solve), real part taken. Result u_y(0, 0.5) = -0.00000246460044877099816319037321614 (40-digit run 2026-11-23), printed -2.46460045e-6; the float64 evaluation gives -2.464600448770998e-6. Source text (Duretz et al. 2011 p. 11, read from the rendered page): \"F = (0, - sin(2y) cos(3 pi x))^T. (39)\" ... \"eta(y) = exp(2By) (40) with the parameter B controlling the magnitude of the overall viscosity variation. Here we choose B such that over the vertical extend of the domain we have viscosity contrast of Delta eta* = 10^6.\" Revenaugh and Parsons 1987 p. 351: \"eta(z) = eta_0 exp(gamma z), (4)\" ... \"nabla^4 psi + 2 gamma nabla^2 (d psi/dz) + gamma^2 [d^2 psi/dz^2 - d^2 psi/dx^2] = rho_0 g alpha (dT/dx) eta^-1. (5)\" (Greek letters and operators transliterated)."
+status = "VERIFIED"
+notes = """VERIFIED by derivation under rule 1 (docs/decisions/gates.md; docs/design/phase-07.md section 11) by the provenance-auditor, 2026-11-23. tests/verification/fem/test_solcx.py (P07-C06) derives its expected fields itself and never reads this entry; band = nan is unused. Sources read: Duretz et al. 2011 open copy p. 11 of 26 (rendered, eqs. (39)-(40)); Revenaugh and Parsons 1987 PDF served by the OUP article page (sha256 898921d29a99acac828f586bd92dfb7b65d11764bb4e5eac0d8e20c446a0dafb), pp. 350-351 rendered, section 2 eqs. (1)-(7). Revenaugh and Parsons measure z positive downward and force with a temperature anomaly; the SolKz problem here (y upward, density forcing of Duretz eq. (39)) takes only the structure (exponential viscosity, constant-coefficient ODE per horizontal wavenumber) from them."""
+
+[turek_hron2006_csm]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Turek and Hron, Lecture Notes Comput. Sci. Eng. 53 (2006)"
+locator = "benchmark tables"
+quote = ""
+status = "UNVERIFIED"
+notes = ""
+
+[turek_hron2006_cfd]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Turek and Hron, Lecture Notes Comput. Sci. Eng. 53 (2006)"
+locator = "benchmark tables"
+quote = ""
+status = "UNVERIFIED"
+notes = ""
+
+[turek_hron2006_fsi1]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Turek and Hron, Lecture Notes Comput. Sci. Eng. 53 (2006)"
+locator = "benchmark tables"
+quote = ""
+status = "UNVERIFIED"
+notes = ""
+
+[turek_hron2006_fsi2]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Turek and Hron, Lecture Notes Comput. Sci. Eng. 53 (2006)"
+locator = "benchmark tables"
+quote = ""
+status = "UNVERIFIED"
+notes = ""
+
+[turek_hron2006_fsi3]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Turek and Hron, Lecture Notes Comput. Sci. Eng. 53 (2006)"
+locator = "benchmark tables"
+quote = ""
+status = "UNVERIFIED"
+notes = ""
+
+[ginzburg_trt_magic]
+value = 0.1875
+band = nan
+band_kind = "published"
+units = ""
+method = "derived"
+source = "Ginzburg, Verhaeghe and d'Humieres, Study of simple hydrodynamic solutions with the two-relaxation-times lattice Boltzmann scheme, Commun. Comput. Phys. 3 (2008) 519-581, doi:10.4208/cicp.2008.v3.p519 (read: open publisher PDF, https://www.global-sci.com/cicp/article/view/5526, galley 10990, 63 pp., sha256 728f950730c4f5ea58281f76bae31599ed455664a55cebaf5514ed3527300446); companion for the TRT parametrization: Ginzburg, Verhaeghe and d'Humieres, Commun. Comput. Phys. 3 (2008) 427-478, doi:10.4208/cicp.2008.v3.p427"
+locator = "Sect. 2.4 (p. 530 eqs. 2.21-2.22, Lambda_eo = 3 delta_q^2/4 for links normal to the wall; p. 532 eq. 2.31, H_qeff^2 - H_delta^2 = -4 delta_q^2 + (16/3) Lambda_qeo for CLI/MGLI with delta_q = r_q, and the sentence 'For the bounce-back, these solutions apply with delta_q = 1/2'); p. 523 eq. 2.2, Lambda_e = -(1/2 + 1/lambda_e), Lambda_o = -(1/2 + 1/lambda_o), Lambda_eo = Lambda_e Lambda_o"
+quote = "Derivation: (SymPy 1.14.0, exact rationals, 2026-11-26) bounce-back link distance delta = 1/2, links normal to the wall (Theta_q = 1, so Lambda_qeo = Lambda_eo by eq. 2.29). (1) Eq. 2.31: solve(-4 (1/2)^2 + (16/3) L, L) = [3/16], i.e. H_eff = H exactly at Lambda_eo = 3/16. (2) Eq. 2.22: 3 (1/2)^2 / 4 = 3/16; eq. 2.21 at Theta_q = 1, delta_q = 1/2: 3 (1/4) / (2 (3 - 1)) = 3/16. (3) Uniform slip of the parabola for any Lambda (with g = 8 nu u_max / H^2): g (H_eff^2 - H^2)/(8 nu) = u_max (16 L - 3)/(3 H^2) = u_max (16 L/3 - 1)/H^2, zero at L = 3/16. Value 3/16 = 0.1875. Source text (read from the page images, pp. 530 and 532): p. 530 \"Lambda_eo = 3 delta_q^2 / 4, alpha = 0 deg, Theta_q = 1, for all q in Pi^(u), (2.22)\"; p. 532 \"CLI,MGLI(alpha^(u)): H_qeff^2 - H_delta^2 = -4 delta_q^2 + 16/3 Lambda_qeo, if delta_q = r_q, 0 <= delta_q <= 1. (2.31) As expected, H_qeff becomes equal to H_q when Lambda_eo is selected with relation (2.21). ... The 'magic' values are then given by relations (2.22) and (2.23), respectively. For the bounce-back, these solutions apply with delta_q = 1/2 and reduce to the early obtained results\" (Greek letters and sub/superscripts transliterated)."
+status = "VERIFIED"
+notes = """VERIFIED by derivation under rule 1 (docs/decisions/gates.md; docs/design/phase-08.md section 11, build step P) by the provenance-auditor, 2026-11-26. tests/verification/lbm/test_poiseuille.py (P08-C04) derives Lambda* = 3/16 and the slip law itself and never reads this entry; band = nan and band_kind are unused. Source read: the publisher's open galley PDF of 2008b (pdftotext for the text layer, which drops Greek letters; equations read from page images of pp. 523, 530, 531, 532 rendered at 130 dpi). The seed locator 'magic parameter for exact Poiseuille' is replaced by the equation locators above."""
+
+[johnson1985_hertz]
+value = 2.8682656991953315
+band = nan
+band_kind = "published"
+units = "dimensionless (contact time t_c for m* = R* = E* = v0 = 1)"
+method = "derived"
+source = "Hertz, Ueber die Beruehrung fester elastischer Koerper, J. reine angew. Math. 92 (1882) 156-171, doi:10.1515/crll.1882.92.156 (read: open copy at the Goettingen digitization centre GDZ, PPN243919689_0092); seed citation Johnson, Contact Mechanics, CUP 1985, doi:10.1017/CBO9781139171731 (not read, no open copy)"
+locator = "Hertz 1882 p. 160 (abbreviation vartheta = 2(1+theta)/(K(1+2 theta))), p. 166 (spheres: a^3 = 3p(vartheta_1+vartheta_2)/(16(rho_1+rho_2)), alpha = 3p(vartheta_1+vartheta_2)/(16a)), p. 167 (theta = 1: K = 3/8 of the modulus, vartheta = 32/9 of its reciprocal), p. 169 (impact: pressure k_2 alpha^{3/2}, energy integral alpha'^2 - alpha_0'^2 + (4/5) k_1 k_2 alpha^{5/2} = 0, alpha_m = (5 alpha_0'^2/(4 k_1 k_2))^{2/5}), p. 170 (contact time T = 2 eta alpha_m/alpha_0', eta = int_0^1 d eps/sqrt(1 - eps^{5/2}) = 1,4716)"
+quote = "Derivation: (SymPy 1.14.0, mpmath 1.3.0 at 30 digits, 2026-11-24) (1) Elastic constants: Hertz p. 160 uses Kirchhoff's K and theta (Lame mu = K, lambda = 2 K theta) and vartheta = 2(1+theta)/(K(1+2 theta)); SymPy gives vartheta - 4(1-nu^2)/E = 0, and at theta = 1 K/E = 3/8 and vartheta E = 32/9, matching Hertz p. 167. So vartheta_1 + vartheta_2 = 4/E* with 1/E* = (1-nu_1^2)/E_1 + (1-nu_2^2)/E_2, and rho_1 + rho_2 = 1/R*. (2) Force law: from Hertz p. 166, a^3 = 3 p R*/(4 E*) and alpha = 3 p/(4 E* a); solving for p gives p = (4/3) E* sqrt(R*) alpha^{3/2}, i.e. Hertz's k_2 = k_H = (4/3) E* sqrt(R*) (SymPy residual 0). (3) Energy: with k_1 = 1/m* (Hertz p. 169, da' = -k_1 dJ), Hertz's integral alpha'^2 - alpha_0'^2 + (4/5) k_1 k_2 alpha^{5/2} = 0 is m* v^2/2 + (2/5) k_H delta^{5/2} = m* v0^2/2, so delta_max = alpha_m = (5 v0^2/(4 k_1 k_2))^{2/5} = (15 m* v0^2/(16 E* sqrt(R*)))^{2/5} (residual 0). (4) Contact time: t_c = 2 (delta_max/v0) int_0^1 (1 - s^{5/2})^{-1/2} ds (Hertz p. 170, T = 2 eta alpha_m/alpha_0'); with u = s^{5/2} the integral is (2/5) B(2/5, 1/2) = Gamma(2/5) Gamma(1/2)/((5/2) Gamma(9/10)) = 1.47163759216235232869089365004, mpmath quadrature 1.47163759216235231976337287405 (Hertz prints 1,4716). Result for m* = R* = E* = v0 = 1: delta_max = 0.974514960229047287058599939090, t_c = 2.86826569919533138223670043085, printed 2.868266; float64 2.8682656991953315. Source text (Hertz 1882, read from the GDZ page images, German): p. 169 \"Dieser ist aber gleich k_2 alpha^{3/2}, wo k_2 eine aus dem Vorigen zu bestimmende Constante ist\" ... \"alpha'^2 - alpha_0'^2 + 4/5 k_1 k_2 alpha^{5/2} = 0, welche Gleichung nichts anderes ist, als die der Erhaltung der Energie.\" ... \"so ist alpha_m = (5 alpha_0'^2/(4 k_1 k_2))^{2/5}\"; p. 170 \"sonach ist die Dauer der Beruehrung oder die Stosszeit T = 2 int_0^{alpha_m} d alpha/sqrt(alpha_0'^2 - 4/5 k_1 k_2 alpha^{5/2}) = 2 eta (25/(16 alpha_0' k_1^2 k_2^2))^{1/5} = 2 eta alpha_m/alpha_0', wenn eta = int_0^1 d eps/sqrt(1 - eps^{5/2}) = 1,4716 ist.\" (Greek letters, roots and umlauts transliterated)"
+status = "VERIFIED"
+notes = """VERIFIED by derivation under rule 1 (docs/decisions/gates.md; docs/design/phase-09.md section 11) by the provenance-auditor, 2026-11-24. tests/verification/dem/test_hertz.py (P09-C07) derives delta_max and t_c itself and never reads this entry; band = nan is unused. Source read: Hertz 1882 via GDZ (https://gdz.sub.uni-goettingen.de/id/PPN243919689_0092; METS LOG_0007 'Ueber die Beruehrung fester elastischer Koerper', PHYS_0161 to PHYS_0176 = pp. 156-171); page images at 1000 px read for pp. 160, 166, 167, 169, 170 (sha256 of the JPEGs: p. 160 4cc88f5589a1b7039ca16b435737734dca17ceebb29bf46c69b3563869eb0edc, p. 166 bab8b2619e4ab63e172cd9e989486cef666d5e6ca568cbca20ae3421e0077797, p. 167 56f85b0e40b7e8c386eaf4620f7515faf519597f9120901fa6fa309074b2bed9, p. 169 f3cb5674f183c566aab8131a920f6ef630efda8771882506d3ec50d90f073b0c, p. 170 233ede582b400f4f3cc3b8c1e925cd736b345f19954236cd520d5e175493bf4a). Johnson 1985 (the seed citation) was not read: no open copy found (archive.org search none); every formula above comes from Hertz, so it is not needed. Hertz's k_1 for two free bodies in central impact is 1/M + 1/M' (p. 169 footnote, after Poisson), i.e. 1/m*; for a sphere on a fixed wall it is 1/m."""
+
+[lamb_kirchhoff_ellipse]
+value = 0.2222222222222222
+band = nan
+band_kind = "published"
+units = "dimensionless (rotation rate Omega of the elliptic patch for a = 1, b = 0.5, vorticity omega = 1)"
+method = "derived"
+source = "Lamb, Hydrodynamics, 3rd ed., Cambridge University Press 1906, open copy archive.org identifier hydrodynamics00lambuoft (PDF sha256 9987a84e5df61f7510c61988ab82498038998e2b52ecd741c25cf4a129a71185); the solution is attributed there to Kirchhoff, Mechanik, c. xx. p. 261"
+locator = "Lamb 1906 chap. VII, Art. 158, pp. 219-220 (PDF pages 241-242), eqs. (1)-(9): uniform rotation zeta inside the ellipse x^2/a^2 + y^2/b^2 = 1, nabla^2 psi = 2 zeta (eq. 3), angular velocity of the boundary n = 2ab zeta/(a+b)^2 (eq. 9)"
+quote = "Derivation: (SymPy 1.14.0, 2026-11-24) Convention u = -d psi/dy, v = d psi/dx, vorticity nabla^2 psi = omega inside the patch, 0 outside. Inside psi_i = A x^2 + B y^2 with A + B = omega/2. Outside, in elliptic coordinates x = c cosh xi cos eta, y = c sinh xi sin eta, c^2 = a^2 - b^2, boundary xi_0 with cosh xi_0 = a/c, sinh xi_0 = b/c, e^{-2 xi_0} = (a-b)/(a+b): psi_e = C xi + D e^{-2 xi} cos 2 eta + const. On xi_0, x^2 = a^2 (1 + cos 2 eta)/2, y^2 = b^2 (1 - cos 2 eta)/2, x_xi = (b/a) x, y_xi = (a/b) y. Matching psi and d psi/d xi (continuous velocity) in the cos 2 eta and constant terms gives A = omega b/(2(a+b)), B = omega a/(2(a+b)), C = omega a b/2, D = omega a b/4 (SymPy solve). Kinematic condition: the boundary (a cos t, b sin t) rotates rigidly at Omega, so (u + Omega y, v - Omega x) . (x/a^2, y/b^2) = 0 for all t; dividing by sin t cos t and solving gives Omega = omega a b/(a + b)^2. For a = 1, b = 1/2, omega = 1: Omega = 2/9 (exact rational), float64 0.2222222222222222. Lamb's zeta is the fluid's angular velocity (his eq. (3), nabla^2 psi = 2 zeta), so omega = 2 zeta and his eq. (9) n = 2ab zeta/(a+b)^2 is the same result; his eq. (8) A a = B b = ab/(a+b) is the same interior split (his psi = zeta (A x^2 + B y^2), A + B = 1). Source text (Lamb p. 220, read from the rendered page): \"The value of psi for the internal space has to satisfy d^2 psi/dx^2 + d^2 psi/dy^2 = 2 zeta, (3)\" ... \"These conditions are both fulfilled by psi = zeta (A x^2 + B y^2), (5) provided A + B = 1\" ... \"Combined with (6) this gives A a = B b = ab/(a+b), (8) and n = 2ab/(a+b)^2 . zeta. (9) When a = b, this agrees with our former approximate result.\" (Greek letters transliterated)"
+status = "VERIFIED"
+notes = """VERIFIED by derivation under rule 1 (docs/decisions/gates.md; docs/design/phase-09.md section 11) by the provenance-auditor, 2026-11-24. tests/verification/vortex/test_kirchhoff.py (P09-C06) derives Omega = omega a b/(a + b)^2 itself with SymPy and never reads this entry; band = nan is unused. Source read: archive.org hydrodynamics00lambuoft (Lamb, Hydrodynamics, 1906, the 3rd edition), PDF pages 241-242 rendered at 110 dpi (end of Art. 157 and Art. 158, pp. 219-220); the OCR text layer garbles eq. (9), so it was read from the rendered page. Article numbers are those of the 1906 edition (later editions renumber)."""
+
+[martin_moyce1952]
+band = nan
+band_kind = "proposed"
+units = "dimensionless (T = n t (g/a)^(1/2), Z = z/a; n^2 = 2 rectangular column, plane symmetry, a = semi-base length, z = surge front distance from the plane of symmetry; CSV columns T, Z, band, the band in units of T)"
+method = "tabulated"
+data = "data/martin_moyce1952.csv"
+sha256 = "9b08bee4e6dffd9cf5046623888e99b7f5b5bcc082caa638c9163def19374060"
+rows = 25
+source = "Martin and Moyce, Part IV. An experimental study of the collapse of liquid columns on a rigid horizontal plane, Phil. Trans. R. Soc. A 244 (1952) 312-324, doi:10.1098/rsta.1952.0006 (read: the Royal Society publisher PDF as archived by the Internet Archive, http://web.archive.org/web/20191026172733id_/https://royalsocietypublishing.org/doi/pdf/10.1098/rsta.1952.0006, sha256 259dc320735b9689b992f69a5458e39bf77cfd4fcfd4d6f30414918631367cf6, 13 pages; PDF title and subject match the Crossref record)"
+locator = "Table 2, p. 317 (PDF page 6, printed landscape): Rectangular section plane symmetry, n^2 = 2, T = n t (g/a)^(1/2) against Z; right-hand mean column of the a = 2 1/4 in. group, 25 rows Z = 1.11 to 14.0 (rows with a printed dash omitted); band column (Phase 09 amendment 4) from the right-hand mean columns of both groups, a = 1 1/8 in. and a = 2 1/4 in., at Z = 1.22, 1.44, 1.89, 2.33, 2.78, 3.22, 3.67, 4.11, 5.00, 5.89 (the rows where both are printed); section 4 Results (p. 314) and the table list on p. 315"
+quote = "Table 2 title: \"Table 2. Rectangular section plane symmetry, n^2 = 2\" / \"T = nt(g/a)^(1/2)\" / column groups \"a = 1 1/8 in.\" and \"a = 2 1/4 in.\", each ending in a \"mean\" column; footnote \"* T normalized at this value of Z. Thickness of section 2 1/4 in. in all cases.\" (asterisk on Z = 1.44). First rows of the a = 2 1/4 in. mean column: \"1.11 ... 0.41\", \"1.22 ... 0.84\", \"1.44* ... 1.19\"; last rows \"13.0 ... 8.67\", \"14.0 ... 9.31\". a = 1 1/8 in. mean column where the a = 2 1/4 in. mean is also printed (Z: T): \"1.22 ... 0.82\", \"1.44* ... 1.19\", \"1.89 ... 1.58\", \"2.33 ... 1.91\", \"2.78 ... 2.23\", \"3.22 ... 2.58\", \"3.67 ... 2.91\", \"4.11 ... 3.26\", \"5.00 ... 3.92\", \"5.89 ... 4.61\". p. 314: \"in the results tabulated here the times have been normalized so as to give, for any given record in a series, the same time reading at a finite extent of spread.\" (printed middle dots rendered as decimal points)"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-24 (docs/design/phase-09.md section 11). The CSV holds columns T, Z, band (np.loadtxt(delimiter=",") gives a (25, 3) array), transcribed by eye from the page image rendered at 200 dpi (the PDF's OCR layer garbles the table); the mean column was cross-checked against its runs where all were printed (Z = 1.11: 0.30, 0.44, 0.48, mean 0.41; Z = 14.0: 9.36, 9.26, mean 9.31). Choice recorded for the conductor: the a = 2 1/4 in. mean is used because it is the only series of Table 2 that reaches Z = 14.0; the a = 1 1/8 in. mean (Z = 1.22 to 6.76) is not in the CSV. The time origin is the source's normalization at Z = 1.44 (T = 1.19 in every run), not the release instant, so a comparison must apply the same normalization. Band: the source states no scatter or uncertainty (it prints the individual runs), so band_kind = "proposed" and the conductor proposes the band by amendment before any comparison runs (contract section 11). Band (Phase 09 amendment 4, which corrects the axis of amendment 2: the source's scatter is a spread of T at each tabulated Z), recorded by the provenance-auditor 2026-11-24 as the CSV's third column: at each row, the larger of half the difference between the a = 1 1/8 in. and a = 2 1/4 in. mean columns where both are printed and half the last printed digit of the a = 2 1/4 in. mean column (0.005, every T printed to two decimals). Values: 0.01 (Z 1.22), 0.005 (1.44, the normalization row, spread 0), 0.025 (1.89), 0.035 (2.33), 0.045 (2.78), 0.035 (3.22), 0.03 (3.67), 0.035 (4.11), 0.05 (5.00), 0.085 (5.89), 0.005 at the other 15 rows; range 0.005 to 0.085. Computed in exact decimals from the printed strings; nothing comes from a simulation. The scalar band field stays nan because the band is per row. Routes tried first: royalsocietypublishing.org /doi/pdf/, /doi/ and /rsta/article-pdf/ all HTTP 403 to scripted requests (2026-11-24); JSTOR stable/91519 answered a 3 kB HTML stub (no PDF); OpenAlex oa_status closed; archive.org item search found no copy of the volume. The Wayback Machine snapshot of the publisher PDF (2019-10-26) was then used: it is the publisher's own scan of the 1952 article, not a secondary copy."""
+
+# Split key (split-key rule; docs/design/phase-09.md section 11): one leaf per constant of Ergun's eq. (12).
+[ergun1952.viscous]
+value = 150.0
+band = nan
+band_kind = "proposed"
+units = "dimensionless (k_1, coefficient of the viscous term ((1 - eps)^2/eps^3) mu U/D_p^2)"
+method = "tabulated"
+source = "Ergun, Fluid flow through packed columns, Chem. Eng. Prog. 48 (2) (1952) 89-94 (no DOI) (read: the issue scan at archive.org, identifier sim_chemical-engineering-progress_1952-02_48_2 (Serials in Microfilm, not access-restricted), PDF sha256 9bde5980193ec43d6e53cd33e2ab7ffa642be6f7270d40ef21d33223109f5e33, PDF pages 51-56 = journal pp. 89-94)"
+locator = "p. 91, Equation (12) and the text after Equation (13b): k_1 = 150 (least squares over 640 experiments); also the abstract equation on p. 89"
+quote = "p. 91, read from the page image rendered at 220 dpi: \"Substitution of D_p into Equation (11) yields: Delta P g_c/L = k_1 ((1 - eps)^2/eps^3) mu U_m/D_p^2 + k_2 ((1 - eps)/eps^3) G U_m/D_p (12) where k_1 = 72 alpha and k_2 = 3/4 beta.\" ... \"f_v = k_1 + k_2 N_Re/(1 - eps) (13b) According to Equation (13) a linear relationship exists between f_v and N_Re/1 - eps. Data of the present investigation and those presented earlier have been treated accordingly, and the coefficients k_1 and k_2 have been determined by the method of least squares. The values obtained are k_1 = 150 and k_2 = 1.75 representing 640 experiments.\" Abstract, p. 89: \"Delta P g_c/L = 150 ((1 - eps)^2/eps^3) mu U_m/D_p^2 + 1.75 ((1 - eps)/eps^3) G U_m/D_p\" (Greek letters and subscripts transliterated)."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-24 (docs/design/phase-09.md section 11). The scan is the February 1952 issue of Chem. Eng. Prog. itself (microfilm scan of the whole issue; title and author on p. 89: "Fluid flow through packed columns, Sabri Ergun, Carnegie Institute of Technology"), so it is the primary publication; the value was read from the rendered page (the OCR text layer prints "k, = 150" and "ke= 1.75"). G = rho U_m is the mass flow rate per unit area and D_p = 6/S_v (p. 91). Band: the source states no uncertainty on the least-squares constants, so band_kind = "proposed"; the C11 band is set by the contract (section 8, P09-C11) and OQ15', not here."""
+
+[ergun1952.inertial]
+value = 1.75
+band = nan
+band_kind = "proposed"
+units = "dimensionless (k_2, coefficient of the kinetic term ((1 - eps)/eps^3) G U/D_p, G = rho U)"
+method = "tabulated"
+source = "Ergun, Fluid flow through packed columns, Chem. Eng. Prog. 48 (2) (1952) 89-94 (no DOI) (read: the issue scan at archive.org, identifier sim_chemical-engineering-progress_1952-02_48_2 (Serials in Microfilm, not access-restricted), PDF sha256 9bde5980193ec43d6e53cd33e2ab7ffa642be6f7270d40ef21d33223109f5e33, PDF pages 51-56 = journal pp. 89-94)"
+locator = "p. 91, Equation (12) and the text after Equation (13b): k_2 = 1.75 (least squares over 640 experiments); also the abstract equation on p. 89"
+quote = "p. 91, read from the page image rendered at 220 dpi: \"Substitution of D_p into Equation (11) yields: Delta P g_c/L = k_1 ((1 - eps)^2/eps^3) mu U_m/D_p^2 + k_2 ((1 - eps)/eps^3) G U_m/D_p (12) where k_1 = 72 alpha and k_2 = 3/4 beta.\" ... \"f_v = k_1 + k_2 N_Re/(1 - eps) (13b) According to Equation (13) a linear relationship exists between f_v and N_Re/1 - eps. Data of the present investigation and those presented earlier have been treated accordingly, and the coefficients k_1 and k_2 have been determined by the method of least squares. The values obtained are k_1 = 150 and k_2 = 1.75 representing 640 experiments.\" Abstract, p. 89: \"Delta P g_c/L = 150 ((1 - eps)^2/eps^3) mu U_m/D_p^2 + 1.75 ((1 - eps)/eps^3) G U_m/D_p\" (Greek letters and subscripts transliterated)."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-24 (docs/design/phase-09.md section 11). The scan is the February 1952 issue of Chem. Eng. Prog. itself (microfilm scan of the whole issue; title and author on p. 89: "Fluid flow through packed columns, Sabri Ergun, Carnegie Institute of Technology"), so it is the primary publication; the value was read from the rendered page (the OCR text layer prints "k, = 150" and "ke= 1.75"). G = rho U_m is the mass flow rate per unit area and D_p = 6/S_v (p. 91). Band: the source states no uncertainty on the least-squares constants, so band_kind = "proposed"; the C11 band is set by the contract (section 8, P09-C11) and OQ15', not here."""
+
+# Split key (split-key rule; docs/design/phase-09.md section 11): the low-Reynolds-number exponent of the
+# Richardson-Zaki correlation. UNVERIFIED: no open copy of the article or its 1997 reprint was found.
+[richardson_zaki1954.n_low_re]
+value = nan
+band = nan
+band_kind = "published"
+units = "dimensionless (exponent n of V/V_t = eps^n in the low-Reynolds-number range)"
+source = "Richardson and Zaki, Sedimentation and fluidisation: Part I, Trans. Inst. Chem. Eng. 32 (1954) 35-53; reprinted in Chem. Eng. Res. Des. 75 (1997) S82-S100, doi:10.1016/S0263-8762(97)80006-8"
+locator = "exponent n of the correlation at low particle Reynolds number (not read)"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route (docs/decisions/gates.md; docs/design/phase-09.md section 11), provenance-auditor 2026-11-24; nothing filled from memory or from secondary sources. Tried: (1) Publisher, 1997 reprint: sciencedirect.com pii S0263876297800068 (article page and /pdfft) HTTP 403; api.elsevier.com full text without a key returns metadata only (no body); the Wayback snapshot of the ScienceDirect page (2013-01-19) is the purchase page only; Wayback has no snapshot of the PDF or of the DOI. (2) Open-access indexes: OpenAlex oa_status closed, any_repository_has_fulltext false; Semantic Scholar openAccessPdf CLOSED; CORE API HTTP 429. (3) archive.org: no item for Trans. Inst. Chem. Eng. 1954 (vol. 32) nor for Chem. Eng. Res. Des. 1997 (vol. 75; sim_microfilm holds only index volumes of other years); search for "sedimentation and fluidisation" 0 hits. (4) Author or institutional copies: a web search found none (only the CiNii catalogue record and a Scribd user upload, which is neither a primary nor an author copy and was not used). Outcome: rule 2 failure branch; P09-C11 is reference-blocked while this leaf is UNVERIFIED."""
+
+# New key (human ruling 2026-11-25, OQ15', docs/decisions/gates.md; gate.py --add-key 09 P09-C11 wen_yu1966): the
+# Wen-Yu single-particle drag coefficients (ErgunWenYu fields c1, c2; Phase 09 amendment 9) and the voidage
+# exponent. UNVERIFIED: no open primary copy of the 1966 symposium paper was found.
+[wen_yu1966.c1]
+value = nan
+band = nan
+band_kind = "published"
+units = "dimensionless (c1 of the single-particle drag C_D = (24/Re)(1 + c1 Re^c2))"
+source = "Wen and Yu, Mechanics of fluidization, Chem. Eng. Prog. Symp. Ser. 62 (62) (1966) 100-111 (volume 'Fluid Particle Technology', ed. B. S. Lee, AIChE; no DOI)"
+locator = "single-particle drag coefficient correlation, coefficient c1 (not read)"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route (docs/decisions/gates.md; human ruling 2026-11-25 on OQ15'), provenance-auditor 2026-11-26; nothing filled from memory or from secondary sources (the commonly quoted 0.15, 0.687 and voidage exponent 4.7 / -3.65 were not recorded: no primary page was seen). Tried: (1) archive.org: Serials in Microfilm holds Chem. Eng. Prog. only as 1960 issues and yearly index volumes (sim_chemical-engineering-progress_1966_62_index; no 1966 issue), and no item for Chem. Eng. Prog. Symp. Ser. no. 62 'Fluid Particle Technology' (metadata search on the title, the editor and AIChE 1966: 0 hits; the only AIChE 1966 symposium volume, bwb_Y0-BWC-297_62 'Aerospace chemical engineering', is another number and borrow-only); full-text search for "mechanics of fluidization" returned 136 items, none the 1966 paper or volume. (2) AIChE: the symposium series has no online archive for 1966 (aiche.org search found only a 2014 CEP 'Back to Basics' article citing it); Crossref has no record of the paper (the AIChE J. 12 (1966) 610 note, doi:10.1002/aic.690120343, is a different paper on minimum fluidization). (3) NASA NTRS API: 0 hits for the title with Wen; DTIC search HTTP 403; OSTI API: no record of the paper or a WVU report. (4) HathiTrust: Chem. Eng. Prog. Symp. Ser. (ISSN 0069-2948) volumes are 'Limited (search-only)', and no. 62 is not among the digitized volumes; babel full-text search HTTP 403. (5) Google Books API: no result; OpenAlex search: no record. Web searches found only citing works and Scribd user uploads (not primary, not used). Outcome: rule 2 failure branch; P09-C11 stays reference-blocked while any wen_yu1966 leaf is UNVERIFIED. To unblock: a library read of CEP Symp. Ser. 62 (62), pp. 100-111."""
+
+[wen_yu1966.c2]
+value = nan
+band = nan
+band_kind = "published"
+units = "dimensionless (exponent c2 of the single-particle drag C_D = (24/Re)(1 + c1 Re^c2))"
+source = "Wen and Yu, Mechanics of fluidization, Chem. Eng. Prog. Symp. Ser. 62 (62) (1966) 100-111 (volume 'Fluid Particle Technology', ed. B. S. Lee, AIChE; no DOI)"
+locator = "single-particle drag coefficient correlation, exponent c2 (not read)"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route, provenance-auditor 2026-11-26; same attempts and outcome as wen_yu1966.c1."""
+
+[wen_yu1966.voidage_exponent]
+value = nan
+band = nan
+band_kind = "published"
+units = "dimensionless (exponent of the void fraction eps in the Wen-Yu drag, in the sign and form the source prints; ErgunWenYu.n_wy is derived from it)"
+source = "Wen and Yu, Mechanics of fluidization, Chem. Eng. Prog. Symp. Ser. 62 (62) (1966) 100-111 (volume 'Fluid Particle Technology', ed. B. S. Lee, AIChE; no DOI)"
+locator = "voidage function of the drag on a particle in a suspension, exponent of eps (not read)"
+quote = ""
+status = "UNVERIFIED"
+notes = """UNVERIFIED after the rule-2 route, provenance-auditor 2026-11-26; same attempts and outcome as wen_yu1966.c1. When read, record the exponent exactly as printed (e.g. -4.7 on the drag or -3.65 on the pressure gradient) and state in notes how it maps to ErgunWenYu.n_wy (drag.py uses (3/4) C_D eps (1 - eps) rho_f |s| eps^(-n_wy) / d)."""
+
+[pope2000_keps_decay]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Pope, Turbulent Flows, CUP 2000"
+locator = "k-epsilon decay exponent"
+quote = ""
+status = "UNVERIFIED"
+notes = ""
+
+[wilcox2006_komega]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Wilcox, Turbulence Modeling for CFD, 3rd ed."
+locator = "k-omega constants and decay exponent"
+quote = ""
+status = "UNVERIFIED"
+notes = ""
+
+[mkm1999]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Moser, Kim and Mansour, Phys. Fluids 11 (1999); Oden data files"
+locator = "mean profiles Re_tau 180/395/590"
+quote = ""
+status = "UNVERIFIED"
+notes = ""

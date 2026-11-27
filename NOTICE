@@ -1,0 +1,260 @@
+cfdlab
+Copyright 2026 cfdlab contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Algorithmic references
+----------------------
+cfdlab implements published algorithms from their papers and textbooks. It contains no code
+copied or paraphrased from GPL projects (JAX-Fluids, jax-fem, Dedalus, DAFoam, OpenFOAM); GPL
+codes are run only as external oracles and are listed per solver in SolverMetadata.gpl_oracles.
+
+- Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., SIAM 2002,
+  doi:10.1137/1.9780898718027 (round-off bounds in cfdlab.testing.tolerances).
+- Hairer, Norsett and Wanner, Solving Ordinary Differential Equations I, 2nd ed., Springer 1993,
+  doi:10.1007/978-3-540-78862-1 (classical RK4 in cfdlab.testing.fixtures).
+- Griewank and Walther, Algorithm 799: Revolve, ACM TOMS 26 (2000), doi:10.1145/347837.347846
+  (checkpointing in cfdlab.time.integrate).
+
+- Fornberg, Generation of finite difference formulas on arbitrarily spaced grids, Math. Comp. 51
+  (1988) 699-706, doi:10.1090/S0025-5718-1988-0935077-0 (cfdlab.fd.weights).
+- Roache, Code verification by the method of manufactured solutions, J. Fluids Eng. 124 (2002) 4-10,
+  doi:10.1115/1.1436090; Salari and Knupp, Code verification by the method of manufactured solutions,
+  Sandia SAND2000-1444 (2000), doi:10.2172/759450 (cfdlab.verification.mms).
+- Harlow and Welch, Numerical calculation of time-dependent viscous incompressible flow of fluid with
+  free surface, Phys. Fluids 8 (1965) 2182-2189, doi:10.1063/1.1761178 (cfdlab.grids.staggered).
+- Vinokur, On one-dimensional stretching functions for finite-difference calculations, J. Comput.
+  Phys. 50 (1983) 215-234, doi:10.1016/0021-9991(83)90065-7 (cfdlab.grids.stretched).
+- Trefethen, Spectral Methods in MATLAB, SIAM 2000, doi:10.1137/1.9780898719598; Clenshaw and
+  Curtis, Numer. Math. 2 (1960) 197-205, doi:10.1007/BF01386223; Waldvogel, BIT 46 (2006) 195-202,
+  doi:10.1007/s10543-006-0045-4 (cfdlab.grids.chebyshev).
+- Lele, Compact finite difference schemes with spectral-like resolution, J. Comput. Phys. 103 (1992)
+  16-42, doi:10.1016/0021-9991(92)90324-R; Sherman and Morrison, Ann. Math. Statist. 21 (1950)
+  124-127, doi:10.1214/aoms/1177729893 (cfdlab.fd.compact). Central and upwind stencils use the
+  Fornberg weights above (cfdlab.fd.central, cfdlab.fd.upwind).
+- Orlanski, A simple boundary condition for unbounded hyperbolic flows, J. Comput. Phys. 21 (1976)
+  251-269, doi:10.1016/0021-9991(76)90023-1; Gustafsson, Math. Comp. 29 (1975) 396-406,
+  doi:10.1090/S0025-5718-1975-0386296-7; Svard and Nordstrom, J. Comput. Phys. 218 (2006) 333-352,
+  doi:10.1016/j.jcp.2006.02.014 (cfdlab.bc.ghost).
+- Carpenter, Gottlieb and Abarbanel, J. Comput. Phys. 111 (1994) 220-236, doi:10.1006/jcph.1994.1057;
+  Nitsche, Abh. Math. Sem. Univ. Hamburg 36 (1971) 9-15, doi:10.1007/BF02995904 (cfdlab.bc.weak).
+- Freudenthal, Ann. of Math. 43 (1942) 580-582, doi:10.2307/1968813; Kuhn, IBM J. Res. Dev. 4 (1960)
+  518-524, doi:10.1147/rd.45.0518 (cfdlab.meshes.simplex). Hughes, The Finite Element Method,
+  Dover 2000, ISBN 978-0-486-41181-1 (cfdlab.meshes.quad).
+- Butcher, J. Austral. Math. Soc. 3 (1963) 185-201, doi:10.1017/S1446788700027932; Butcher, Numerical
+  Methods for Ordinary Differential Equations, 3rd ed., Wiley 2016, doi:10.1002/9781119121534; Kutta,
+  Z. Math. Phys. 46 (1901) 435-453 (no DOI); Williamson, J. Comput. Phys. 35 (1980) 48-56,
+  doi:10.1016/0021-9991(80)90033-9; Hairer and Wanner, Solving Ordinary Differential Equations II,
+  2nd ed., Springer 1996, doi:10.1007/978-3-642-05221-7 (cfdlab.time.tableaus, cfdlab.time.explicit).
+- Shu and Osher, J. Comput. Phys. 77 (1988) 439-471, doi:10.1016/0021-9991(88)90177-5; Gottlieb, Shu
+  and Tadmor, SIAM Rev. 43 (2001) 89-112, doi:10.1137/S003614450036757X (cfdlab.time.ssp).
+- Cox and Matthews, J. Comput. Phys. 176 (2002) 430-455, doi:10.1006/jcph.2002.6995; Kassam and
+  Trefethen, SIAM J. Sci. Comput. 26 (2005) 1214-1233, doi:10.1137/S1064827502410633; Hochbruck and
+  Ostermann, Acta Numer. 19 (2010) 209-286, doi:10.1017/S0962492910000048 (cfdlab.time.exponential).
+- Verlet, Phys. Rev. 159 (1967) 98-103, doi:10.1103/PhysRev.159.98; Swope, Andersen, Berens and Wilson,
+  J. Chem. Phys. 76 (1982) 637-649, doi:10.1063/1.442716; Hairer, Lubich and Wanner, Geometric
+  Numerical Integration, 2nd ed., Springer 2006, doi:10.1007/3-540-30666-8 (cfdlab.time.symplectic).
+- Crank and Nicolson, Math. Proc. Cambridge Philos. Soc. 43 (1947) 50-67,
+  doi:10.1017/S0305004100023197; Alexander, SIAM J. Numer. Anal. 14 (1977) 1006-1021,
+  doi:10.1137/0714068 (cfdlab.time.implicit).
+- Ascher, Ruuth and Spiteri, Appl. Numer. Math. 25 (1997) 151-167, doi:10.1016/S0168-9274(97)00056-1;
+  Kennedy and Carpenter, Appl. Numer. Math. 44 (2003) 139-181, doi:10.1016/S0168-9274(02)00138-1;
+  Pareschi and Russo, J. Sci. Comput. 25 (2005) 129-155, doi:10.1007/s10915-004-4636-4
+  (cfdlab.time.imex).
+- Courant, Friedrichs and Lewy, Math. Ann. 100 (1928) 32-74, doi:10.1007/BF01448839; English
+  translation, IBM J. Res. Dev. 11 (1967) 215-234, doi:10.1147/rd.112.0215 (cfdlab.time.cfl).
+- Hestenes and Stiefel, J. Res. Natl. Bur. Stand. 49 (1952) 409-436, doi:10.6028/jres.049.044; Saad
+  and Schultz, SIAM J. Sci. Stat. Comput. 7 (1986) 856-869, doi:10.1137/0907058; van der Vorst, SIAM
+  J. Sci. Stat. Comput. 13 (1992) 631-644, doi:10.1137/0913035; Rader, Lyons and Kidger, Lineax (2023),
+  doi:10.48550/arXiv.2311.17283 (cfdlab.linalg.krylov).
+- Saad, Iterative Methods for Sparse Linear Systems, 2nd ed., SIAM 2003, doi:10.1137/1.9780898718003;
+  Briggs, Henson and McCormick, A Multigrid Tutorial, 2nd ed., SIAM 2000, doi:10.1137/1.9780898719505;
+  Brandt, Math. Comp. 31 (1977) 333-390, doi:10.1090/S0025-5718-1977-0431719-X; Trottenberg,
+  Oosterlee and Schuller, Multigrid, Academic Press 2001 (no DOI) (cfdlab.linalg.precond,
+  cfdlab.linalg.multigrid).
+- Schumann and Sweet, J. Comput. Phys. 75 (1988) 123-137, doi:10.1016/0021-9991(88)90102-7; Makhoul,
+  IEEE Trans. Acoust. Speech Signal Process. 28 (1980) 27-34, doi:10.1109/TASSP.1980.1163351; Strang,
+  SIAM Rev. 41 (1999) 135-147, doi:10.1137/S0036144598336745; Cooley and Tukey, Math. Comp. 19 (1965)
+  297-301, doi:10.1090/S0025-5718-1965-0178586-1; Golub and Van Loan, Matrix Computations, 4th ed.,
+  Johns Hopkins 2013, doi:10.56021/9781421407944 (cfdlab.linalg.fft_poisson, cfdlab.linalg.poisson).
+- Kelley, Solving Nonlinear Equations with Newton's Method, SIAM 2003, doi:10.1137/1.9780898718898;
+  Deuflhard, Newton Methods for Nonlinear Problems, Springer 2011, doi:10.1007/978-3-642-23899-4;
+  Knoll and Keyes, J. Comput. Phys. 193 (2004) 357-397, doi:10.1016/j.jcp.2003.08.010; Rosenbrock,
+  Comput. J. 5 (1963) 329-330, doi:10.1093/comjnl/5.4.329 (cfdlab.nonlinear.jfnk,
+  cfdlab.nonlinear.linearized).
+- Keller, in Rabinowitz (ed.), Applications of Bifurcation Theory, Academic Press 1977, 359-384 (no
+  DOI); Allgower and Georg, Numerical Continuation Methods, Springer 1990,
+  doi:10.1007/978-3-642-61257-2 (cfdlab.nonlinear.continuation).
+- Dahlquist, BIT 3 (1963) 27-43, doi:10.1007/BF01963532; Courant, Isaacson and Rees, Comm. Pure Appl.
+  Math. 5 (1952) 243-255, doi:10.1002/cpa.3160050303; Harten, J. Comput. Phys. 49 (1983) 357-393,
+  doi:10.1016/0021-9991(83)90136-5 (test problems in cfdlab.testing.problems).
+- Canuto, Hussaini, Quarteroni and Zang, Spectral Methods: Fundamentals in Single Domains, Springer 2006,
+  doi:10.1007/978-3-540-30726-6, and Evolution to Complex Geometries, Springer 2007, doi:10.1007/978-3-540-30728-0;
+  Gottlieb and Orszag, Numerical Analysis of Spectral Methods, SIAM 1977, doi:10.1137/1.9781611970425; Patterson and
+  Orszag, Phys. Fluids 14 (1971) 2538-2541, doi:10.1063/1.1693365; Orszag, J. Atmos. Sci. 28 (1971) 1074,
+  doi:10.1175/1520-0469(1971)028<1074:OTEOAI>2.0.CO;2 (cfdlab.spectral.fourier, cfdlab.spectral.dealias).
+- Weideman and Reddy, ACM Trans. Math. Softw. 26 (2000) 465-519, doi:10.1145/365723.365727; Baltensperger and
+  Trummer, SIAM J. Sci. Comput. 24 (2003) 1465-1487, doi:10.1137/S1064827501388182; Shen, SIAM J. Sci. Comput. 15
+  (1994) 1489-1505, doi:10.1137/0915089, and 16 (1995) 74-87, doi:10.1137/0916006 (cfdlab.spectral.chebyshev,
+  cfdlab.spectral.shen, cfdlab.spectral.channel).
+- Orszag, J. Fluid Mech. 50 (1971) 689-703, doi:10.1017/S0022112071002842; Dongarra, Straughan and Walker, Appl.
+  Numer. Math. 22 (1996) 399-434, doi:10.1016/S0168-9274(96)00049-9 (cfdlab.spectral.orr_sommerfeld).
+- Sivashinsky, Acta Astronaut. 4 (1977) 1177-1206, doi:10.1016/0094-5765(77)90096-0; Chandler and Kerswell, J. Fluid
+  Mech. 722 (2013) 554-595, doi:10.1017/jfm.2013.122; Brachet et al., J. Fluid Mech. 130 (1983) 411-452,
+  doi:10.1017/S0022112083001159 (cfdlab.spectral.models1d, ns2d, ns3d).
+- Patera, J. Comput. Phys. 54 (1984) 468-488, doi:10.1016/0021-9991(84)90128-1; Golub and Welsch, Math. Comp. 23
+  (1969) 221-230, doi:10.1090/S0025-5718-69-99647-1; Karniadakis and Sherwin, Spectral/hp Element Methods, 2nd ed.,
+  Oxford 2005, doi:10.1093/acprof:oso/9780198528692.001.0001; Deville, Fischer and Mund, High-Order Methods for
+  Incompressible Fluid Flow, Cambridge 2002, doi:10.1017/CBO9780511546792 (cfdlab.sem).
+- Toro, Riemann Solvers and Numerical Methods for Fluid Dynamics, 3rd ed., Springer 2009, doi:10.1007/b79761;
+  LeVeque, Finite Volume Methods for Hyperbolic Problems, Cambridge 2002, doi:10.1017/CBO9780511791253; Tadmor,
+  Math. Comp. 49 (1987) 91-103, doi:10.1090/S0025-5718-1987-0890255-3 (cfdlab.fv.laws, cfdlab.fv.semidiscrete,
+  cfdlab.fv.riemann.exact).
+- Rusanov, USSR Comput. Math. Math. Phys. 1 (1962) 304-320, doi:10.1016/0041-5553(62)90062-9; Harten, Lax and van
+  Leer, SIAM Rev. 25 (1983) 35-61, doi:10.1137/1025002; Einfeldt, SIAM J. Numer. Anal. 25 (1988) 294-318,
+  doi:10.1137/0725021; Einfeldt, Munz, Roe and Sjogreen, J. Comput. Phys. 92 (1991) 273-295,
+  doi:10.1016/0021-9991(91)90211-3; Toro, Spruce and Speares, Shock Waves 4 (1994) 25-34, doi:10.1007/BF01414629;
+  Batten, Clarke, Lambert and Causon, SIAM J. Sci. Comput. 18 (1997) 1553-1570, doi:10.1137/S1064827593260140; Roe,
+  J. Comput. Phys. 43 (1981) 357-372, doi:10.1016/0021-9991(81)90128-5; Harten, J. Comput. Phys. 49 (1983) 357-393,
+  doi:10.1016/0021-9991(83)90136-5 (cfdlab.fv.riemann.fluxes).
+- van Leer, J. Comput. Phys. 14 (1974) 361-370, doi:10.1016/0021-9991(74)90019-9, 23 (1977) 276-299,
+  doi:10.1016/0021-9991(77)90095-X, and 32 (1979) 101-136, doi:10.1016/0021-9991(79)90145-1; Sweby, SIAM J. Numer.
+  Anal. 21 (1984) 995-1011, doi:10.1137/0721062; Roe, Annu. Rev. Fluid Mech. 18 (1986) 337-365,
+  doi:10.1146/annurev.fl.18.010186.002005; Harten, Engquist, Osher and Chakravarthy, J. Comput. Phys. 71 (1987)
+  231-303, doi:10.1016/0021-9991(87)90031-3; Shu and Osher, J. Comput. Phys. 77 (1988) 439-471,
+  doi:10.1016/0021-9991(88)90177-5, and 83 (1989) 32-78, doi:10.1016/0021-9991(89)90222-2; Jiang and Shu,
+  J. Comput. Phys. 126 (1996) 202-228, doi:10.1006/jcph.1996.0130; Henrick, Aslam and Powers, J. Comput. Phys. 207
+  (2005) 542-567, doi:10.1016/j.jcp.2005.01.023; Borges, Carmona, Costa and Don, J. Comput. Phys. 227 (2008)
+  3191-3211, doi:10.1016/j.jcp.2007.11.038 (cfdlab.fv.reconstruction).
+- Thompson, Time dependent boundary conditions for hyperbolic systems, J. Comput. Phys. 68 (1987) 1-24,
+  doi:10.1016/0021-9991(87)90041-6 (cfdlab.compressible.bc).
+- Schlichting and Gersten, Boundary-Layer Theory, 9th ed., Springer 2017, doi:10.1007/978-3-662-52919-5
+  (cfdlab.compressible.viscous, models, problems).
+- Zhang and Shu, J. Comput. Phys. 229 (2010) 8918-8934, doi:10.1016/j.jcp.2010.08.016; Zhang and Shu, Proc. R. Soc. A
+  467 (2011) 2752-2776, doi:10.1098/rspa.2011.0153 (cfdlab.compressible.positivity, models).
+- Zhang, Zhang and Shu, Commun. Comput. Phys. 9 (2011) 807-827, doi:10.4208/cicp.291109.080410s
+  (cfdlab.compressible.semidiscrete).
+- Shu, Essentially non-oscillatory and weighted essentially non-oscillatory schemes for hyperbolic conservation
+  laws, Lecture Notes in Math., Springer 1998, 325-432, doi:10.1007/BFb0096355; Yee, Sandham and Djomehri,
+  J. Comput. Phys. 150 (1999) 199-238, doi:10.1006/jcph.1998.6177; Tam and Webb, J. Comput. Phys. 107 (1993)
+  262-281, doi:10.1006/jcph.1993.1142; Woodward and Colella, J. Comput. Phys. 54 (1984) 115-173,
+  doi:10.1016/0021-9991(84)90142-6; Taylor, Proc. R. Soc. Lond. A 201 (1950) 159-174, doi:10.1098/rspa.1950.0049
+  (cfdlab.compressible.problems).
+- Thomas and Lombard, AIAA J. 17 (1979) 1030-1037, doi:10.2514/3.61273; Visbal and Gaitonde, J. Comput. Phys. 181
+  (2002) 155-185, doi:10.1006/jcph.2002.7117 (free_stream check in cfdlab.testing.invariants).
+- Warming and Hyett, J. Comput. Phys. 14 (1974) 159-179, doi:10.1016/0021-9991(74)90011-4 (P04-C06 amplitude
+  order, tests/verification/compressible); Griewank and Walther, Evaluating Derivatives, 2nd ed., SIAM 2008,
+  doi:10.1137/1.9780898717761 (tests/ad/test_compressible_ad.py); DeBonis, AIAA paper 2013-0382,
+  doi:10.2514/6.2013-382, and the HiOCFD workshop case C3.5 (no DOI) (tests/validation/compressible).
+- Golub and Welsch, Math. Comp. 23 (1969) 221-230, doi:10.1090/S0025-5718-69-99647-1; Duffy, SIAM J. Numer. Anal.
+  19 (1982) 1260-1262, doi:10.1137/0719090; Dunavant, Int. J. Numer. Methods Eng. 21 (1985) 1129-1148,
+  doi:10.1002/nme.1620210612 (background) (cfdlab.fem.quadrature).
+- Hughes, The Finite Element Method, Dover 2000, ISBN 978-0-486-41181-1; Brenner and Scott, The Mathematical Theory
+  of Finite Element Methods, 3rd ed., Springer 2008, doi:10.1007/978-0-387-75934-0; Ern and Guermond, Theory and
+  Practice of Finite Elements, Springer 2004, doi:10.1007/978-1-4757-4355-5; Elman, Silvester and Wathen, Finite
+  Elements and Fast Iterative Solvers, 2nd ed., Oxford 2014, doi:10.1093/acprof:oso/9780199678792.001.0001
+  (cfdlab.fem.elements, dofmap, space, forms, constraints).
+- Taylor, Simo, Zienkiewicz and Chan, Int. J. Numer. Methods Eng. 22 (1986) 39-62, doi:10.1002/nme.1620220105
+  (patch test); Nitsche, Abh. Math. Sem. Univ. Hamburg 36 (1971) 9-15, doi:10.1007/BF02995904 (cfdlab.fem.poisson,
+  cfdlab.fem.nitsche).
+- Brooks and Hughes, Comput. Methods Appl. Mech. Engrg. 32 (1982) 199-259, doi:10.1016/0045-7825(82)90071-8;
+  Christie, Griffiths, Mitchell and Zienkiewicz, Int. J. Numer. Methods Eng. 10 (1976) 1389-1396,
+  doi:10.1002/nme.1620100617; Tezduyar and Park, Comput. Methods Appl. Mech. Engrg. 59 (1986) 307-325,
+  doi:10.1016/0045-7825(86)90003-4 (cfdlab.fem.supg).
+- Taylor and Hood, Comput. Fluids 1 (1973) 73-100, doi:10.1016/0045-7930(73)90027-3; Brezzi, RAIRO Anal. Numer. 8
+  (1974) 129-151, doi:10.1051/m2an/197408R201291; Boffi, Brezzi and Fortin, Mixed Finite Element Methods and
+  Applications, Springer 2013, doi:10.1007/978-3-642-36519-5; Hughes, Franca and Balestra, Comput. Methods Appl.
+  Mech. Engrg. 59 (1986) 85-99, doi:10.1016/0045-7825(86)90025-3; Malkus, Int. J. Eng. Sci. 19 (1981) 1299-1310,
+  doi:10.1016/0020-7225(81)90013-6; Chapelle and Bathe, Comput. Struct. 47 (1993) 537-545,
+  doi:10.1016/0045-7949(93)90340-J; Tezduyar, Adv. Appl. Mech. 28 (1991) 1-44, doi:10.1016/S0065-2156(08)70153-4
+  (cfdlab.fem.stokes, cfdlab.fem.navier_stokes).
+- Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., SIAM 2002, doi:10.1137/1.9780898718027; Li, ACM
+  Trans. Math. Softw. 31 (2005) 302-325, doi:10.1145/1089014.1089017 (SuperLU, called through JAX's spsolve)
+  (cfdlab.linalg.sparse_direct). Bank, Sherman and Weiser, in Scientific Computing (IMACS), North-Holland 1983,
+  3-17 (no DOI) (cfdlab.meshes.refine).
+- Zhong, Geophys. J. Int. 124 (1996) 18-28, doi:10.1111/j.1365-246X.1996.tb06349.x; Revenaugh and Parsons, Geophys.
+  J. Int. 90 (1987) 349-368, doi:10.1111/j.1365-246X.1987.tb00731.x; Duretz, May, Gerya and Tackley, Geochem.
+  Geophys. Geosyst. 12 (2011), doi:10.1029/2011GC003567 (open copy doi:10.3929/ethz-c-000038797); Kronbichler,
+  Heister and Bangerth, Geophys. J. Int. 191 (2012) 12-29, doi:10.1111/j.1365-246X.2012.05609.x (background)
+  (cfdlab.verification.exact.stokes).
+- Hesthaven and Warburton, Nodal Discontinuous Galerkin Methods, Springer 2008, doi:10.1007/978-0-387-72067-8;
+  Warburton, J. Eng. Math. 56 (2006) 247-262, doi:10.1007/s10665-006-9086-6; Patera, J. Comput. Phys. 54 (1984)
+  468-488, doi:10.1016/0021-9991(84)90128-1 (GLL nodes) (cfdlab.dg.reference1d, reference2d, mesh1d, mesh2d,
+  fluxes, operators).
+- Cockburn and Shu, Math. Comp. 52 (1989) 411-435, doi:10.1090/S0025-5718-1989-0983311-4; Cockburn, Lin and Shu,
+  J. Comput. Phys. 84 (1989) 90-113, doi:10.1016/0021-9991(89)90183-6; Cockburn and Shu, J. Comput. Phys. 141
+  (1998) 199-224, doi:10.1006/jcph.1998.5892; Cockburn and Shu, J. Sci. Comput. 16 (2001) 173-261,
+  doi:10.1023/A:1012873910884; Shu, Math. Comp. 49 (1987) 105-121, doi:10.1090/S0025-5718-1987-0890256-5; Shu and
+  Osher, J. Comput. Phys. 77 (1988) 439-471, doi:10.1016/0021-9991(88)90177-5; Gottlieb, Shu and Tadmor, SIAM Rev.
+  43 (2001) 89-112, doi:10.1137/S003614450036757X; Sun and Shu, SIAM J. Numer. Anal. 57 (2019) 1158-1182,
+  doi:10.1137/18M122892X (cfdlab.dg.limiters, stepping, models, cases).
+- Chorin, Math. Comp. 22 (1968) 745-762, doi:10.1090/S0025-5718-1968-0242392-2; Temam, Arch. Ration. Mech. Anal. 33
+  (1969) 377-385, doi:10.1007/BF00247696; van Kan, SIAM J. Sci. Stat. Comput. 7 (1986) 870-891, doi:10.1137/0907059;
+  Guermond, Minev and Shen, Comput. Methods Appl. Mech. Engrg. 195 (2006) 6011-6045, doi:10.1016/j.cma.2005.10.010
+  (cfdlab.incompressible.base, projection, fractional_step).
+- Morinishi, Lund, Vasilyev and Moin, J. Comput. Phys. 143 (1998) 90-124, doi:10.1006/jcph.1998.5962
+  (cfdlab.incompressible.convection, mac_model, boussinesq, observables).
+- Arakawa, J. Comput. Phys. 1 (1966) 119-143, doi:10.1016/0021-9991(66)90015-5 (reprint J. Comput. Phys. 135 (1997)
+  103-114, doi:10.1006/jcph.1997.5697) (cfdlab.incompressible.vorticity).
+- Rhie and Chow, AIAA J. 21 (1983) 1525-1532, doi:10.2514/3.8284; Majumdar, Numer. Heat Transfer 13 (1988) 125-132,
+  doi:10.1080/10407788808913607; Ferziger and Peric, Computational Methods for Fluid Dynamics, 3rd ed., Springer 2002,
+  doi:10.1007/978-3-642-56026-2 (cfdlab.incompressible.collocated).
+- Patankar and Spalding, Int. J. Heat Mass Transfer 15 (1972) 1787-1806, doi:10.1016/0017-9310(72)90054-3; van
+  Doormaal and Raithby, Numer. Heat Transfer 7 (1984) 147-163, doi:10.1080/01495728408961817
+  (cfdlab.incompressible.simple); Issa, J. Comput. Phys. 62 (1986) 40-65, doi:10.1016/0021-9991(86)90099-9
+  (cfdlab.incompressible.piso).
+- Spiegel and Veronis, Astrophys. J. 131 (1960) 442-447, doi:10.1086/146849; Rayleigh, Phil. Mag. (6) 32 (1916)
+  529-546, doi:10.1080/14786441608635602; Reid and Harris, Phys. Fluids 1 (1958) 102-110, doi:10.1063/1.1705871
+  (cfdlab.incompressible.boussinesq and its onset test).
+- Ghia, Ghia and Shin, J. Comput. Phys. 48 (1982) 387-411, doi:10.1016/0021-9991(82)90058-4; Botella and Peyret,
+  Comput. Fluids 27 (1998) 421-433, doi:10.1016/S0045-7930(98)00002-4; Ouertatani, Ben Cheikh, Ben Beya and Lili, C.
+  R. Mecanique 336 (2008) 464-470, doi:10.1016/j.crme.2008.02.004; Roache, J. Fluids Eng. 116 (1994) 405-413,
+  doi:10.1115/1.2910291 (cfdlab.incompressible.observables and the cavity validation tests).
+- Taylor and Green, Proc. R. Soc. Lond. A 158 (1937) 499-521, doi:10.1098/rspa.1937.0036; Kovasznay, Math. Proc.
+  Cambridge Philos. Soc. 44 (1948) 58-62, doi:10.1017/S0305004100023999 (cfdlab.verification.exact.incompressible,
+  cfdlab.incompressible smoke cases).
+- Peskin, Acta Numerica 11 (2002) 479-517, doi:10.1017/S0962492902000077; Roma, Peskin and Berger, J. Comput. Phys.
+  153 (1999) 509-534, doi:10.1006/jcph.1999.6293 (cfdlab.ibm.kernels, transfer); Uhlmann, J. Comput. Phys. 209 (2005)
+  448-476, doi:10.1016/j.jcp.2005.03.017; Luo, Wang, Fan and Cen, Phys. Rev. E 76 (2007) 066709,
+  doi:10.1103/PhysRevE.76.066709 (cfdlab.ibm.direct_forcing).
+- Angot, Bruneau and Fabrie, Numer. Math. 81 (1999) 497-520, doi:10.1007/s002110050401 (cfdlab.ibm.brinkman).
+- Osher, SIAM J. Numer. Anal. 21 (1984) 217-235, doi:10.1137/0721016 (cfdlab.testing.invariants entropy check); Sod,
+  J. Comput. Phys. 27 (1978) 1-31, doi:10.1016/0021-9991(78)90023-2 (Sod shock tube tests); Lipnikov, Manzini and
+  Shashkov, J. Comput. Phys. 257 (2014) 1163-1227, doi:10.1016/j.jcp.2013.07.031 (cfdlab.fd.mac mimetic identities).
+- Griewank and Walther, Evaluating Derivatives, 2nd ed., SIAM 2008, doi:10.1137/1.9780898717761; Farrell, Ham,
+  Funke and Rognes, SIAM J. Sci. Comput. 35 (2013) C369-C393, doi:10.1137/120873558 (cfdlab.adjoint.realview,
+  cfdlab.adjoint.taylor; tests/ad/test_dot_product.py, test_closed_form.py).
+- Griewank, Optim. Methods Softw. 1 (1992) 35-54, doi:10.1080/10556789208805505; Griewank and Walther, ACM Trans.
+  Math. Softw. 26 (2000) 19-45, doi:10.1145/347837.347846 (cfdlab.adjoint.checkpoint;
+  tests/ad/test_checkpoint_memory.py).
+- Giles and Pierce, Flow Turbul. Combust. 65 (2000) 393-415, doi:10.1023/A:1011430410075; Whitham, Linear and
+  Nonlinear Waves, Wiley 1999, doi:10.1002/9781118032954; Golub and Welsch, Math. Comp. 23 (1969) 221-230,
+  doi:10.1090/S0025-5718-69-99647-1; Trefethen and Weideman, SIAM Rev. 56 (2014) 385-458, doi:10.1137/130932132
+  (cfdlab.adjoint.continuous_burgers; tests/ad/test_continuous_adjoint.py).
+- Gilbert, Optim. Methods Softw. 1 (1992) 13-21, doi:10.1080/10556789208805503; Christianson, Optim. Methods Softw.
+  3 (1994) 311-326, doi:10.1080/10556789408805572; Kelley, Solving Nonlinear Equations with Newton's Method, SIAM
+  2003, doi:10.1137/1.9780898718898 (cfdlab.adjoint.steady_ift; tests/ad/test_steady_ift.py).
+- Halko, Martinsson and Tropp, SIAM Rev. 53 (2011) 217-288, doi:10.1137/090771806; Cox and Matthews, J. Comput.
+  Phys. 176 (2002) 430-455, doi:10.1006/jcph.2002.6995; Kassam and Trefethen, SIAM J. Sci. Comput. 26 (2005)
+  1214-1233, doi:10.1137/S1064827502410633 (cfdlab.adjoint.jacobian_spectrum and its tests).
+- LeVeque, Finite Volume Methods for Hyperbolic Problems, Cambridge 2002, doi:10.1017/CBO9780511791253; Evans,
+  Partial Differential Equations, 2nd ed., AMS 2010, doi:10.1090/gsm/019 (tests/ad/test_closed_form.py).
+- Gerstner and Griebel, Numer. Algorithms 18 (1998) 209-232, doi:10.1023/A:1019129717644; Barthelmann, Novak and
+  Ritter, Adv. Comput. Math. 12 (2000) 273-288, doi:10.1023/A:1018977404843; Golub and Welsch, Math. Comp. 23
+  (1969) 221-230, doi:10.1090/S0025-5718-69-99647-1 (cfdlab.uq.sparse_grids).
+- Xiu and Karniadakis, SIAM J. Sci. Comput. 24 (2002) 619-644, doi:10.1137/S1064827501387826 (cfdlab.uq.pce).
+- Caflisch, Acta Numer. 7 (1998) 1-49, doi:10.1017/S0962492900002804; Robert and Casella, Monte Carlo Statistical
+  Methods, 2nd ed., Springer 2004, doi:10.1007/978-1-4757-4145-2 (cfdlab.uq.montecarlo).
+- Tierney and Kadane, J. Amer. Statist. Assoc. 81 (1986) 82-86, doi:10.1080/01621459.1986.10478240; Stuart, Acta
+  Numer. 19 (2010) 451-559, doi:10.1017/S0962492910000061 (cfdlab.uq.laplace; tests/verification/uq).
+- Talts, Betancourt, Simpson, Vehtari and Gelman, Validating Bayesian inference algorithms with simulation-based
+  calibration, 2018, doi:10.48550/arXiv.1804.06788 (cfdlab.uq.sbc; tests/verification/uq).
+- Neal, MCMC using Hamiltonian dynamics, in Handbook of Markov Chain Monte Carlo, CRC 2011, 113-162,
+  doi:10.1201/b10905-6; Hoffman and Gelman, J. Mach. Learn. Res. 15 (2014) 1593-1623,
+  doi:10.48550/arXiv.1111.4246 (cfdlab.uq.hmc_bridge).
+- Leutbecher and Palmer, J. Comput. Phys. 227 (2008) 3515-3539, doi:10.1016/j.jcp.2007.02.014 (cfdlab.uq.ensembles).
+Each later module lists its sources (with DOIs) in its docstring References section; this file
+is extended as methods are added.
+
+Runtime dependencies are used under their own licenses (JAX, Equinox, Lineax, Optimistix,
+jaxtyping and Diffrax: Apache-2.0; NumPy, SciPy: BSD-3-Clause; SymPy: BSD-3-Clause).

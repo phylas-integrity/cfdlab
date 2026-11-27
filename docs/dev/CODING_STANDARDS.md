@@ -1,0 +1,13 @@
+# Coding standards
+- Functional core, imperative shell: numerics are pure functions of (state, t, params). I/O, plotting, downloads and file formats live in benchmarks/, deploy/ and packages/cfdlab-foam only.
+- Abstract/final pattern everywhere. Concrete classes are final. Never override a concrete method. Share code by composition and free functions.
+- Dependency injection: time steppers receive models; models receive operators, BCs and solvers; nothing constructs its own collaborators with hidden defaults.
+- No global mutable state. Registries are explicit immutable tuples of SolverEntry built in registry/entries.py; no import-time decorator side effects.
+- Config: frozen dataclasses or eqx.Modules; benchmark cases as TOML parsed into them. No Hydra.
+- Validate static configuration in __check_init__ (raise ValueError with a precise message). Runtime checks inside jit via eqx.error_if only where cheap.
+- jaxtyping annotations on all public arrays; pyright strict on core, testing, linalg, time; standard elsewhere.
+- One concept per module; modules under about 400 lines; public API re-exported explicitly in package __init__.py with __all__.
+- NumPy docstrings (ruff D, convention numpy) with Parameters, Returns, Raises, Notes (governing equations and discretization), References (DOIs), Examples (doctested on CPU in float64).
+- Each module docstring states: discretization, design order, AD modes, claimed invariants, known limitations.
+- Names follow the math in the cited reference; document the mapping in Notes when a variable name differs from the paper symbol.
+- Packaging: uv + hatchling + hatch-vcs; SemVer 0.x until Phase 13. Apache-2.0 headers; NOTICE lists algorithmic references and their licenses.

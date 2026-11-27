@@ -1,0 +1,7 @@
+{
+ "phase": "03",
+ "verdict": "PASS",
+ "note": "C02-C06,C08-C11 green on fresh run; C01/C07 reference-blocked solely on UNVERIFIED toro2009_table4_1/4_2 per rule 3; HLLC/WENO-Z/exact/Roe/Harten match refs; no test weakened",
+ "sha": "7e10203a98e4be5eb9693dbaeae41efd6c537e98",
+ "time": "2026-11-23T18:09:28.387967+00:00"
+}

@@ -1,0 +1,28 @@
+# Local hooks only; no auto-fixing, so CI sees exactly what the hook sees (KICKOFF Appendix A21).
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check .
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: ruff-format-check
+        name: ruff format --check
+        entry: uv run ruff format --check .
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: pyright
+        name: pyright
+        entry: uv run pyright
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: guard-tests
+        name: guard_tests.py
+        entry: uv run python scripts/guard_tests.py
+        language: system
+        pass_filenames: false
+        always_run: true

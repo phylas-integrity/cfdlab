@@ -1,0 +1,103 @@
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cfdlab"
+dynamic = ["version"]
+description = "Differentiable CFD reference implementations in JAX, Equinox, Lineax and Optimistix."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Vish Ratnaswamy" }]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    # JAX stack pinned exactly; rationale in docs/decisions/deps.md.
+    "jax==0.12.0.1", "jaxlib==0.12.0.1", "equinox==0.13.8", "lineax==0.1.1", "optimistix==0.1.0", "jaxtyping==0.3.11",
+    "numpy", "scipy", "sympy", "pooch", "h5py",
+]
+
+[project.optional-dependencies]
+ode = ["diffrax==0.7.2"]
+uq = ["numpyro", "blackjax"]
+ml = ["optax"]
+mesh = ["meshio"]
+plot = ["matplotlib"]
+oracle = ["exponax"]
+deploy = ["iree-base-compiler", "iree-base-runtime"]
+
+[dependency-groups]
+dev = ["pytest>=9", "pytest-cov", "pytest-regressions", "hypothesis", "beartype==0.23.1", "ruff", "pyright",
+       "pre-commit", "mutmut", "sphinx", "myst-nb", "pydata-sphinx-theme", "jupytext",
+       "exponax==0.2.1"]
+
+[tool.uv]
+required-version = "==0.13.8"
+default-groups = ["dev"]
+
+[tool.hatch.version]
+source = "vcs"
+# Gate tags (gate-NN) are not versions; only vX.Y.Z tags are. See docs/decisions/deps.md.
+raw-options = { tag_regex = '^v(?P<version>\d+\.\d+\.\d+)$', git_describe_command = "git describe --dirty --tags --long --match v[0-9]*", fallback_version = "0.0.0" }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cfdlab"]
+
+[tool.pytest]
+minversion = "9.0"
+strict = true
+addopts = ["-ra", "--showlocals", "--jaxtyping-packages=cfdlab,beartype.beartype", "--import-mode=importlib"]
+# importlib mode drops rootdir/sys.path insertion; tests/harness helpers (e.g. _bash) need this.
+pythonpath = ["tests/harness"]
+filterwarnings = ["error"]
+# An empty parametrize (e.g. select() matching nothing) is a collection error, never a silent skip.
+empty_parameter_set_mark = "fail_at_collect"
+testpaths = ["tests"]
+markers = ["unit", "verification", "invariants", "validation", "ad", "regression", "perf",
+           "slow", "gpu: needs CUDA (Vast.ai)", "network", "openfoam: needs Docker OpenFOAM", "float32"]
+
+[tool.coverage.run]
+branch = true
+source = ["cfdlab"]
+
+[tool.coverage.report]
+fail_under = 85
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["KICKOFF_FULL.md", "docs/_build", "artifacts"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "RUF", "NPY", "PT", "D", "PERF", "PLE", "PLW"]
+# UP040/UP046: keep TypeAlias and Generic[...] (the D1 interface style); Equinox, jaxtyping and beartype
+# handle these forms, PEP 695 TypeAliasType objects are not uniformly supported. See docs/decisions/tooling.md.
+ignore = ["F722", "UP040", "UP046", "UP047"]
+
+[tool.ruff.lint.per-file-ignores]
+# Harness scripts are CLI tools given verbatim in KICKOFF_FULL.md Appendix C; module docstrings suffice.
+"scripts/**" = ["D1"]
+# guard_tests.py is verbatim (Appendix C2) and uses `l` for diff lines.
+"scripts/guard_tests.py" = ["D1", "E741", "PLW1510", "SIM102"]
+"scripts/gate.py" = ["D1", "PLW1510", "E501"]
+# Test modules and fixtures: test functions carry docstrings by rule (.claude/rules/tests.md); packages and conftest need none.
+"tests/**" = ["D100", "D104"]
+"tests/**/conftest.py" = ["D100", "D103"]
+"docs/conf.py" = ["D100"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.pyright]
+include = ["src"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+strict = ["src/cfdlab/core", "src/cfdlab/testing", "src/cfdlab/linalg", "src/cfdlab/time"]
+# Strict files may relax only reportUnknownMemberType (partially Unknown jax.numpy signatures) and
+# reportMissingTypeStubs (lineax ships no py.typed), each with a file-level comment. See docs/decisions/tooling.md.

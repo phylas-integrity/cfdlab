@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+.hypothesis/
+.pytest_cache/
+docs/_build/
+artifacts/*
+!artifacts/gates/
+!artifacts/gates/**
+# Python
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.ruff_cache/
+.mutmut-cache
+mutants/
+.ipynb_checkpoints/
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env

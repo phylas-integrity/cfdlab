@@ -1,0 +1,70 @@
+{
+ "phase": "04",
+ "sha": "487ab26a10aaabe625943fdd5e4b445e80441afe",
+ "time": "2026-11-26T19:57:57.260898+00:00",
+ "results": [
+  {
+   "id": "P04-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/compressible/test_eos.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..........                                                               [100%]\n10 passed in 52.07s"
+  },
+  {
+   "id": "P04-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/compressible/test_isentropic_vortex.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "....                                                                     [100%]\n4 passed in 588.04s (0:09:48)"
+  },
+  {
+   "id": "P04-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_free_stream.py -k compressible",
+   "returncode": 0,
+   "passed": true,
+   "tail": "............                                                             [100%]\n12 passed in 321.04s (0:05:21)"
+  },
+  {
+   "id": "P04-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_symmetry.py -k compressible",
+   "returncode": 0,
+   "passed": true,
+   "tail": "............                                                             [100%]\n12 passed in 224.73s (0:03:44)"
+  },
+  {
+   "id": "P04-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_conservation.py -k compressible",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".............                                                            [100%]\n13 passed, 58 deselected in 270.29s (0:04:30)"
+  },
+  {
+   "id": "P04-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/compressible/test_acoustic.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".....                                                                    [100%]\n5 passed in 312.32s (0:05:12)"
+  },
+  {
+   "id": "P04-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/compressible/test_couette_heating.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..                                                                       [100%]\n2 passed in 206.05s (0:03:26)"
+  },
+  {
+   "id": "P04-C08",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_positivity.py -k compressible",
+   "returncode": 0,
+   "passed": true,
+   "tail": "......                                                                   [100%]\n6 passed, 8 deselected in 466.85s (0:07:46)"
+  },
+  {
+   "id": "P04-C09",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/regression/test_double_mach.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..                                                                       [100%]\n2 passed in 271.29s (0:04:31)"
+  }
+ ]
+}

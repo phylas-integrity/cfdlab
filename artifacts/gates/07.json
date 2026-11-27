@@ -1,0 +1,63 @@
+{
+ "phase": "07",
+ "sha": "b9d8c7dcc7275bfc19499dcbf1fe20378a26bfc5",
+ "time": "2026-11-24T23:24:46.319435+00:00",
+ "results": [
+  {
+   "id": "P07-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/fem",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................................................................ [ 16%]\n........................................................................ [ 32%]\n........................................................................ [ 49%]\n........................................................................ [ 65%]\n........................................................................ [ 82%]\n........................................................................ [ 98%]\n......                                                                   [100%]\n438 passed in 1054.87s (0:17:34)"
+  },
+  {
+   "id": "P07-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/fem/test_assembly.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".....................................................................    [100%]\n69 passed in 330.51s (0:05:30)"
+  },
+  {
+   "id": "P07-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/fem/test_poisson_order.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..............                                                           [100%]\n14 passed in 575.24s (0:09:35)"
+  },
+  {
+   "id": "P07-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/fem/test_supg.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................                                                 [100%]\n24 passed in 147.41s (0:02:27)"
+  },
+  {
+   "id": "P07-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/fem/test_inf_sup.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".............................                                            [100%]\n29 passed in 252.28s (0:04:12)"
+  },
+  {
+   "id": "P07-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/fem/test_solcx.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...                                                                      [100%]\n3 passed in 283.62s (0:04:43)"
+  },
+  {
+   "id": "P07-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/dg",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..............................................................           [100%]\n62 passed in 190.14s (0:03:10)"
+  },
+  {
+   "id": "P07-C08",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/dg/test_limiter.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..................................                                       [100%]\n34 passed in 112.62s (0:01:52)"
+  }
+ ]
+}

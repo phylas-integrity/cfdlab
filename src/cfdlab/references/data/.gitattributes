@@ -1,0 +1,2 @@
+# Reference tables are sha256-pinned in registry.toml: store and check out their bytes unchanged.
+*.csv -text

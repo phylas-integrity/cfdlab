@@ -1,0 +1,14 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cfdlab-foam"
+version = "0.0.0"
+description = "OpenFOAM interop for cfdlab (Phase 14). Separate package; cfdlab never imports it."
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = ["cfdlab"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cfdlab_foam"]

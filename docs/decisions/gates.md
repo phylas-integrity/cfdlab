@@ -1,0 +1,97 @@
+# Gate rules: human standing rules of 2026-11-19
+
+Recorded by the conductor on the human's instruction of 2026-11-19 (after verifier review 2 of gate 02). These
+rules are human decisions; the conductor applies them without asking again.
+
+## Rule 1: derivable reference values
+
+A reference value that follows analytically from a formula read in a primary source (stability limits, decay
+exponents, rolling transitions, ellipse rotation, added-mass frequencies, critical values from a closed-form
+dispersion relation) is VERIFIED by derivation. The registry entry records:
+
+- `status = "VERIFIED"` and `method = "derived"`;
+- `source` and `locator` of the source formula (for example Hairer and Wanner II, Theorem 2.2, the RK4 stability
+  polynomial);
+- the SymPy derivation as `quote`, and the exact result as `value`.
+
+The test derives the value itself and never reads the stored number. `scripts/guard_tests.py` accepts such
+entries because its registry check requires only quote, locator and a finite value for VERIFIED entries; this is
+covered by `tests/harness/test_guard_selftest.py::test_registry_check_accepts_derived_entry`. The Phase 0 seed test
+(`tests/harness/test_provenance.py::test_shipped_registry_seed_is_unverified`) lists every key that has left the
+seed state in `VERIFIED_KEYS` with its method ("derived" or "tabulated") and checks each one fully (method,
+quote, finite value or sha256-checked table, `reference()` returns it); keys added after the seed go in
+`ADDED_KEYS`, seed keys split into sub-keys in `SPLIT_KEYS`. The leaf key set must match exactly, and every other
+key must still be in the seed state. A registry change that verifies or adds a key updates these sets in the same
+commit (conductor or provenance-auditor), so the harness stays green on the success path of every rule.
+
+First application: `hairer_wanner_rk4_imag_limit` (P02-C02), value 2 sqrt(2) = 2.8284271247461903 from
+|R(iy)|^2 - 1 = y^6 (y^2 - 8) / 576.
+
+## Rule 2: inaccessible tabulated values
+
+For tabulated benchmark values (Toro, Ghia, Turek-Hron and similar), try open primary sources first: the
+authors' official benchmark pages, arXiv versions, Featflow, Oden data. If none is readable, the entry stays
+UNVERIFIED and the criterion is blocked with a BLOCKERS.md entry and `gate.py --block NN CID --kind reference`.
+
+## Rule 3: passed_with_blocks dependency rule
+
+The human authorized this change to the human-owned `scripts/gate.py`.
+
+- `gate.py --block NN CID --reason R --kind reference|other` records `block_kind`. Kind `reference` is accepted
+  only if the criterion has at least one reference key that is missing from the registry or not VERIFIED, and
+  (as for every block) BLOCKERS.md names the criterion. The default kind is `other`.
+- `gate.py --check NN` passes when every CPU criterion passes or is reference-blocked (a reference-blocked test may
+  fail; its line is labelled "blocked: unverified reference").
+- `gate.py --mark NN` (still requiring a verifier PASS and green dependencies) refuses if any criterion is blocked
+  for a non-reference reason, if a reference-blocked criterion's keys are now all VERIFIED (lift it with
+  `gate.py --unblock NN CID` and rerun --check), or if its BLOCKERS.md entry is gone. Otherwise it sets
+  `status = "passed_with_blocks"` when any criterion is reference-blocked, else `"passed"`. Reference-blocked
+  criteria stay `passes = false`, blocked, without evidence.
+- A `passed_with_blocks` phase counts as green for dependencies when all its non-passing CPU criteria are
+  reference-blocked. Blocks of kind `other` (failing code, bad numerics) keep blocking dependents.
+- `gate.py --status` shows the phase state, and blocked criteria stay counted in the blocked column;
+  `--all-cpu-resolved` and the KICKOFF end condition still list them.
+- `gate.py --unblock NN CID` lifts a block of either kind.
+- A criterion's reference key that was split into sub-keys (a registry container without its own `status`)
+  counts as VERIFIED only when every leaf under it is VERIFIED, so `phase_gates.json` keeps the original key
+  names and rule 3 still detects stale blocks (2026-11-19, Phase 05 contract review 3).
+
+Harness tests: `tests/harness/test_gate_script.py` (reference block needs an UNVERIFIED key, passed_with_blocks is
+green for dependents, non-reference blocks keep dependents red, stale block and unblock, BLOCKERS entry needed at
+mark). `guard_tests.py --self-test` still reports 14 / 14.
+
+## Quiet window for idle timings (human, 2026-11-23)
+
+When the running agents finish, no new agents start until step B (Phase 04) and every pending idle re-timing have
+run. Each timing records CPU load before and after in its evidence. A timing with more than 5% run-to-run spread over
+3 repeats means the machine was not idle and is rerun, not accepted. Then step 9 and the gates continue. Reporting:
+only at phase gates or when a block falls outside the standing rules.
+Application (conductor, 2026-11-24): the Phase 05 and 07 re-timings ran first with no agent running (Phase 05
+amendment 25, Phase 07 amendment 13). Phase 04 step B is a worker step by contract (section 14.3: test-local copies of
+the five classes must be written before they can be timed), so it runs as the only agent on the machine; it is step
+B itself, not new work alongside it. Its timings use the same harness rules (3 fresh-process repeats, CPU load before
+and after, rerun above 5 % spread).
+
+## Human rulings of 2026-11-25
+- Guard fix (human-authorized): scripts/guard_tests.py skips files that are not .py, .toml or .md before
+  `read_text()` (it crashed on the binary golden tests/regression/_golden/test_double_mach/fields.npz); no check
+  changed. Binary goldens stay protected by test_hooks and regen_golden.py.
+- OQ15' (Phase 09): `wen_yu1966` is added to P09-C11's reference_keys. Human-authorized `gate.py --add-key NN CID KEY`
+  (append-only) was added for this; the provenance auditor verifies the key from the 1966 source or C11 stays
+  reference-blocked under rule 2.
+- P05-C08: option b (exact CG forcing) is selected with a pre-registered D/h = 80 confirmation: c_D inside
+  5.58 +/- 0.01 at D/h = 40 and 80 and |c_D(80) - c_D(40)| < 0.01; this replaces S1 (i) for this case; P05-C09
+  follows (Phase 05 amendment 27).
+- Timing: the idle-window rule stands (the human pauses indexing); on the human's 2-hour priority of the same day the
+  conductor runs builds in parallel and moves every idle timing to one final quiet window.
+- Faster path (human, 2026-11-26, "speed"): each remaining contract (7F, 10, 12, and Phase 09 revision 5) gets one
+  verifier pass; the architect closes that pass's gaps and the build starts without a second review (further defects
+  become build-time amendments). Phases 13 and 15 have no contract: workers build directly from KICKOFF_FULL.md and
+  phase_gates.json, and the gate review checks them. Unchanged: no loosened tolerance, no skipped or weakened test,
+  references only via reference(), an independent verifier at every gate.
+- P09-C05 dam break (human, 2026-11-26): bring a free-slip wall into Phase 09 and compare only the 10 Martin and Moyce
+  rows (Z = 1.22 to 5.89) where the two published series give a spread band; the gate-affected Z = 1.11 row and the
+  reading-precision rows are logged, not gated. Fixed before any new run; the kind-other block is lifted once the
+  rebuilt test passes.
+- KICKOFF rule 6 exception (human, 2026-11-26): Phases 7F and 10 may build their steps that do not use the unconfirmed
+  Phase 05 drag code before Phase 05 is green; nothing in 7F or 10 is marked until Phase 05 passes.

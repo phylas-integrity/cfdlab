@@ -1,0 +1,91 @@
+{
+ "phase": "02",
+ "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+ "time": "2026-11-19T19:26:41.301850+00:00",
+ "results": [
+  {
+   "id": "P02-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/time/test_orders.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "......................................................                   [100%]\n54 passed in 19.49s"
+  },
+  {
+   "id": "P02-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/time/test_stability.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..............................................                           [100%]\n46 passed in 46.11s"
+  },
+  {
+   "id": "P02-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_ssp.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...........                                                              [100%]\n11 passed in 9.48s"
+  },
+  {
+   "id": "P02-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/time/test_imex_ap.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".......................................                                  [100%]\n39 passed in 9.01s"
+  },
+  {
+   "id": "P02-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/time/test_etd.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".......                                                                  [100%]\n7 passed in 9.21s"
+  },
+  {
+   "id": "P02-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_symplectic.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........                                                                 [100%]\n8 passed in 5.65s"
+  },
+  {
+   "id": "P02-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/linalg/test_krylov.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..........................................................               [100%]\n58 passed in 50.69s"
+  },
+  {
+   "id": "P02-C08",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/linalg/test_multigrid.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "............                                                             [100%]\n12 passed in 652.91s (0:10:52)"
+  },
+  {
+   "id": "P02-C09",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/linalg/test_fft_poisson.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "......................................................                   [100%]\n54 passed in 60.39s (0:01:00)"
+  },
+  {
+   "id": "P02-C10",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/nonlinear/test_jfnk.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "............                                                             [100%]\n12 passed in 99.55s (0:01:39)"
+  },
+  {
+   "id": "P02-C11",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/ad/test_implicit_solves.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".....................                                                    [100%]\n21 passed in 75.79s (0:01:15)"
+  },
+  {
+   "id": "P02-C12",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/time/test_cfl.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..............................                                           [100%]\n30 passed in 16.98s"
+  }
+ ]
+}

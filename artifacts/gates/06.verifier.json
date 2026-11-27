@@ -1,0 +1,7 @@
+{
+ "phase": "06",
+ "verdict": "PASS",
+ "note": "C01-C08 pass at fa2cdc1; guard 0; exp fits R2>=0.993; Re_c 5772.22169 in band 0.005; AD 30/30; dealias and OS match Patterson-Orszag and Trefethen P40",
+ "sha": "fa2cdc17e4cf016da5be72bc31becc43322840aa",
+ "time": "2026-11-20T22:30:48.767941+00:00"
+}

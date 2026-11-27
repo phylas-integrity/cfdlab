@@ -1,0 +1,70 @@
+{
+ "phase": "01",
+ "sha": "604fd88021542d25ee6ba9b7ba7ce5230e084a85",
+ "time": "2026-11-18T19:32:18.000300+00:00",
+ "results": [
+  {
+   "id": "P01-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/grids",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................................................................ [ 33%]\n........................................................................ [ 67%]\n.....................................................................    [100%]\n213 passed in 33.50s"
+  },
+  {
+   "id": "P01-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/core/test_field.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".......................                                                  [100%]\n23 passed in 13.10s"
+  },
+  {
+   "id": "P01-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/bc",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................................................................ [ 54%]\n.............................................................            [100%]\n133 passed in 52.04s"
+  },
+  {
+   "id": "P01-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/bc/test_closure_order.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..............................                                           [100%]\n30 passed in 115.32s (0:01:55)"
+  },
+  {
+   "id": "P01-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/fd/test_orders.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...............                                                          [100%]\n15 passed in 25.53s"
+  },
+  {
+   "id": "P01-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/fd/test_exactness.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................                                                 [100%]\n24 passed in 23.41s"
+  },
+  {
+   "id": "P01-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/fd/test_symbols.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..................................................                       [100%]\n50 passed in 16.37s"
+  },
+  {
+   "id": "P01-C08",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_mimetic.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "............                                                             [100%]\n12 passed in 12.94s"
+  },
+  {
+   "id": "P01-C09",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/fd/test_mms2d.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".....                                                                    [100%]\n5 passed in 35.65s"
+  }
+ ]
+}

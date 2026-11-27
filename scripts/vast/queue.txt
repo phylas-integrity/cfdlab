@@ -1,0 +1,7 @@
+# GPU queue: one line per gpu criterion, '<phase> <criterion id> <pytest args>' (KICKOFF Appendix H).
+# Run on Vast.ai with scripts/vast/run_queue.sh; ingest with gate.py --ingest NN results.json.
+04 P04-C10 tests/validation/compressible/test_tgv.py
+05 P05-C09 tests/validation/incompressible/test_dfg_2d2.py
+06 P06-C09 tests/validation/spectral/test_tgv1600.py
+7F P7F-C09 tests/validation/fsi/test_turek_hron_fsi23.py
+10 P10-C08 tests/validation/turbulence/test_les_tgv.py

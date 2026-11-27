@@ -1,0 +1,34 @@
+# provenance: Martin and Moyce 1952, Phil. Trans. R. Soc. A 244, 312-324, doi:10.1098/rsta.1952.0006, Table 2 (p. 317)
+# table title: "Table 2. Rectangular section plane symmetry, n^2 = 2"; T = n t (g/a)^(1/2), Z = z/a (z surge front from the plane of symmetry, a semi-base length)
+# read from: publisher PDF (Royal Society), archived copy http://web.archive.org/web/20191026172733id_/https://royalsocietypublishing.org/doi/pdf/10.1098/rsta.1952.0006 (downloaded 2026-11-24)
+# source sha256: 259dc320735b9689b992f69a5458e39bf77cfd4fcfd4d6f30414918631367cf6
+# extraction: the right-hand "mean" column of the a = 2 1/4 in. group (Z against mean T), transcribed by eye from the page image rendered at 200 dpi; rows where that mean column prints a dash (Z = 1.0, 4.56, 5.44, 6.33, 6.76) are omitted; strings copied as printed (decimal point for the printed middle dot)
+# normalization: the source states "T normalized at this value of Z" for Z = 1.44 (T = 1.19 in every run); thickness of section 2 1/4 in. in all cases
+# band (Phase 09 amendment 4, band_kind proposed): per row, max(half the spread of T between the a = 1 1/8 in. and a = 2 1/4 in. mean columns where both are printed, half the last printed digit of the a = 2 1/4 in. mean column = 0.005)
+# a = 1 1/8 in. mean column used (Z: T): 1.22: 0.82, 1.44: 1.19, 1.89: 1.58, 2.33: 1.91, 2.78: 2.23, 3.22: 2.58, 3.67: 2.91, 4.11: 3.26, 5.00: 3.92, 5.89: 4.61; at every other row only the a = 2 1/4 in. mean is printed
+# columns: T,Z,band
+0.41,1.11,0.005
+0.84,1.22,0.01
+1.19,1.44,0.005
+1.43,1.67,0.005
+1.63,1.89,0.025
+1.83,2.11,0.005
+1.98,2.33,0.035
+2.20,2.56,0.005
+2.32,2.78,0.045
+2.51,3.00,0.005
+2.65,3.22,0.035
+2.83,3.44,0.005
+2.97,3.67,0.03
+3.11,3.89,0.005
+3.33,4.11,0.035
+4.02,5.00,0.05
+4.44,5.89,0.085
+5.09,7.0,0.005
+5.69,8.0,0.005
+6.30,9.0,0.005
+6.83,10.0,0.005
+7.44,11.0,0.005
+8.08,12.0,0.005
+8.67,13.0,0.005
+9.31,14.0,0.005

@@ -1,0 +1,84 @@
+{
+ "phase": "03",
+ "sha": "7e10203a98e4be5eb9693dbaeae41efd6c537e98",
+ "time": "2026-11-23T18:09:09.404066+00:00",
+ "results": [
+  {
+   "id": "P03-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/euler1d/test_exact_riemann.py",
+   "returncode": 1,
+   "passed": false,
+   "tail": "E           cfdlab.testing.provenance.UnverifiedReference: toro2009_table4_1: status=UNVERIFIED; verify against Toro, Riemann Solvers and Numerical Methods for Fluid Dynamics, 3rd ed., Springer 2009 (Table 4.1 (initial states, tests 1-5))\n\nkey        = 'toro2009_table4_1'\nnode       = {'value': nan, 'band': nan, 'band_kind': 'published', 'units': '', ...}\npart       = 'toro2009_table4_1'\nstatus     = 'UNVERIFIED'\n\nsrc\\cfdlab\\testing\\provenance.py:53: UnverifiedReference\n=========================== short test summary info ===========================\nFAILED tests/validation/euler1d/test_exact_riemann.py::test_star_state_matches_toro_table_4_2[test1]\nFAILED tests/validation/euler1d/test_exact_riemann.py::test_star_state_matches_toro_table_4_2[test2]\nFAILED tests/validation/euler1d/test_exact_riemann.py::test_star_state_matches_toro_table_4_2[test3]\nFAILED tests/validation/euler1d/test_exact_riemann.py::test_star_state_matches_toro_table_4_2[test4]\nFAILED tests/validation/euler1d/test_exact_riemann.py::test_star_state_matches_toro_table_4_2[test5]\n5 failed in 6.06s"
+  },
+  {
+   "id": "P03-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/fv/test_reconstruction_order.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "................                                                         [100%]\n16 passed in 10.93s"
+  },
+  {
+   "id": "P03-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_tvd.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "......................                                                   [100%]\n22 passed in 55.26s"
+  },
+  {
+   "id": "P03-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/fv/test_riemann_properties.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".....................................                                    [100%]\n37 passed in 80.68s (0:01:20)"
+  },
+  {
+   "id": "P03-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/fv/test_contact_entropy.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...............                                                          [100%]\n15 passed in 31.56s"
+  },
+  {
+   "id": "P03-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_conservation.py -k fv1d",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................                                                 [100%]\n24 passed in 34.69s"
+  },
+  {
+   "id": "P03-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_positivity.py -k euler1d",
+   "returncode": 1,
+   "passed": false,
+   "tail": "key        = 'toro2009_table4_1'\nnode       = {'value': nan, 'band': nan, 'band_kind': 'published', 'units': '', ...}\npart       = 'toro2009_table4_1'\nstatus     = 'UNVERIFIED'\n\nsrc\\cfdlab\\testing\\provenance.py:53: UnverifiedReference\n=========================== short test summary info ===========================\nFAILED tests/invariants/test_positivity.py::test_positivity_euler1d_toro_test2[fv1d.euler.rusanov.pc.ssprk3]\nFAILED tests/invariants/test_positivity.py::test_positivity_euler1d_toro_test2[fv1d.euler.hll.muscl_minmod.ssprk3]\nFAILED tests/invariants/test_positivity.py::test_positivity_euler1d_toro_test2[fv1d.euler.hllc.muscl_superbee.ssprk3]\nFAILED tests/invariants/test_positivity.py::test_positivity_euler1d_toro_test2_n400[fv1d.euler.rusanov.pc.ssprk3]\nFAILED tests/invariants/test_positivity.py::test_positivity_euler1d_toro_test2_n400[fv1d.euler.hll.muscl_minmod.ssprk3]\nFAILED tests/invariants/test_positivity.py::test_positivity_euler1d_toro_test2_n400[fv1d.euler.hllc.muscl_superbee.ssprk3]\nFAILED tests/invariants/test_positivity.py::test_roe_euler1d_loses_positivity_toro_test2\n7 failed, 1 passed in 7.05s"
+  },
+  {
+   "id": "P03-C08",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/fv/test_von_neumann.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...................                                                      [100%]\n19 passed in 7.08s"
+  },
+  {
+   "id": "P03-C09",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/fv/test_burgers_shock.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..........                                                               [100%]\n10 passed in 22.41s"
+  },
+  {
+   "id": "P03-C10",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/euler1d/test_sod_convergence.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "......                                                                   [100%]\n6 passed in 106.45s (0:01:46)"
+  },
+  {
+   "id": "P03-C11",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/ad/test_taylor.py -k fv1d",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".................................................                        [100%]\n49 passed in 438.36s (0:07:18)"
+  }
+ ]
+}

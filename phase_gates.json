@@ -1,0 +1,2122 @@
+{
+ "schema": 1,
+ "phases": [
+  {
+   "id": "00",
+   "title": "Scaffolding and harness",
+   "depends_on": [],
+   "criteria": [
+    {
+     "id": "P00-C01",
+     "desc": "init.sh exits 0 on a fresh clone",
+     "test": "tests/harness/test_init.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "9265c5fa236f8b055343fe884294253f8971a4e8",
+      "tail": ".                                                                        [100%]\n1 passed in 643.48s (0:10:43)"
+     }
+    },
+    {
+     "id": "P00-C02",
+     "desc": "guard_tests.py --self-test passes all detectors",
+     "test": "tests/harness/test_guard_selftest.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "9265c5fa236f8b055343fe884294253f8971a4e8",
+      "tail": "....                                                                     [100%]\n4 passed in 0.15s"
+     }
+    },
+    {
+     "id": "P00-C03",
+     "desc": "jaxtyping pytest hook raises on a wrong-shape call into cfdlab",
+     "test": "tests/harness/test_jaxtyping_hook.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "9265c5fa236f8b055343fe884294253f8971a4e8",
+      "tail": ".....                                                                    [100%]\n5 passed in 2.21s"
+     }
+    },
+    {
+     "id": "P00-C04",
+     "desc": "reference() raises on UNVERIFIED, CONFLICT, missing quote, nan value, sha mismatch",
+     "test": "tests/harness/test_provenance.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "9265c5fa236f8b055343fe884294253f8971a4e8",
+      "tail": "...........                                                              [100%]\n11 passed in 0.37s"
+     }
+    },
+    {
+     "id": "P00-C05",
+     "desc": "protect-paths hook exits 2 for gate files, tolerances.py without approval, goldens, harness files",
+     "test": "tests/harness/test_hooks.py -k protect",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "9265c5fa236f8b055343fe884294253f8971a4e8",
+      "tail": "........................................................................ [ 48%]\n........................................................................ [ 96%]\n......                                                                   [100%]\n150 passed, 17 deselected in 64.32s (0:01:04)"
+     }
+    },
+    {
+     "id": "P00-C06",
+     "desc": "stop-gate hook exits 2 on a dirty tree and on a red fast tier",
+     "test": "tests/harness/test_hooks.py -k stop",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "9265c5fa236f8b055343fe884294253f8971a4e8",
+      "tail": "...............                                                          [100%]\n15 passed, 152 deselected in 7.55s"
+     }
+    },
+    {
+     "id": "P00-C07",
+     "desc": "tolerance helpers: pass on exact orders, fail on wrong orders, plateau exclusion, Taylor slopes, logging",
+     "test": "tests/unit/testing/test_tolerances.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "9265c5fa236f8b055343fe884294253f8971a4e8",
+      "tail": ".................                                                        [100%]\n17 passed in 0.45s"
+     }
+    },
+    {
+     "id": "P00-C08",
+     "desc": "gate.py init/check/verdict/mark/block refuse invalid transitions",
+     "test": "tests/harness/test_gate_script.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "9265c5fa236f8b055343fe884294253f8971a4e8",
+      "tail": "..........                                                               [100%]\n10 passed in 0.35s"
+     }
+    },
+    {
+     "id": "P00-C09",
+     "desc": "interfaces import; abstract classes cannot be instantiated; class hierarchy test passes",
+     "test": "tests/unit/core",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "9265c5fa236f8b055343fe884294253f8971a4e8",
+      "tail": ".....................                                                    [100%]\n21 passed in 1.20s"
+     }
+    },
+    {
+     "id": "P00-C10",
+     "desc": "integrate(): scan equals Python loop bitwise; checkpointed gradient equals plain to round-off on a toy ODE",
+     "test": "tests/unit/time/test_integrate.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "9265c5fa236f8b055343fe884294253f8971a4e8",
+      "tail": "...........                                                              [100%]\n11 passed in 4.16s"
+     }
+    },
+    {
+     "id": "P00-C11",
+     "desc": "docs build with -W",
+     "test": "tests/harness/test_docs_build.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "9265c5fa236f8b055343fe884294253f8971a4e8",
+      "tail": ".                                                                        [100%]\n1 passed in 4.75s"
+     }
+    }
+   ],
+   "status": "passed"
+  },
+  {
+   "id": "01",
+   "title": "Grids, fields, BCs, finite differences",
+   "depends_on": [
+    "00"
+   ],
+   "criteria": [
+    {
+     "id": "P01-C01",
+     "desc": "Grid metrics: volumes sum to domain volume, face-area closure per cell, stretched Jacobian > 0 (round-off)",
+     "test": "tests/unit/grids",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "604fd88021542d25ee6ba9b7ba7ce5230e084a85",
+      "tail": "........................................................................ [ 33%]\n........................................................................ [ 67%]\n.....................................................................    [100%]\n213 passed in 33.50s"
+     }
+    },
+    {
+     "id": "P01-C02",
+     "desc": "Field is a valid pytree through jit/vmap/grad; mismatched locations raise",
+     "test": "tests/unit/core/test_field.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "604fd88021542d25ee6ba9b7ba7ce5230e084a85",
+      "tail": ".......................                                                  [100%]\n23 passed in 13.10s"
+     }
+    },
+    {
+     "id": "P01-C03",
+     "desc": "Ghost fill idempotent; periodic shift invariance; wall net normal flux zero",
+     "test": "tests/unit/bc",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "604fd88021542d25ee6ba9b7ba7ce5230e084a85",
+      "tail": "........................................................................ [ 54%]\n.............................................................            [100%]\n133 passed in 52.04s"
+     }
+    },
+    {
+     "id": "P01-C04",
+     "desc": "Dirichlet/Neumann closures keep design order in L-infinity on Poisson MMS",
+     "test": "tests/verification/bc/test_closure_order.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "604fd88021542d25ee6ba9b7ba7ce5230e084a85",
+      "tail": "..............................                                           [100%]\n30 passed in 115.32s (0:01:55)"
+     }
+    },
+    {
+     "id": "P01-C05",
+     "desc": "Observed order central 2/4/6, compact 4/6, upwind 1/3 within 0.15",
+     "test": "tests/verification/fd/test_orders.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "604fd88021542d25ee6ba9b7ba7ce5230e084a85",
+      "tail": "...............                                                          [100%]\n15 passed in 25.53s"
+     }
+    },
+    {
+     "id": "P01-C06",
+     "desc": "Polynomial exactness up to degree p",
+     "test": "tests/unit/fd/test_exactness.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "604fd88021542d25ee6ba9b7ba7ce5230e084a85",
+      "tail": "........................                                                 [100%]\n24 passed in 23.41s"
+     }
+    },
+    {
+     "id": "P01-C07",
+     "desc": "Modified wavenumber matches analytic symbol; upwind real part <= 0",
+     "test": "tests/unit/fd/test_symbols.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "604fd88021542d25ee6ba9b7ba7ce5230e084a85",
+      "tail": "..................................................                       [100%]\n50 passed in 16.37s"
+     }
+    },
+    {
+     "id": "P01-C08",
+     "desc": "Mimetic identities: div curl = 0, curl grad = 0, div grad = Laplacian, Laplacian symmetric NSD with constant nullspace",
+     "test": "tests/invariants/test_mimetic.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "604fd88021542d25ee6ba9b7ba7ce5230e084a85",
+      "tail": "............                                                             [100%]\n12 passed in 12.94s"
+     }
+    },
+    {
+     "id": "P01-C09",
+     "desc": "2D MMS advection-diffusion at orders 2 and 4",
+     "test": "tests/verification/fd/test_mms2d.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "604fd88021542d25ee6ba9b7ba7ce5230e084a85",
+      "tail": ".....                                                                    [100%]\n5 passed in 35.65s"
+     }
+    }
+   ],
+   "status": "passed"
+  },
+  {
+   "id": "02",
+   "title": "Time integrators and solvers",
+   "depends_on": [
+    "01"
+   ],
+   "criteria": [
+    {
+     "id": "P02-C01",
+     "desc": "Temporal orders: Euler, RK2, RK4, SSP-RK2/3, low-storage RK, BDF2, CN, DIRK, IMEX ARS/ARK, ETDRK1-4, Verlet",
+     "test": "tests/verification/time/test_orders.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": "......................................................                   [100%]\n54 passed in 19.49s"
+     }
+    },
+    {
+     "id": "P02-C02",
+     "desc": "Stability functions match analytic polynomials/rationals; RK4 imaginary-axis limit; L-stability of BDF/implicit Euler",
+     "test": "tests/unit/time/test_stability.py",
+     "reference_keys": [
+      "hairer_wanner_rk4_imag_limit"
+     ],
+     "env": "cpu",
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": "..............................................                           [100%]\n46 passed in 46.11s"
+     }
+    },
+    {
+     "id": "P02-C03",
+     "desc": "SSP-RK3 keeps total variation non-increasing at CFL <= 1 and visibly violates it above",
+     "test": "tests/invariants/test_ssp.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": "...........                                                              [100%]\n11 passed in 9.48s"
+     }
+    },
+    {
+     "id": "P02-C04",
+     "desc": "IMEX asymptotic preservation on a stiff relaxation problem",
+     "test": "tests/verification/time/test_imex_ap.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": ".......................................                                  [100%]\n39 passed in 9.01s"
+     }
+    },
+    {
+     "id": "P02-C05",
+     "desc": "ETDRK4 phi functions accurate near zero; order 4 on Kuramoto-Sivashinsky",
+     "test": "tests/verification/time/test_etd.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": ".......                                                                  [100%]\n7 passed in 9.21s"
+     }
+    },
+    {
+     "id": "P02-C06",
+     "desc": "Velocity Verlet: bounded energy error over 1e6 harmonic steps; time-reversible",
+     "test": "tests/invariants/test_symplectic.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": "........                                                                 [100%]\n8 passed in 5.65s"
+     }
+    },
+    {
+     "id": "P02-C07",
+     "desc": "Krylov solvers reach requested residual; Poisson passed to CG is SPD",
+     "test": "tests/unit/linalg/test_krylov.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": "..........................................................               [100%]\n58 passed in 50.69s"
+     }
+    },
+    {
+     "id": "P02-C08",
+     "desc": "Geometric multigrid V-cycle factor < 0.15 and h-independent over 4 levels",
+     "test": "tests/verification/linalg/test_multigrid.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": "............                                                             [100%]\n12 passed in 652.91s (0:10:52)"
+     }
+    },
+    {
+     "id": "P02-C09",
+     "desc": "FFT/DST/DCT Poisson to round-off; pure-Neumann compatibility and zero-mean solution",
+     "test": "tests/unit/linalg/test_fft_poisson.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": "......................................................                   [100%]\n54 passed in 60.39s (0:01:00)"
+     }
+    },
+    {
+     "id": "P02-C10",
+     "desc": "JFNK quadratic convergence on Bratu",
+     "test": "tests/verification/nonlinear/test_jfnk.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": "............                                                             [100%]\n12 passed in 99.55s (0:01:39)"
+     }
+    },
+    {
+     "id": "P02-C11",
+     "desc": "Implicit differentiation through linear and nonlinear solves matches finite differences; backward jaxpr has no unrolled iteration",
+     "test": "tests/ad/test_implicit_solves.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": ".....................                                                    [100%]\n21 passed in 75.79s (0:01:15)"
+     }
+    },
+    {
+     "id": "P02-C12",
+     "desc": "CFL controller scales as h (advection) and h^2 (diffusion)",
+     "test": "tests/unit/time/test_cfl.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "18b5f5cf501a09b543a3f4451ba07e343d8e3d91",
+      "tail": "..............................                                           [100%]\n30 passed in 16.98s"
+     }
+    }
+   ],
+   "status": "passed"
+  },
+  {
+   "id": "03",
+   "title": "1D hyperbolic finite volume",
+   "depends_on": [
+    "01",
+    "02"
+   ],
+   "criteria": [
+    {
+     "id": "P03-C01",
+     "desc": "Exact Riemann star states match Toro Table 4.2 tests 1-5",
+     "test": "tests/validation/euler1d/test_exact_riemann.py",
+     "reference_keys": [
+      "toro2009_table4_1",
+      "toro2009_table4_2"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": true,
+     "block_reason": "toro2009_table4_1 and toro2009_table4_2 UNVERIFIED: Springer extras/previews, Toro pages, arXiv, Google Books, archive.org (borrow-only), Einfeldt 1991 (closed) all unreadable; see BLOCKERS.md",
+     "evidence": null,
+     "block_kind": "reference"
+    },
+    {
+     "id": "P03-C02",
+     "desc": "WENO5-JS and WENO-Z observed order 5 +/- 0.15 on smooth data; MUSCL order 2",
+     "test": "tests/verification/fv/test_reconstruction_order.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "7e10203a98e4be5eb9693dbaeae41efd6c537e98",
+      "tail": "................                                                         [100%]\n16 passed in 10.93s"
+     }
+    },
+    {
+     "id": "P03-C03",
+     "desc": "Limiters inside Sweby region; TVD on step advection (Hypothesis)",
+     "test": "tests/invariants/test_tvd.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "7e10203a98e4be5eb9693dbaeae41efd6c537e98",
+      "tail": "......................                                                   [100%]\n22 passed in 55.26s"
+     }
+    },
+    {
+     "id": "P03-C04",
+     "desc": "Flux consistency F(u,u)=f(u), conservation, mirror symmetry for Rusanov/HLL/HLLC/Roe",
+     "test": "tests/unit/fv/test_riemann_properties.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "7e10203a98e4be5eb9693dbaeae41efd6c537e98",
+      "tail": ".....................................                                    [100%]\n37 passed in 80.68s (0:01:20)"
+     }
+    },
+    {
+     "id": "P03-C05",
+     "desc": "HLLC and Roe keep an isolated stationary contact exact; Roe entropy fix removes expansion shocks",
+     "test": "tests/unit/fv/test_contact_entropy.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "7e10203a98e4be5eb9693dbaeae41efd6c537e98",
+      "tail": "...............                                                          [100%]\n15 passed in 31.56s"
+     }
+    },
+    {
+     "id": "P03-C06",
+     "desc": "Conservation to round-off on periodic domain for all registered 1D FV solvers",
+     "test": "tests/invariants/test_conservation.py -k fv1d",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "7e10203a98e4be5eb9693dbaeae41efd6c537e98",
+      "tail": "........................                                                 [100%]\n24 passed in 34.69s"
+     }
+    },
+    {
+     "id": "P03-C07",
+     "desc": "Density and pressure positive on Toro test 2",
+     "test": "tests/invariants/test_positivity.py -k euler1d",
+     "reference_keys": [
+      "toro2009_table4_1"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": true,
+     "block_reason": "toro2009_table4_1 UNVERIFIED: same audit as P03-C01; no substitute key; see BLOCKERS.md",
+     "evidence": null,
+     "block_kind": "reference"
+    },
+    {
+     "id": "P03-C08",
+     "desc": "Linear advection amplitude and phase error match von Neumann prediction",
+     "test": "tests/verification/fv/test_von_neumann.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "7e10203a98e4be5eb9693dbaeae41efd6c537e98",
+      "tail": "...................                                                      [100%]\n19 passed in 7.08s"
+     }
+    },
+    {
+     "id": "P03-C09",
+     "desc": "Burgers shock speed equals Rankine-Hugoniot value",
+     "test": "tests/verification/fv/test_burgers_shock.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "7e10203a98e4be5eb9693dbaeae41efd6c537e98",
+      "tail": "..........                                                               [100%]\n10 passed in 22.41s"
+     }
+    },
+    {
+     "id": "P03-C10",
+     "desc": "Sod L1 density error converges at order about 1",
+     "test": "tests/verification/euler1d/test_sod_convergence.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "7e10203a98e4be5eb9693dbaeae41efd6c537e98",
+      "tail": "......                                                                   [100%]\n6 passed in 106.45s (0:01:46)"
+     }
+    },
+    {
+     "id": "P03-C11",
+     "desc": "Reverse-mode Taylor slopes through scan + checkpoint",
+     "test": "tests/ad/test_taylor.py -k fv1d",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "7e10203a98e4be5eb9693dbaeae41efd6c537e98",
+      "tail": ".................................................                        [100%]\n49 passed in 438.36s (0:07:18)"
+     }
+    }
+   ],
+   "status": "passed_with_blocks"
+  },
+  {
+   "id": "04",
+   "title": "Multi-D compressible Euler and Navier-Stokes",
+   "depends_on": [
+    "03"
+   ],
+   "criteria": [
+    {
+     "id": "P04-C01",
+     "desc": "EOS round trip conserved/primitive to round-off; c^2 = gamma p / rho",
+     "test": "tests/unit/compressible/test_eos.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "487ab26a10aaabe625943fdd5e4b445e80441afe",
+      "tail": "..........                                                               [100%]\n10 passed in 52.07s"
+     }
+    },
+    {
+     "id": "P04-C02",
+     "desc": "Isentropic vortex design order",
+     "test": "tests/verification/compressible/test_isentropic_vortex.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "487ab26a10aaabe625943fdd5e4b445e80441afe",
+      "tail": "....                                                                     [100%]\n4 passed in 588.04s (0:09:48)"
+     }
+    },
+    {
+     "id": "P04-C03",
+     "desc": "Free-stream preservation on stretched grids",
+     "test": "tests/invariants/test_free_stream.py -k compressible",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "487ab26a10aaabe625943fdd5e4b445e80441afe",
+      "tail": "............                                                             [100%]\n12 passed in 321.04s (0:05:21)"
+     }
+    },
+    {
+     "id": "P04-C04",
+     "desc": "Rotation and reflection symmetry kept to round-off",
+     "test": "tests/invariants/test_symmetry.py -k compressible",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "487ab26a10aaabe625943fdd5e4b445e80441afe",
+      "tail": "............                                                             [100%]\n12 passed in 224.73s (0:03:44)"
+     }
+    },
+    {
+     "id": "P04-C05",
+     "desc": "Mass, momentum, energy conservation 2D and 3D",
+     "test": "tests/invariants/test_conservation.py -k compressible",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "487ab26a10aaabe625943fdd5e4b445e80441afe",
+      "tail": ".............                                                            [100%]\n13 passed, 58 deselected in 270.29s (0:04:30)"
+     }
+    },
+    {
+     "id": "P04-C06",
+     "desc": "Acoustic pulse speed equals sound speed within dispersion error",
+     "test": "tests/verification/compressible/test_acoustic.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "487ab26a10aaabe625943fdd5e4b445e80441afe",
+      "tail": ".....                                                                    [100%]\n5 passed in 312.32s (0:05:12)"
+     }
+    },
+    {
+     "id": "P04-C07",
+     "desc": "Compressible Couette with viscous heating matches analytic temperature profile",
+     "test": "tests/verification/compressible/test_couette_heating.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "487ab26a10aaabe625943fdd5e4b445e80441afe",
+      "tail": "..                                                                       [100%]\n2 passed in 206.05s (0:03:26)"
+     }
+    },
+    {
+     "id": "P04-C08",
+     "desc": "Positivity limiter keeps rho, p > 0 on Sedov and near-vacuum; inactive on smooth flow",
+     "test": "tests/invariants/test_positivity.py -k compressible",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "487ab26a10aaabe625943fdd5e4b445e80441afe",
+      "tail": "......                                                                   [100%]\n6 passed, 8 deselected in 466.85s (0:07:46)"
+     }
+    },
+    {
+     "id": "P04-C09",
+     "desc": "Double Mach reflection regression vs fine-grid self reference",
+     "test": "tests/regression/test_double_mach.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "487ab26a10aaabe625943fdd5e4b445e80441afe",
+      "tail": "..                                                                       [100%]\n2 passed in 271.29s (0:04:31)"
+     }
+    },
+    {
+     "id": "P04-C10",
+     "desc": "Compressible Taylor-Green kinetic-energy decay vs reference",
+     "test": "tests/validation/compressible/test_tgv.py",
+     "reference_keys": [
+      "tgv_compressible_reference"
+     ],
+     "env": "gpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    }
+   ],
+   "status": "passed"
+  },
+  {
+   "id": "05",
+   "title": "Incompressible flow, Boussinesq, immersed boundaries",
+   "depends_on": [
+    "01",
+    "02"
+   ],
+   "criteria": [
+    {
+     "id": "P05-C01",
+     "desc": "Projection: divergence below solver tolerance, idempotent, orthogonal, self-adjoint, gauge invariant",
+     "test": "tests/unit/incompressible/test_projection.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P05-C02",
+     "desc": "2D Taylor-Green decay order 2 in space for MAC projection, vorticity-streamfunction and PISO",
+     "test": "tests/verification/incompressible/test_taylor_green.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P05-C03",
+     "desc": "Poiseuille and Couette exact to round-off; Kovasznay design order; Stokes first problem",
+     "test": "tests/verification/incompressible/test_exact.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P05-C04",
+     "desc": "Energy budget dE/dt = -nu * enstrophy closed per step; inviscid skew-symmetric conserves energy",
+     "test": "tests/invariants/test_energy_budget.py -k incompressible",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P05-C05",
+     "desc": "Collocated SIMPLE/PISO with Rhie-Chow: no checkerboard mode; SIMPLE result independent of relaxation",
+     "test": "tests/unit/incompressible/test_rhie_chow.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P05-C06",
+     "desc": "Galilean invariance of periodic Taylor-Green",
+     "test": "tests/invariants/test_galilean.py -k incompressible",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P05-C07",
+     "desc": "Lid-driven cavity centerlines vs Ghia et al. at Re 100 and 1000",
+     "test": "tests/validation/incompressible/test_cavity.py",
+     "reference_keys": [
+      "ghia1982"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": true,
+     "block_reason": "ghia1982 UNVERIFIED: ScienceDirect/Elsevier/DTIC closed, no open primary copy; see BLOCKERS.md",
+     "evidence": null,
+     "block_kind": "reference"
+    },
+    {
+     "id": "P05-C08",
+     "desc": "DFG 2D-1 drag and lift within published intervals",
+     "test": "tests/validation/incompressible/test_dfg_2d1.py",
+     "reference_keys": [
+      "schafer_turek1996_2d1"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": true,
+     "block_reason": "DFG 2D-1: S1-selected a3 outside both intervals at D/h=40 after 3 debug cycles; option b in band but fails S1 (i); human decision",
+     "evidence": null,
+     "block_kind": "other"
+    },
+    {
+     "id": "P05-C09",
+     "desc": "DFG 2D-2 max drag, max lift, Strouhal within published intervals",
+     "test": "tests/validation/incompressible/test_dfg_2d2.py",
+     "reference_keys": [
+      "schafer_turek1996_2d2"
+     ],
+     "env": "gpu",
+     "passes": false,
+     "blocked": true,
+     "block_reason": "follows P05-C08 (same force model and selection rule); human decision",
+     "evidence": null,
+     "block_kind": "other"
+    },
+    {
+     "id": "P05-C10",
+     "desc": "Boussinesq hydrostatic rest stays at rest",
+     "test": "tests/invariants/test_steady_state.py -k boussinesq",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P05-C11",
+     "desc": "Rayleigh-Benard onset bracketed within 1% of critical Ra (rigid-rigid, free-free)",
+     "test": "tests/validation/boussinesq/test_rb_onset.py",
+     "reference_keys": [
+      "chandrasekhar1961_ra_c"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": true,
+     "block_reason": "chandrasekhar1961_ra_c rigid-rigid leaves UNVERIFIED (free-free derived): Chandrasekhar 1961 borrow-only, Reid-Harris 1958 closed; see BLOCKERS.md",
+     "evidence": null,
+     "block_kind": "reference"
+    },
+    {
+     "id": "P05-C12",
+     "desc": "Differentially heated cavity Nu at Ra 1e4, 1e5 vs Ouertatani; hot and cold wall Nu equal",
+     "test": "tests/validation/boussinesq/test_cavity_nu.py",
+     "reference_keys": [
+      "ouertatani2008_nu"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P05-C13",
+     "desc": "IBM: spread = interpolate^T, kernel moments, force/torque conservation, translation invariance",
+     "test": "tests/unit/ibm",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P05-C14",
+     "desc": "Brinkman penalization error scales as predicted with permeability",
+     "test": "tests/verification/ibm/test_brinkman.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "title": "Spectral and spectral element",
+   "depends_on": [
+    "02"
+   ],
+   "criteria": [
+    {
+     "id": "P06-C01",
+     "desc": "Fourier/Chebyshev derivative exact on band-limited data; Parseval",
+     "test": "tests/unit/spectral",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "fa2cdc17e4cf016da5be72bc31becc43322840aa",
+      "tail": "........................................................................ [ 23%]\n........................................................................ [ 47%]\n........................................................................ [ 70%]\n........................................................................ [ 94%]\n..................                                                       [100%]\n306 passed in 65.60s (0:01:05)"
+     }
+    },
+    {
+     "id": "P06-C02",
+     "desc": "Exponential convergence on analytic MMS",
+     "test": "tests/verification/spectral/test_exponential.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "fa2cdc17e4cf016da5be72bc31becc43322840aa",
+      "tail": "....                                                                     [100%]\n4 passed in 14.51s"
+     }
+    },
+    {
+     "id": "P06-C03",
+     "desc": "3/2-rule dealiasing equals exact truncated convolution; aliased run shows high-k pile-up",
+     "test": "tests/unit/spectral/test_dealias.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "fa2cdc17e4cf016da5be72bc31becc43322840aa",
+      "tail": ".............................................                            [100%]\n45 passed in 16.84s"
+     }
+    },
+    {
+     "id": "P06-C04",
+     "desc": "2D inviscid: energy and enstrophy conserved to time-integrator error; 3D: energy and helicity",
+     "test": "tests/invariants/test_spectral_invariants.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "fa2cdc17e4cf016da5be72bc31becc43322840aa",
+      "tail": "..................                                                       [100%]\n18 passed in 13.71s"
+     }
+    },
+    {
+     "id": "P06-C05",
+     "desc": "Kolmogorov laminar state is a fixed point to round-off",
+     "test": "tests/invariants/test_steady_state.py -k kolmogorov",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "fa2cdc17e4cf016da5be72bc31becc43322840aa",
+      "tail": ".                                                                        [100%]\n1 passed in 4.32s"
+     }
+    },
+    {
+     "id": "P06-C06",
+     "desc": "Agreement with Exponax on Kuramoto-Sivashinsky and Burgers short horizon",
+     "test": "tests/validation/spectral/test_exponax_oracle.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "fa2cdc17e4cf016da5be72bc31becc43322840aa",
+      "tail": "........                                                                 [100%]\n8 passed in 11.35s"
+     }
+    },
+    {
+     "id": "P06-C07",
+     "desc": "Chebyshev Poiseuille exact; Orr-Sommerfeld critical Re from eigenvalues",
+     "test": "tests/validation/spectral/test_orr_sommerfeld.py",
+     "reference_keys": [
+      "orszag1971_re_c"
+     ],
+     "env": "cpu",
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "fa2cdc17e4cf016da5be72bc31becc43322840aa",
+      "tail": "........                                                                 [100%]\n8 passed in 6.66s"
+     }
+    },
+    {
+     "id": "P06-C08",
+     "desc": "GLL quadrature exact to degree 2N-1; SEM Poisson spectral convergence",
+     "test": "tests/verification/sem",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "fa2cdc17e4cf016da5be72bc31becc43322840aa",
+      "tail": "...........................                                              [100%]\n27 passed in 37.68s"
+     }
+    },
+    {
+     "id": "P06-C09",
+     "desc": "Taylor-Green Re 1600 dissipation peak vs HiOCFD spectral reference",
+     "test": "tests/validation/spectral/test_tgv1600.py",
+     "reference_keys": [
+      "hiocfd_tgv1600"
+     ],
+     "env": "gpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    }
+   ],
+   "status": "passed"
+  },
+  {
+   "id": "07",
+   "title": "FEM, DG, Stokes",
+   "depends_on": [
+    "02"
+   ],
+   "criteria": [
+    {
+     "id": "P07-C01",
+     "desc": "Patch test; basis partition of unity; quadrature exact to degree and failing at degree+1",
+     "test": "tests/unit/fem",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "b9d8c7dcc7275bfc19499dcbf1fe20378a26bfc5",
+      "tail": "........................................................................ [ 16%]\n........................................................................ [ 32%]\n........................................................................ [ 49%]\n........................................................................ [ 65%]\n........................................................................ [ 82%]\n........................................................................ [ 98%]\n......                                                                   [100%]\n438 passed in 1054.87s (0:17:34)"
+     }
+    },
+    {
+     "id": "P07-C02",
+     "desc": "Mass matrix sums to area; stiffness rows sum to zero, symmetric PSD; matrix-free equals assembled",
+     "test": "tests/unit/fem/test_assembly.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "b9d8c7dcc7275bfc19499dcbf1fe20378a26bfc5",
+      "tail": ".....................................................................    [100%]\n69 passed in 330.51s (0:05:30)"
+     }
+    },
+    {
+     "id": "P07-C03",
+     "desc": "Poisson L2 order p+1, H1 order p for P1/P2 on structured and unstructured meshes",
+     "test": "tests/verification/fem/test_poisson_order.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "b9d8c7dcc7275bfc19499dcbf1fe20378a26bfc5",
+      "tail": "..............                                                           [100%]\n14 passed in 575.24s (0:09:35)"
+     }
+    },
+    {
+     "id": "P07-C04",
+     "desc": "SUPG consistency (zero residual on exact solution) and oscillation-free at high Peclet",
+     "test": "tests/verification/fem/test_supg.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "b9d8c7dcc7275bfc19499dcbf1fe20378a26bfc5",
+      "tail": "........................                                                 [100%]\n24 passed in 147.41s (0:02:27)"
+     }
+    },
+    {
+     "id": "P07-C05",
+     "desc": "Taylor-Hood inf-sup constant bounded under refinement; single pressure nullspace mode",
+     "test": "tests/unit/fem/test_inf_sup.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "b9d8c7dcc7275bfc19499dcbf1fe20378a26bfc5",
+      "tail": ".............................                                            [100%]\n29 passed in 252.28s (0:04:12)"
+     }
+    },
+    {
+     "id": "P07-C06",
+     "desc": "SolCx and SolKz variable-viscosity Stokes converge at expected orders",
+     "test": "tests/verification/fem/test_solcx.py",
+     "reference_keys": [
+      "zhong1996_solcx"
+     ],
+     "env": "cpu",
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "b9d8c7dcc7275bfc19499dcbf1fe20378a26bfc5",
+      "tail": "...                                                                      [100%]\n3 passed in 283.62s (0:04:43)"
+     }
+    },
+    {
+     "id": "P07-C07",
+     "desc": "DG: order p+1, upwind energy non-increasing, central energy conserving, elementwise conservation",
+     "test": "tests/verification/dg",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "b9d8c7dcc7275bfc19499dcbf1fe20378a26bfc5",
+      "tail": "..............................................................           [100%]\n62 passed in 190.14s (0:03:10)"
+     }
+    },
+    {
+     "id": "P07-C08",
+     "desc": "DG limiter inactive on smooth data",
+     "test": "tests/unit/dg/test_limiter.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "b9d8c7dcc7275bfc19499dcbf1fe20378a26bfc5",
+      "tail": "..................................                                       [100%]\n34 passed in 112.62s (0:01:52)"
+     }
+    }
+   ],
+   "status": "passed"
+  },
+  {
+   "id": "7F",
+   "title": "Fluid-structure interaction",
+   "depends_on": [
+    "05",
+    "07"
+   ],
+   "criteria": [
+    {
+     "id": "P7F-C01",
+     "desc": "Kinematic and dynamic interface conditions to coupling tolerance",
+     "test": "tests/unit/fsi/test_interface.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P7F-C02",
+     "desc": "Interface energy transfer balance per step",
+     "test": "tests/invariants/test_fsi_energy.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P7F-C03",
+     "desc": "Added-mass oscillation frequency of a spring-mounted cylinder in still fluid",
+     "test": "tests/validation/fsi/test_added_mass.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P7F-C04",
+     "desc": "1D elastic piston closed-form solution",
+     "test": "tests/verification/fsi/test_piston.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P7F-C05",
+     "desc": "IQN-ILS iterations bounded as density ratio drops; Gauss-Seidel diverges below threshold",
+     "test": "tests/unit/fsi/test_coupling_stability.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P7F-C06",
+     "desc": "ALE geometric conservation law",
+     "test": "tests/invariants/test_free_stream.py -k ale",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P7F-C07",
+     "desc": "Turek-Hron CSM1-3 and CFD1-2 within reference values",
+     "test": "tests/validation/fsi/test_turek_hron_parts.py",
+     "reference_keys": [
+      "turek_hron2006_csm",
+      "turek_hron2006_cfd"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P7F-C08",
+     "desc": "Turek-Hron FSI1 tip displacement, drag, lift",
+     "test": "tests/validation/fsi/test_turek_hron_fsi1.py",
+     "reference_keys": [
+      "turek_hron2006_fsi1"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P7F-C09",
+     "desc": "Turek-Hron FSI2/FSI3 frequencies and displacement amplitudes",
+     "test": "tests/validation/fsi/test_turek_hron_fsi23.py",
+     "reference_keys": [
+      "turek_hron2006_fsi2",
+      "turek_hron2006_fsi3"
+     ],
+     "env": "gpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P7F-C10",
+     "desc": "Implicit gradient through strongly coupled step passes Taylor test",
+     "test": "tests/ad/test_taylor.py -k fsi",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "id": "08",
+   "title": "Lattice Boltzmann",
+   "depends_on": [
+    "02"
+   ],
+   "criteria": [
+    {
+     "id": "P08-C01",
+     "desc": "Weights sum to 1; isotropy to 4th order; equilibrium moments exact",
+     "test": "tests/unit/lbm/test_lattices.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P08-C02",
+     "desc": "Collision conserves mass and momentum; streaming is a permutation",
+     "test": "tests/invariants/test_conservation.py -k lbm",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P08-C03",
+     "desc": "Viscosity from shear-wave decay equals c_s^2 (tau - 1/2); sound speed 1/sqrt(3)",
+     "test": "tests/verification/lbm/test_transport.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P08-C04",
+     "desc": "TRT halfway bounce-back Poiseuille exact at magic parameter; BGK order 2",
+     "test": "tests/verification/lbm/test_poiseuille.py",
+     "reference_keys": [
+      "ginzburg_trt_magic"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P08-C05",
+     "desc": "Zou-He boundaries impose target moments; Guo forcing order 2",
+     "test": "tests/unit/lbm/test_boundaries.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P08-C06",
+     "desc": "Galilean error scales as O(u^3)",
+     "test": "tests/invariants/test_galilean.py -k lbm",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P08-C07",
+     "desc": "KBC stable where BGK diverges on double shear layer",
+     "test": "tests/unit/lbm/test_kbc_stability.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P08-C08",
+     "desc": "Cavity centerlines vs Ghia",
+     "test": "tests/validation/lbm/test_cavity.py",
+     "reference_keys": [
+      "ghia1982"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": true,
+     "block_reason": "ghia1982 UNVERIFIED: no open primary copy (BLOCKERS 2026-11-26)",
+     "evidence": null,
+     "block_kind": "reference"
+    }
+   ]
+  },
+  {
+   "id": "09",
+   "title": "SPH, vortex methods, DEM, CFD-DEM",
+   "depends_on": [
+    "02"
+   ],
+   "criteria": [
+    {
+     "id": "P09-C01",
+     "desc": "SPH kernel normalization, support, symmetry; lattice consistency",
+     "test": "tests/unit/sph/test_kernels.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P09-C02",
+     "desc": "Neighbour and cell lists equal brute force; overflow flag raised",
+     "test": "tests/unit/particles/test_neighbours.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P09-C03",
+     "desc": "SPH linear and angular momentum to round-off; hydrostatic tank at rest",
+     "test": "tests/invariants/test_conservation.py -k sph",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P09-C04",
+     "desc": "SPH Taylor-Green decay; ISPH divergence below tolerance",
+     "test": "tests/verification/sph",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P09-C05",
+     "desc": "Dam-break front position vs experimental data",
+     "test": "tests/validation/sph/test_dam_break.py",
+     "reference_keys": [
+      "martin_moyce1952"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": true,
+     "block_reason": "dam-break front late vs Martin-Moyce band; no in-scope remedy (free-slip wall is PHASE2; gate-release early rows; reading-precision bands); human decision",
+     "evidence": null,
+     "block_kind": "other"
+    },
+    {
+     "id": "P09-C06",
+     "desc": "Vortex methods: circulation and impulse conserved; pair speed; Kirchhoff ellipse; Lamb-Oseen spreading",
+     "test": "tests/verification/vortex",
+     "reference_keys": [
+      "lamb_kirchhoff_ellipse"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P09-C07",
+     "desc": "Hertz contact time and peak overlap; force law exponent 3/2",
+     "test": "tests/verification/dem/test_hertz.py",
+     "reference_keys": [
+      "johnson1985_hertz"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P09-C08",
+     "desc": "Restitution matches target; frictionless energy bounded; momentum to round-off; Coulomb limit",
+     "test": "tests/invariants/test_dem.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P09-C09",
+     "desc": "Sliding sphere reaches rolling at 5/7 v0 at the predicted time",
+     "test": "tests/verification/dem/test_rolling.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P09-C10",
+     "desc": "CFD-DEM: action-reaction momentum balance; void fraction bounds and volume consistency",
+     "test": "tests/invariants/test_cfd_dem.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P09-C11",
+     "desc": "Stokes settling velocity; Ergun pressure drop; Richardson-Zaki hindered settling",
+     "test": "tests/validation/cfd_dem",
+     "reference_keys": [
+      "ergun1952",
+      "richardson_zaki1954",
+      "wen_yu1966"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": true,
+     "block_reason": "richardson_zaki1954.n_low_re UNVERIFIED: ScienceDirect 403, OpenAlex/Semantic Scholar closed, no archive.org copy; library read needed",
+     "evidence": null,
+     "block_kind": "reference"
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "title": "Turbulence models",
+   "depends_on": [
+    "05"
+   ],
+   "criteria": [
+    {
+     "id": "P10-C01",
+     "desc": "k-epsilon and k-omega decay exponents match model-derived values",
+     "test": "tests/verification/turbulence/test_decay.py",
+     "reference_keys": [
+      "pope2000_keps_decay",
+      "wilcox2006_komega"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P10-C02",
+     "desc": "Realizability: k, epsilon/omega, nu_t non-negative at every step",
+     "test": "tests/invariants/test_positivity.py -k rans",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P10-C03",
+     "desc": "Laminar limit reproduces Poiseuille; SA nu_t vanishes at wall",
+     "test": "tests/unit/turbulence/test_limits.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P10-C04",
+     "desc": "Law of the wall in 1D channel; RANS channel vs Moser-Kim-Mansour Re_tau 180-590",
+     "test": "tests/validation/turbulence/test_channel_rans.py",
+     "reference_keys": [
+      "mkm1999"
+     ],
+     "env": "cpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P10-C05",
+     "desc": "Model coefficient gradients match finite differences",
+     "test": "tests/ad/test_turbulence_coeffs.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P10-C06",
+     "desc": "Smagorinsky zero in solid rotation; WALE zero in pure shear; filter properties; Germano identity",
+     "test": "tests/unit/turbulence/les",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P10-C07",
+     "desc": "Spectrum sums to kinetic energy; dissipation identities",
+     "test": "tests/unit/turbulence/test_diagnostics.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P10-C08",
+     "desc": "LES Taylor-Green Re 1600 closer to DNS than no-model at same resolution",
+     "test": "tests/validation/turbulence/test_les_tgv.py",
+     "reference_keys": [
+      "hiocfd_tgv1600"
+     ],
+     "env": "gpu",
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "title": "Adjoint and UQ",
+   "depends_on": [
+    "02"
+   ],
+   "criteria": [
+    {
+     "id": "P11-C01",
+     "desc": "Taylor and dot-product tests pass for every registered vjp solver",
+     "test": "tests/ad/test_taylor.py tests/ad/test_dot_product.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "ef345aa0cf67d906fc6011f9c072255b70e89278",
+      "tail": "........................................................................ [ 51%]\n.....................................................................    [100%]\n141 passed in 1048.33s (0:17:28)"
+     }
+    },
+    {
+     "id": "P11-C02",
+     "desc": "Closed-form gradients: mass sensitivity equals cell volumes; heat-kernel adjoint",
+     "test": "tests/ad/test_closed_form.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "ef345aa0cf67d906fc6011f9c072255b70e89278",
+      "tail": "............................                                             [100%]\n28 passed in 73.66s (0:01:13)"
+     }
+    },
+    {
+     "id": "P11-C03",
+     "desc": "Checkpoint memory scaling measured and logged; checkpointed equals plain gradient",
+     "test": "tests/ad/test_checkpoint_memory.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "ef345aa0cf67d906fc6011f9c072255b70e89278",
+      "tail": ".........................                                                [100%]\n25 passed in 36.03s"
+     }
+    },
+    {
+     "id": "P11-C04",
+     "desc": "Continuous vs discrete adjoint for Burgers agree to discretization order",
+     "test": "tests/ad/test_continuous_adjoint.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "ef345aa0cf67d906fc6011f9c072255b70e89278",
+      "tail": "...                                                                      [100%]\n3 passed in 14.64s"
+     }
+    },
+    {
+     "id": "P11-C05",
+     "desc": "Implicit steady-state gradient equals long pseudo-time unrolled gradient",
+     "test": "tests/ad/test_steady_ift.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "ef345aa0cf67d906fc6011f9c072255b70e89278",
+      "tail": ".....                                                                    [100%]\n5 passed in 34.18s"
+     }
+    },
+    {
+     "id": "P11-C06",
+     "desc": "PCE exact moments on linear-Gaussian; Monte Carlo N^-1/2 rate",
+     "test": "tests/verification/uq/test_pce_mc.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "ef345aa0cf67d906fc6011f9c072255b70e89278",
+      "tail": ".....                                                                    [100%]\n5 passed in 16.86s"
+     }
+    },
+    {
+     "id": "P11-C07",
+     "desc": "Laplace equals exact posterior on linear-Gaussian; SBC ranks uniform",
+     "test": "tests/verification/uq/test_laplace_sbc.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "ef345aa0cf67d906fc6011f9c072255b70e89278",
+      "tail": "....                                                                     [100%]\n4 passed in 24.40s"
+     }
+    },
+    {
+     "id": "P11-C08",
+     "desc": "vmap ensembles equal looped members",
+     "test": "tests/unit/uq/test_ensembles.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "ef345aa0cf67d906fc6011f9c072255b70e89278",
+      "tail": "...........                                                              [100%]\n11 passed in 33.72s"
+     }
+    }
+   ],
+   "status": "passed"
+  },
+  {
+   "id": "12",
+   "title": "ROM and ML",
+   "depends_on": [
+    "11"
+   ],
+   "criteria": [
+    {
+     "id": "P12-C01",
+     "desc": "POD orthonormality, energy sum, full-basis exact reconstruction",
+     "test": "tests/unit/rom/test_pod.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P12-C02",
+     "desc": "POD-Galerkin full basis reproduces full order; truncation error bounded by discarded energy",
+     "test": "tests/verification/rom/test_pod_galerkin.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P12-C03",
+     "desc": "DMD recovers eigenvalues of a linear system; OpInf recovers known operators",
+     "test": "tests/verification/rom/test_dmd_opinf.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P12-C04",
+     "desc": "Galerkin ROM keeps skew-symmetry of reduced convective operator",
+     "test": "tests/invariants/test_rom_structure.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P12-C05",
+     "desc": "PINN Burgers error vs Cole-Hopf below logged baseline (fixed seed)",
+     "test": "tests/validation/ml/test_pinn_burgers.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P12-C06",
+     "desc": "FNO discretization invariance 64 to 128; translation equivariance of periodic models",
+     "test": "tests/unit/ml/test_equivariance.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P12-C07",
+     "desc": "Solver-in-the-loop correction beats coarse baseline on held-out initial conditions",
+     "test": "tests/validation/ml/test_solver_in_loop.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P12-C08",
+     "desc": "Emulator rollout stability: finite and energy within band over fixed horizon",
+     "test": "tests/invariants/test_rollout_stability.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "title": "Benchmark harness and distribution",
+   "depends_on": [
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12"
+   ],
+   "criteria": [
+    {
+     "id": "P13-C01",
+     "desc": "Every benchmark case runs and writes provenance JSON",
+     "test": "tests/perf/test_benchmark_harness.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P13-C02",
+     "desc": "All downloaded data verified by pooch sha256",
+     "test": "tests/unit/benchmarks/test_fetch.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P13-C03",
+     "desc": "shard_map gradient equals single-device gradient (4 forced host devices)",
+     "test": "tests/ad/test_distributed.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P13-C04",
+     "desc": "Wheel installs in clean env and unit tier passes",
+     "test": "tests/harness/test_wheel.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P13-C05",
+     "desc": "Docs with executed tutorials build with -W",
+     "test": "tests/harness/test_docs_build.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "title": "OpenFOAM interop (cfdlab-foam)",
+   "depends_on": [
+    "13"
+   ],
+   "criteria": [
+    {
+     "id": "P14-C01",
+     "desc": "Mesh round trip blockMesh/polyMesh identical centers, volumes, areas",
+     "test": "packages/cfdlab-foam/tests/test_mesh_roundtrip.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P14-C02",
+     "desc": "Field IO ASCII, binary, compressed identical; BC mapping table",
+     "test": "packages/cfdlab-foam/tests/test_io.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P14-C03",
+     "desc": "Matched-scheme cavity: icoFoam vs cfdlab difference shrinks under refinement",
+     "test": "packages/cfdlab-foam/tests/test_cavity_compare.py",
+     "env": "openfoam",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P14-C04",
+     "desc": "DAFoam VJP wrapper dot-product test",
+     "test": "packages/cfdlab-foam/tests/test_dafoam_vjp.py",
+     "env": "openfoam",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P14-C05",
+     "desc": "preCICE coupling smoke test",
+     "test": "packages/cfdlab-foam/tests/test_precice.py",
+     "env": "openfoam",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "title": "Edge deployment",
+   "depends_on": [
+    "13"
+   ],
+   "criteria": [
+    {
+     "id": "P15-C01",
+     "desc": "jax.export round trip reproduces outputs; no retracing",
+     "test": "tests/unit/deploy/test_export.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P15-C02",
+     "desc": "IREE artifact reruns invariant and verification smoke tests at float32 policy tolerances",
+     "test": "tests/validation/deploy/test_iree_physics.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P15-C03",
+     "desc": "LiteRT fallback path passes the same smoke tests",
+     "test": "tests/validation/deploy/test_litert_physics.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    },
+    {
+     "id": "P15-C04",
+     "desc": "Precision report logs absolute errors vs float64 reference for every exported model",
+     "test": "tests/perf/test_precision_report.py",
+     "env": "cpu",
+     "reference_keys": [],
+     "passes": false,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
+    }
+   ]
+  }
+ ]
+}

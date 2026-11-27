@@ -1,0 +1,63 @@
+{
+ "phase": "06",
+ "sha": "fa2cdc17e4cf016da5be72bc31becc43322840aa",
+ "time": "2026-11-20T22:29:34.790351+00:00",
+ "results": [
+  {
+   "id": "P06-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/spectral",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................................................................ [ 23%]\n........................................................................ [ 47%]\n........................................................................ [ 70%]\n........................................................................ [ 94%]\n..................                                                       [100%]\n306 passed in 65.60s (0:01:05)"
+  },
+  {
+   "id": "P06-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/spectral/test_exponential.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "....                                                                     [100%]\n4 passed in 14.51s"
+  },
+  {
+   "id": "P06-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/spectral/test_dealias.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".............................................                            [100%]\n45 passed in 16.84s"
+  },
+  {
+   "id": "P06-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_spectral_invariants.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..................                                                       [100%]\n18 passed in 13.71s"
+  },
+  {
+   "id": "P06-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_steady_state.py -k kolmogorov",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".                                                                        [100%]\n1 passed in 4.32s"
+  },
+  {
+   "id": "P06-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/spectral/test_exponax_oracle.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........                                                                 [100%]\n8 passed in 11.35s"
+  },
+  {
+   "id": "P06-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/spectral/test_orr_sommerfeld.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........                                                                 [100%]\n8 passed in 6.66s"
+  },
+  {
+   "id": "P06-C08",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/sem",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...........................                                              [100%]\n27 passed in 37.68s"
+  }
+ ]
+}

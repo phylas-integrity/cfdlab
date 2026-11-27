@@ -1,0 +1,17 @@
+name: docs
+on:
+  push:
+    paths: ["docs/**", "src/**", "pyproject.toml", "uv.lock"]
+  workflow_dispatch:
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.8"
+      - run: uv sync --frozen
+      - run: uv run sphinx-build -W -b html docs docs/_build
