@@ -217,3 +217,12 @@
     Contract section 5.3 text is amended to the step form proposed in amendment 26's debugger report (J P u~ passes or
     the force_solver CG solve, then x_{i+1} = P u~; markers retracted by r_d). P05-C09 (gpu) follows the same ruling.
     The kind-other blocks on C08 and C09 are lifted when the gate test and the D/h = 80 confirmation pass.
+28. D/h = 80 confirmation of option b (amendment 27; run 2026-11-26 to 2026-11-27, warm start from the D/h = 40
+    option-b steady state, r_d/h = 0.42, 53000 steps to T = 16.56, residual 4.9e-9, slip 5.0e-16): c_D 5.57757471
+    (inside 5.58 +/- 0.01), c_L 0.01068355 (inside 0.0107 +/- 0.0003); |c_D(80) - c_D(40)| = |5.57757 - 5.58357| =
+    0.0060 < 0.01. The pre-registered confirmation passes: P05-C08 and P05-C09 are unblocked (C09 stays gpu pending);
+    the C08 gate test (option b at D/h = 40) decides at the gate.
+
+29. Correction to amendment 26 (2026-11-30, from the Phase 05 verifier): option b fails S1 criteria (i) and (ii);
+    (ii) measures observed order 2.75 against [0.8, 2.2] (c_D 5.63776, 5.57408, 5.58357 at D/h 10, 20, 40). Both are
+    waived by the human ruling (gates.md, 2026-11-26 and 2026-11-30); (iii) passes.

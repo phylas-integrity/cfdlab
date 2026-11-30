@@ -808,10 +808,13 @@
      "test": "tests/unit/incompressible/test_projection.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+      "tail": "........................................................................ [ 98%]\n.                                                                        [100%]\n73 passed in 652.83s (0:10:52)"
+     }
     },
     {
      "id": "P05-C02",
@@ -819,10 +822,13 @@
      "test": "tests/verification/incompressible/test_taylor_green.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+      "tail": ".........                                                                [100%]\n9 passed in 457.34s (0:07:37)"
+     }
     },
     {
      "id": "P05-C03",
@@ -830,10 +836,13 @@
      "test": "tests/verification/incompressible/test_exact.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+      "tail": "........                                                                 [100%]\n8 passed in 348.31s (0:05:48)"
+     }
     },
     {
      "id": "P05-C04",
@@ -841,10 +850,13 @@
      "test": "tests/invariants/test_energy_budget.py -k incompressible",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+      "tail": "......                                                                   [100%]\n6 passed, 1 deselected in 112.70s (0:01:52)"
+     }
     },
     {
      "id": "P05-C05",
@@ -852,10 +864,13 @@
      "test": "tests/unit/incompressible/test_rhie_chow.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+      "tail": "......                                                                   [100%]\n6 passed in 549.38s (0:09:09)"
+     }
     },
     {
      "id": "P05-C06",
@@ -863,10 +878,13 @@
      "test": "tests/invariants/test_galilean.py -k incompressible",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+      "tail": "..                                                                       [100%]\n2 passed, 9 deselected in 120.57s (0:02:00)"
+     }
     },
     {
      "id": "P05-C07",
@@ -890,11 +908,13 @@
       "schafer_turek1996_2d1"
      ],
      "env": "cpu",
-     "passes": false,
-     "blocked": true,
-     "block_reason": "DFG 2D-1: S1-selected a3 outside both intervals at D/h=40 after 3 debug cycles; option b in band but fails S1 (i); human decision",
-     "evidence": null,
-     "block_kind": "other"
+     "passes": true,
+     "blocked": false,
+     "block_reason": null,
+     "evidence": {
+      "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+      "tail": ".                                                                        [100%]\n1 passed in 10995.98s (3:03:15)"
+     }
     },
     {
      "id": "P05-C09",
@@ -905,10 +925,9 @@
      ],
      "env": "gpu",
      "passes": false,
-     "blocked": true,
-     "block_reason": "follows P05-C08 (same force model and selection rule); human decision",
-     "evidence": null,
-     "block_kind": "other"
+     "blocked": false,
+     "block_reason": null,
+     "evidence": null
     },
     {
      "id": "P05-C10",
@@ -916,10 +935,13 @@
      "test": "tests/invariants/test_steady_state.py -k boussinesq",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+      "tail": "..                                                                       [100%]\n2 passed, 1 deselected in 239.54s (0:03:59)"
+     }
     },
     {
      "id": "P05-C11",
@@ -943,10 +965,13 @@
       "ouertatani2008_nu"
      ],
      "env": "cpu",
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+      "tail": "........                                                                 [100%]\n8 passed in 3579.85s (0:59:39)"
+     }
     },
     {
      "id": "P05-C13",
@@ -954,10 +979,13 @@
      "test": "tests/unit/ibm",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+      "tail": "........................................................................ [ 71%]\n.............................                                            [100%]\n101 passed in 118565.30s (1 day, 8:56:05)"
+     }
     },
     {
      "id": "P05-C14",
@@ -965,12 +993,16 @@
      "test": "tests/verification/ibm/test_brinkman.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+      "tail": "..                                                                       [100%]\n2 passed in 50.62s"
+     }
     }
-   ]
+   ],
+   "status": "passed_with_blocks"
   },
   {
    "id": "06",
@@ -1622,9 +1654,10 @@
      ],
      "env": "cpu",
      "passes": false,
-     "blocked": false,
-     "block_reason": null,
-     "evidence": null
+     "blocked": true,
+     "block_reason": "pope2000_keps_decay and wilcox2006_komega UNVERIFIED (closed sources); see BLOCKERS.md",
+     "evidence": null,
+     "block_kind": "reference"
     },
     {
      "id": "P10-C02",

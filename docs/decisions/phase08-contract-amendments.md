@@ -65,3 +65,38 @@
    curvature, the reason Q6 pre-registered "no AD modes on KBC" rather than retuning h0). test_lbm_rows.py pins the
    empty mode set and that require_ad_mode refuses every mode. The seven BGK, TRT and MRT rows pass both P11-C01
    sweeps (p1 1.918 to 2.004; dot-product defects at most 1.1e-14).
+
+10. Step S (P08-C08 cavity step counts; D2Q9 TRT row, `magic = 3/16`). Conductor ruling: the Phase 05 S2 budget
+   (Re 100 `T = 40`) does not apply to Phase 08. The counts measured here are the ones that apply. Each pinned `T` is
+   the measured `T` rounded up to the next multiple of 10, and the pinned count is `N = T_pin n / u_lid`. Residual:
+   the section 8 rule `res = max |u^{N+1} - u^N| / u_lid x n / u_lid`, taken at the state after N steps (one extra
+   step). The script checked it every `ceil(n / (10 u_lid))` steps, so the measured N is the first check with
+   `res <= 0.5 STEADY_TOL = 5e-9`. All 9 runs reached the margin and none diverged. Runs were on the loaded laptop
+   (load about 7 on 8 cores), and each wall time includes the first compile.
+
+   | Re | n | u_lid | tau | measured N | measured T | res | wall s | mass drift | pinned T | pinned N |
+   |---|---|---|---|---|---|---|---|---|---|---|
+   | 100 | 32 | 0.1 | 0.596 | 21728 | 67.9 | 4.90e-9 | 32.6 | 2.1e-9 | 70 | 22400 |
+   | 100 | 64 | 0.1 | 0.692 | 38848 | 60.7 | 4.94e-9 | 94.7 (b) | 1.3e-8 | 70 | 44800 |
+   | 100 | 128 | 0.1 | 0.884 | 72192 | 56.4 | 4.94e-9 | 1712.4 (c) | 7.4e-8 | 60 | 76800 |
+   | 1000 | 64 | 0.1 | 0.5192 | 113088 | 176.7 | 4.98e-9 | 148.3 | 5.0e-8 | 180 | 115200 |
+   | 1000 | 128 | 0.1 | 0.5384 | 239232 | 186.9 | 4.95e-9 | 1932.6 (b) | 4.0e-7 | 190 | 243200 |
+   | 100 | 64 | 0.05 | 0.596 | 82176 | 64.2 | 4.97e-9 | 185.9 | 3.1e-8 | 70 | 89600 |
+   | 100 | 64 | 0.025 | 0.548 | 173312 | 67.7 | 4.95e-9 | 568.5 | 7.2e-8 | 70 | 179200 |
+   | 1000 | 64 | 0.05 | 0.5096 | 223616 | 174.7 | 4.99e-9 | 475.0 | 1.0e-7 | 180 | 230400 |
+   | 1000 | 64 | 0.025 | 0.5048 | 447232 | 174.7 | 4.94e-9 | 777.2 (b) | 2.0e-7 | 180 | 460800 |
+
+   The `u_lid = 0.1` rows at n = 64 are both C08 levels and the fast lid speed of the Mach-gap test. Re 100 at
+   n = 32 needs `T = 67.9`, above the prototype's `T = 60`; with the pinned 22400 steps that level is no longer a
+   failure. The residual was not re-measured at the pinned counts. The residual history is not strictly monotone
+   (for example Re 100 n = 128: 1.25e-3 at `T = 12`, 2.18e-3 at `T = 13`), but in every log the late decay is
+   smooth. Measured cost of the Mach-gap runs (sum of the three lid speeds): Re 100 849 s (14.2 minutes), Re 1000
+   1401 s (23.3 minutes), against the section 8 estimates of 8.1 and 20.8 minutes.
+   (b) Defect: silent stops and checkpoint resumes. At about 18:16 two runs (Re 100 n = 64 and Re 1000 n = 128)
+   stopped at the same time with no traceback and exit status not captured; cause unknown. Both were resumed from
+   their checkpoints (Re 100 n = 64 from m = 12544, Re 1000 n = 128 from m = 2688), so their walls include the steps
+   that were redone. Re 1000 n = 64 `u_lid = 0.025` was started once by the old queue, stopped by hand to run the
+   remaining cases one at a time, and resumed from m = 40960. The checkpoints store f, m and the accumulated wall, so
+   N and res are unaffected.
+   (c) Re 100 n = 128 has a 1363 s gap between `T = 3` and `T = 4` in its log (the process was not running: a
+   suspend or stall, cause unknown). Without that gap its wall is about 349 s. This measured cost is not used.

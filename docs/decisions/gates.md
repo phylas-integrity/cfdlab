@@ -95,3 +95,26 @@ and after, rerun above 5 % spread).
   rebuilt test passes.
 - KICKOFF rule 6 exception (human, 2026-11-26): Phases 7F and 10 may build their steps that do not use the unconfirmed
   Phase 05 drag code before Phase 05 is green; nothing in 7F or 10 is marked until Phase 05 passes.
+
+### Contract test basenames (conductor ruling, 2026-11-28)
+Contracts for 7F, 10 and 12 name per-package `test_base.py` files (tests/unit/fsi, turbulence/rans, turbulence/les)
+that repeat tests/unit/incompressible/test_base.py. Following the Phase 04 amendment 5 precedent, the contract names
+are kept: pytest runs with `--import-mode=importlib`, which collects same-basename files in different directories.
+The unique-basename rule in the worker briefs yields to the contract for these files.
+
+### Phase 09 C04 and C05 human rulings (2026-11-28)
+- P09-C05 (dam break): one more pre-registered attempt. Add the Adami, Hu and Adams 2012 extrapolated wall velocity
+  to the continuity sum of the free-slip dummy wall, bands and gated rows (amendment 17) unchanged, at na20 and
+  na40. If any gated row still fails, C05 is withdrawn from the Phase 09 gate and recorded as a known limitation
+  with the measured late arrivals (a measured validation gap, never a widened band).
+- P09-C04 (TVF Taylor-Green): the order fit 2 +/- 0.15 is replaced by (a) strict monotone decrease of the error
+  over n = 32, 48, 64 and (b) an error bound at n = 64 of 1e-2, the disorder floor named in the S-TVF diagnosis
+  (BLOCKERS.md P09-C04), fixed here before the rerun. The measured order is still reported as a property. The
+  contract is otherwise unchanged.
+
+### P05-C08 spike criterion (ii) (human ruling, 2026-11-30)
+The Phase 05 verifier found that option b also fails S1 criterion (ii): observed order 2.75 against [0.8, 2.2] over
+D/h 10, 20, 40 (c_D 5.63776, 5.57408, 5.58357, non-monotone), which amendment 26 and BLOCKERS.md had not reported.
+Human ruling: the 2026-11-26 ruling waives (ii) as well as (i). The D/h = 80 confirmation (c_D 5.57757471, |delta
+c_D| 0.0060 < 0.01 from D/h = 40, amendment 28) is the convergence evidence; the order fit on non-monotone levels
+is not used. Amendment 26 and BLOCKERS.md are corrected to state both failures.

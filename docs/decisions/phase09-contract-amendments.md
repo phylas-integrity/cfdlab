@@ -148,3 +148,88 @@
     passed (4.5e-13 and 1.5e-11 against 3.7e-3). No fallback was pre-registered and no tolerance or step is retuned:
     the row declares `jvp` only until step 26 (tests/ad/test_particle_ad.py) finds the non-smooth term; restoring
     the reverse modes requires the row to pass both P11-C01 files (Phase 11 Q2). Reported at the gate.
+
+17. P09-C05 gated rows (conductor ruling 2026-11-28, implementing the human ruling of 2026-11-26 in
+    docs/decisions/gates.md; fixed before any new run). The test runs the free-slip dam-break case
+    (`dam_break_state(na, free_slip=True)`, `DummyWall(free_slip=True)`) and gates only the spread rows that can be
+    compared, Z = 1.22, 1.89, 2.33, 2.78, 3.22 and 3.67, each against its unchanged per-row `band`. Of the 10 rows
+    with a two-series spread (Z = 1.22 to 5.89), Z = 1.44 is excluded because it is the normalisation row (T_h =
+    1.19 by construction, so a gate there would be trivially true), and Z = 4.11, 5.00 and 5.89 are excluded because
+    the run stops at T = 3, before the far wall at Z = 4, so the front never reaches them. Every other simulated row
+    (Z = 1.11, the gate-affected row, and the 0.005 reading-precision rows) is logged with `record_property`, not
+    gated. The reference, the bands and the sampling are unchanged.
+
+18. P09-C05 withdrawn from the Phase 09 gate as a known limitation (human ruling 2026-11-28 in
+    docs/decisions/gates.md, "Phase 09 C04 and C05 human rulings"; a measured validation gap, never a widened band).
+    The pre-registered last attempt (a82954e: the free-slip `DummyWall` carries the extrapolated fluid velocity
+    `v_w = sum_f v_f W_wf / sum_f W_wf` of Adami, Hu and Adams 2012 into the continuity sum; bands and the
+    amendment 17 rows unchanged) does not run to the end: at na20 and na40 the fluid leaves the bounded box (the
+    sticky `"an active particle lies outside the bounded box"` runtime check), so no arrival time is produced. The
+    extrapolated `v_w` includes the normal component (dummy particles carry no wall normal), so the continuity sum no
+    longer resists penetration. The last valid measurement is therefore the free-slip run of b138da5 (viscous wall
+    terms removed, `v_w = 0` in continuity). Measured gap, T_h - T_ref (late arrivals), at the gated rows:
+
+    | Z | T_ref | band | na20 T_h | na20 gap | na40 T_h | na40 gap |
+    |---|---|---|---|---|---|---|
+    | 1.22 | 0.84 | 0.010 | 0.8968 | +0.057 | 0.8970 | +0.057 |
+    | 1.89 | 1.63 | 0.025 | 1.6556 | +0.026 | 1.6595 | +0.030 |
+    | 2.33 | 1.98 | 0.035 | 2.0303 | +0.050 | 2.0463 | +0.066 |
+    | 2.78 | 2.32 | 0.045 | 2.3737 | +0.054 | 2.3985 | +0.079 |
+    | 3.22 | 2.65 | 0.035 | 2.6902 | +0.040 | 2.7210 | +0.071 |
+    | 3.67 | 2.97 | 0.030 | 2.9998 | +0.030 | 3.0345 | +0.065 |
+
+    5 of 6 rows fail at na20 (3.67 sits at its band edge) and 6 of 6 at na40; the na40 gap exceeds the na20 gap. The
+    test, bands, rows and reference stay as committed; the gate file change is applied by the conductor.
+
+19. P09-C04 TVF Taylor-Green gate (human ruling 2026-11-28, docs/decisions/gates.md "Phase 09 C04 and C05 human
+    rulings"; BLOCKERS.md P09-C04; fixed before the rerun). In `test_tvf_taylor_green_decay_order` the order fit
+    `2 +/- 0.15` of section 8 is replaced by (a) strict monotone decrease of the error over n = 32, 48, 64
+    (`assert_positive` on the successive differences) and (b) error(n = 64) <= 1e-2 (`assert_within_band` with
+    `ref = 0`, `band = TVF_ERROR_BOUND`, `band_kind = "proposed"`), the particle-disorder floor named in the S-TVF
+    diagnosis. The fitted order is recorded with `record_property`, not asserted. The case is the pre-registered
+    spike setting on main code with no solver change (h = 3 dx, c0 = 10, p_b = rho0 c0^2, cell list, T = 0.5, the
+    section 8 time step and fit window); momentum at round-off at every level is still asserted. The contract is
+    otherwise unchanged (amendments 17 and 18 are C05's). Measured (`_decay_run` of the test file, fit window
+    on the step index k >= n_steps / 10): errors 9.039e-2, 2.675e-2, 5.438e-3 (signed all negative), fitted order
+    3.99 (local 3.00 and 5.54), momentum drift <= 5.2e-17 against scale 0.41, no overflow; the gate passes with
+    margin 1.8 at n = 64. Failing first: with the perturbed scheme p_b = 0 (no transport velocity) the test raises
+    `tvf_tg:monotone: min -0.0488` (errors 0.110, 0.152, 0.201). Runtime: slow, 250 s for the file unloaded; above
+    9 minutes with seven concurrent workers.
+
+20. Vortex blob and PSE reverse modes withdrawn pending step 26 (2026-11-28, conductor, from 6fc03f7)
+    The P11-C01 Taylor sweep perturbs every inexact leaf; at its first step h0 = 1e-2 the perturbation of the core
+    `sigma2 = 0.01` makes some cores negative and the rollout is non-finite (start_ratio inf) in all 4 blob and PSE
+    reverse cases. As with delta-SPH (amendment 16), the blob and PSE rows declare `jvp` only until step 26 restores
+    the reverse modes (for example by a positive core parameterization or a case-level leaf mask, decided there).
+    Step 15 names its file tests/verification/vortex/test_vic_convergence.py (basename clash with
+    tests/unit/vortex/test_vic.py). Gap fills accepted as reported: public helpers, `VortexInCell.grid: AbstractGrid`,
+    origin-centred pair builders, `pse_lattice` disk r < 3 + 6 eps, equal-core impulse identity.
+
+21. Step 26 (tests/ad/test_particle_ad.py) and the restore attempt of the reverse modes withdrawn by amendments 16
+    and 20 (2026-11-28; sweep, ladder and tolerances untouched). The file implements contract section 6 (jvp
+    Taylor on the velocity leaf (SPH) or blob positions (vortex) at `h0 = 1e-3`, unrolled vjp Taylor plus jvp
+    against vjp, checkpointed against unrolled gradients, undeclared modes) plus a declaration test pinning the
+    table as amended here; it failed first at collection (`Empty parameter set in 'test_vjp_unrolled_taylor'`: no
+    particle row declared a reverse mode).
+    (a) `vortex.blobs.gaussian.rk4`: RESTORED (99d9c25; jvp, vjp_unrolled, vjp_checkpointed). Model-side fix in
+    `blob_velocity`: a core `sigma_j^2 <= 0` is the point-vortex limit (core factor 1 instead of `1 - exp(-r^2 /
+    (2 sigma_j^2))`), `C^infinity` in `sigma_j^2` for `r > 0` and bitwise unchanged for positive cores, so the
+    sweep's `h0 = 1e-2` rung is finite (ratio 3.80, rejected) instead of non-finite (ratio inf, accepted). P11-C01:
+    test_taylor `h0 = 1e-3`, ratio 26.43, p0 0.9875, p1 2.0829 in both modes; test_dot_product defects 7.1e-15 and
+    5.3e-15 (scale 569.3, tol 6.2e-6). Step 26: jvp ratio 84.9, p0 0.9962, p1 2.0003; ckpt vs plain 6.9e-18
+    (`max|g|` 0.0262). tests/unit/registry/test_particle_rows.py's vortex expectation (`_SMOOTH`, the withdrawal
+    marker of step 14) is updated in the same commit.
+    (b) `vortex.pse.gaussian.rk4`: RESTORED (aa45ce6), the same `blob_velocity` fix, no PSE code change. P11-C01:
+    `h0 = 1e-3`, ratio 25.33, p0 0.9870, p1 2.0899 in both modes; dot product 1.8e-14 (scale 568.7, tol 9.3e-6).
+    Step 26: ratio 85.3, p1 2.0003; ckpt vs plain 6.9e-18 (`max|g|` 0.0264).
+    (c) `sph.deltawcsph.wendland2.kdk`: NOT RESTORED, stays `jvp` only. Per-leaf decomposition of the sweep
+    direction (unrolled, `h0` 1e-4 / 1e-5, fit p1): positions 1.997 / 1.9997 (ratio 5.66 / 56.1), velocities 1.9998 /
+    1.9997, densities 2.001 / 2.000, volumes 0.984 (local -2.01, 1.51, 1.83, 1.93) / 1.976. The failing leaf is the
+    volume leaf (`1/256`), which the sweep perturbs by the same absolute white noise as the O(1) leaves (2.5 percent
+    at 1e-4), and its local slopes tend to 2 as `h` shrinks: the rollout is smooth, with a large third-order term
+    (local slope -2.01 fits a cancellation of the h^2 and h^3 terms near 1e-4), not non-smooth as amendment 16
+    inferred. No model-side change was
+    made: the volume leaf is the contract's reference volume (`m_i = rho0 V_i`), and removing its curvature would
+    change the model, not its parameterization (a conductor ruling). The measured failure is the amendment 16 one
+    reproduced (h0 1e-4, ratio 83.4, p0 1.0036, p1 1.6903). The contract section 6 jvp test passes (velocity
+    leaf: ratio 1192, p0 0.9997, p1 1.9971).

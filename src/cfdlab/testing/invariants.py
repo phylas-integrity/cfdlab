@@ -12,7 +12,10 @@ Protocols ``PositivityModel`` and ``EntropyModel``), ``rotation_reflection`` (Ph
 symmetry actions through the runtime-checkable Protocol ``SymmetricModel``), and ``energy_budget`` and
 ``galilean`` (Phase 05; the model
 implements the IC-1 mixins ``AbstractEnergyBudget`` and ``AbstractGalilean``, and ``galilean`` reads the
-refinement family ``SolverEntry.refine``; ``energy_budget`` raises ``ValueError`` on wall axes in Phase 05). The other
+refinement family ``SolverEntry.refine``; ``energy_budget`` raises ``ValueError`` on wall axes in Phase 05), and
+``limits`` (Phase 10; the model supplies its reduced limits through the runtime-checkable Protocol ``LimitModel``
+returning ``LimitSpec`` records, whose ``n_ops`` counts implicit solves, the dense LU as ``M^3`` per Newton
+iteration). The other
 names are registered so metadata can reference them, and raise ``NotImplementedError``
 naming the phase that provides the operator they need (a solver claiming one of them
 fails its generated test until that phase lands). See docs/decisions/invariants.md.
@@ -27,6 +30,7 @@ Generated tests use::
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Callable, Iterable
 from typing import Any, ClassVar, Protocol, runtime_checkable
 
@@ -64,6 +68,8 @@ __all__ = [
     "CATALOG",
     "Check",
     "EntropyModel",
+    "LimitModel",
+    "LimitSpec",
     "PositivityModel",
     "SymmetricModel",
     "case_id",
@@ -614,6 +620,67 @@ def _rotation_reflection(entry: SolverEntry, case: Case) -> None:
             )
 
 
+@dataclasses.dataclass(frozen=True)
+class LimitSpec:
+    """A limit of a full model in which it reduces to another model (the ``limits`` invariant).
+
+    Parameters
+    ----------
+    name : str
+        Human-readable name of the limit, for example ``"nu_t -> 0 (laminar)"``; it ends the check's label.
+    state0 : PyTree
+        A state of the full model in the limit (for example zero turbulence variables).
+    reduced : Case
+        The reduced model, its stepper and parameters; its ``dt`` and ``n_steps`` are replaced by the full case's.
+    project : callable
+        Map from a full state to a reduced state.
+    n_ops : int
+        Operations of one full step, implicit solves included: a dense LU of ``M`` unknowns inside ``n_newton``
+        Newton iterations counts ``n_newton * (ops_residual + M^3)`` (Phase 10 amendment A2).
+    """
+
+    name: str
+    state0: PyTree
+    reduced: Case
+    project: Callable[[PyTree], PyTree]
+    n_ops: int
+
+
+@runtime_checkable
+class LimitModel(Protocol):
+    """A model with limits in which it reduces to another model (for a RANS closure: ``nu_t -> 0``, laminar)."""
+
+    def limits(self) -> tuple[LimitSpec, ...]:
+        """Return the model's limit specifications."""
+        ...
+
+
+def _limits(entry: SolverEntry, case: Case) -> None:
+    """Check limit consistency ``project(S_full(s0)) = S_reduced(project(s0))`` to round-off for every spec.
+
+    ``ValueError`` unless the model is a ``LimitModel`` with at least one spec. For each spec the full case runs from
+    ``spec.state0`` and the reduced case from ``spec.project(spec.state0)``, both with the full case's ``dt`` and
+    ``n_steps``; per leaf ``assert_array_roundoff(project(full), reduced, n_ops = n_steps * spec.n_ops)`` (scale
+    ``max |reduced|`` inside the helper), label ``key:limits:name``.
+    """
+    key = entry.metadata.key
+    model = case.model
+    if not isinstance(model, LimitModel):
+        raise ValueError(f"{key}: claims limits but the model is not a LimitModel (no limits())")
+    specs = model.limits()
+    if len(specs) == 0:
+        raise ValueError(f"{key}: limits needs at least one spec, limits() is empty")
+    for spec in specs:
+        a = spec.project(run_case(case, state0=spec.state0))
+        b = run_case(spec.reduced, state0=spec.project(spec.state0), dt=case.dt, n_steps=case.n_steps)
+        n_ops = case.n_steps * spec.n_ops
+        dtype = _dtype(spec.state0)
+        for x, y in zip(jax.tree.leaves(a), jax.tree.leaves(b), strict=True):
+            assert_array_roundoff(
+                np.asarray(x), np.asarray(y), n_ops=n_ops, dtype=dtype, label=f"{key}:limits:{spec.name}"
+            )
+
+
 def _deferred(name: str, phase: str) -> Check:
     def check(entry: SolverEntry, case: Case) -> None:
         raise NotImplementedError(
@@ -636,7 +703,7 @@ CATALOG: dict[str, Check] = {
     "entropy": _entropy,
     "energy_budget": _energy_budget,
     "dt_independence": _dt_independence,
-    "limits": _deferred("limits", "10"),
+    "limits": _limits,
 }
 
 

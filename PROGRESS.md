@@ -242,3 +242,36 @@
 - Registry-wide P11-C01 sweeps now cover the Phase 08 and 09 rows: the seven non-KBC LBM rows pass; the KBC rows
   (pre-registered Phase 08 fallback) and the delta-SPH reverse modes (Phase 09 amendment 16) are withdrawn claims.
 - Not installed: the `uq` extra (blackjax, numpyro); `run_nuts` stays a Phase 2 item.
+
+## 08/S (2026-11-28): cavity step counts, D2Q9 TRT row, magic = 3/16 (PARTIAL: 5 of 9 runs)
+- Rule: `res = max |u^{N+1} - u^N| / u_lid x n / u_lid` at the state after N steps; target `res <= 0.5 STEADY_TOL`
+  (5e-9); checked every `ceil(n / (10 u_lid))` steps, so N is the first check below the margin. Loaded laptop (load
+  about 7 on 8 cores, two runs at a time); wall includes the first compile. Logs, checkpoints and the script are
+  under artifacts/p08_stepS/ (not committed).
+
+| Re | n | u_lid | tau | steps N | T | res | wall s | mass drift |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 32 | 0.1 | 0.596 | 21728 | 67.9 | 4.90e-9 | 32.6 | 2.1e-9 |
+| 100 | 64 | 0.1 | 0.692 | 38848 | 60.7 | 4.94e-9 | 94.7 (a) | 1.3e-8 |
+| 100 | 64 | 0.05 | 0.596 | 82176 | 64.2 | 4.97e-9 | 185.9 | 3.1e-8 |
+| 100 | 64 | 0.025 | 0.548 | 173312 | 67.7 | 4.95e-9 | 568.5 | 7.2e-8 |
+| 1000 | 64 | 0.1 | 0.5192 | 113088 | 176.7 | 4.98e-9 | 148.3 | 5.0e-8 |
+| 100 | 128 | 0.1 | 0.596 | not run yet | | | | |
+| 1000 | 128 | 0.1 | 0.5384 | running: T = 93, res 6.3e-6 | | | 1114 so far (a) | |
+| 1000 | 64 | 0.05 | 0.5096 | running: T = 117, res 3.0e-7 | | | 288 so far | |
+| 1000 | 64 | 0.025 | 0.5048 | not run yet | | | | |
+
+- S2 status: every finished run reached the margin, none diverged. Re 100 at n = 32 needs T = 67.9 (above the
+  prototype's T = 60). Every Re 100 count is above the Phase 05 S2 budget T = 40 and below twice that budget (T = 80).
+  The conductor rules which budget applies. Re 1000 n = 64 (T = 176.7) is inside T = 250.
+- (a) At about 18:16 two runs (Re 100 n = 64 and Re 1000 n = 128) stopped silently with no traceback (cause
+  unknown) and were resumed from their checkpoints. Their wall times include the steps that were redone.
+
+## gate-05 (2026-11-30): Phase 05 incompressible, Boussinesq and immersed boundaries passed with blocks
+- `gate.py --check 05`: GATE 05 PASS; C07 (ghia1982) and C11 (chandrasekhar1961 rigid-rigid) reference-blocked; C09
+  gpu pending. C08 (DFG 2D-1) uses option b, exact CG forcing, by human ruling, which waives S1 (i) and (ii); D/h = 80
+  confirmation c_D 5.57757 (amendments 28, 29).
+- Verifier: FAIL on the unreported S1 (ii), then PASS after the 2026-11-30 human ruling. Open, non-blocking: the
+  Couette calibration (r_d/h = 0.42) and the D/h = 80 run are recorded in amendments but not reproducible from a
+  committed script.
+- Unblocks 7F steps 14, 16 and 19 to 22 (KICKOFF rule 6).

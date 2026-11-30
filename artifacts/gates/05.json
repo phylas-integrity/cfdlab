@@ -1,0 +1,98 @@
+{
+ "phase": "05",
+ "sha": "fe8cd0b235c6fc6566b113f0cdf858fbb1d4e5f0",
+ "time": "2026-11-30T16:17:03.724417+00:00",
+ "results": [
+  {
+   "id": "P05-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/incompressible/test_projection.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................................................................ [ 98%]\n.                                                                        [100%]\n73 passed in 652.83s (0:10:52)"
+  },
+  {
+   "id": "P05-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/incompressible/test_taylor_green.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".........                                                                [100%]\n9 passed in 457.34s (0:07:37)"
+  },
+  {
+   "id": "P05-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/incompressible/test_exact.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........                                                                 [100%]\n8 passed in 348.31s (0:05:48)"
+  },
+  {
+   "id": "P05-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_energy_budget.py -k incompressible",
+   "returncode": 0,
+   "passed": true,
+   "tail": "......                                                                   [100%]\n6 passed, 1 deselected in 112.70s (0:01:52)"
+  },
+  {
+   "id": "P05-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/incompressible/test_rhie_chow.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "......                                                                   [100%]\n6 passed in 549.38s (0:09:09)"
+  },
+  {
+   "id": "P05-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_galilean.py -k incompressible",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..                                                                       [100%]\n2 passed, 9 deselected in 120.57s (0:02:00)"
+  },
+  {
+   "id": "P05-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/incompressible/test_cavity.py",
+   "returncode": 1,
+   "passed": false,
+   "tail": "            )\nE           cfdlab.testing.provenance.UnverifiedReference: ghia1982.re1000_v: status=UNVERIFIED; verify against Ghia, Ghia and Shin, High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method, J. Comput. Phys. 48 (1982) 387-411, doi:10.1016/0021-9991(82)90058-4 (Table II (v-velocity along the horizontal line through the geometric center of the cavity), column Re = 1000; not seen)\n\nkey        = 'ghia1982.re1000_v'\nnode       = {'value': nan, 'band': nan, 'band_kind': 'proposed', 'units': 'dimensionless (v / U_lid at x / L along the horizontal centerline)', ...}\npart       = 're1000_v'\nstatus     = 'UNVERIFIED'\n\nsrc\\cfdlab\\testing\\provenance.py:53: UnverifiedReference\n=========================== short test summary info ===========================\nFAILED tests/validation/incompressible/test_cavity.py::test_centerline_u[100]\nFAILED tests/validation/incompressible/test_cavity.py::test_centerline_u[1000]\nFAILED tests/validation/incompressible/test_cavity.py::test_centerline_v[100]\nFAILED tests/validation/incompressible/test_cavity.py::test_centerline_v[1000]\n4 failed in 96.75s (0:01:36)"
+  },
+  {
+   "id": "P05-C08",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/incompressible/test_dfg_2d1.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".                                                                        [100%]\n1 passed in 10995.98s (3:03:15)"
+  },
+  {
+   "id": "P05-C10",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_steady_state.py -k boussinesq",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..                                                                       [100%]\n2 passed, 1 deselected in 239.54s (0:03:59)"
+  },
+  {
+   "id": "P05-C11",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/boussinesq/test_rb_onset.py",
+   "returncode": 1,
+   "passed": false,
+   "tail": "        if status != \"VERIFIED\" or not node.get(\"quote\") or not node.get(\"locator\"):\n>           raise UnverifiedReference(\n                f\"{key}: status={status}; verify against {node.get('source', '?')} ({node.get('locator', '?')})\"\n            )\nE           cfdlab.testing.provenance.UnverifiedReference: chandrasekhar1961_ra_c.rigid_rigid: status=UNVERIFIED; verify against Chandrasekhar, Hydrodynamic and Hydromagnetic Stability, Oxford 1961; cross-check Reid and Harris, Phys. Fluids 1 (1958) 102, doi:10.1063/1.1705871 (Chandrasekhar 1961 ch. II, table of critical Rayleigh numbers and wavenumbers (both boundaries rigid); table and page not seen)\n\nkey        = 'chandrasekhar1961_ra_c.rigid_rigid'\nnode       = {'value': nan, 'band': nan, 'band_kind': 'proposed', 'units': 'dimensionless (Rayleigh number g alpha dT d^3 / (kappa nu))', ...}\npart       = 'rigid_rigid'\nstatus     = 'UNVERIFIED'\n\nsrc\\cfdlab\\testing\\provenance.py:53: UnverifiedReference\n=========================== short test summary info ===========================\nFAILED tests/validation/boussinesq/test_rb_onset.py::test_rigid_rigid_onset\n1 failed, 1 passed in 433.96s (0:07:13)"
+  },
+  {
+   "id": "P05-C12",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/boussinesq/test_cavity_nu.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........                                                                 [100%]\n8 passed in 3579.85s (0:59:39)"
+  },
+  {
+   "id": "P05-C13",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/ibm",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................................................................ [ 71%]\n.............................                                            [100%]\n101 passed in 118565.30s (1 day, 8:56:05)"
+  },
+  {
+   "id": "P05-C14",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/ibm/test_brinkman.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..                                                                       [100%]\n2 passed in 50.62s"
+  }
+ ]
+}

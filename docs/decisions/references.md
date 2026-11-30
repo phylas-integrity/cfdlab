@@ -280,3 +280,86 @@ the expected order.
 - A kind-`other` block leaves Phase 09 not done: `gate.py --mark 09` refuses it, so the phase is neither `passed` nor
   `passed_with_blocks` (gates.md rule 3) until the human rules. The spike outcomes are recorded in
   docs/decisions/phase09-contract-amendments.md and reported to the human at the gate.
+
+## Phase 7F step 0: P7F-C03 added-mass bound formula (2026-11-28)
+
+Recorded by the conductor at step 0 from docs/design/phase-7F.md revision 2, section 8 P7F-C03, section 16 OQ3 and
+section 17 gap 1. The entry records the formula, not a number: the band is computed in the test and logged with
+both parts. src/cfdlab/testing/tolerances.py is not changed; revision 1's `ADDED_MASS_BAND = 0.02` is withdrawn.
+
+- Reference (rule 1, derived in the test with SymPy): `omega_0 = sqrt(k / (m_s + m_a))`, `m_a(R, R_o) = rho_f pi
+  R^2 (R_o^2 + R^2) / (R_o^2 - R^2)` (contract section 3.12); for `R_o = 2 R`, `m_a = (5/3) rho_f pi R^2`.
+- Geometric part: the diffuse interface places each effective wall within `dR = dR_o = c h` of its nominal radius,
+  with `c = 1/2`. Justification (section 8 P7F-C03): the Phase 05 retraction was calibrated so the circular-Couette
+  torque zero sits on the nominal radius, and the calibrated zeros (0.443 / 0.412 / 0.399 h over D / h = 10 / 20 /
+  40; 0.39 to 0.42 h over the forcing options) all stay below h / 2; the calibration measures the effective radius
+  directly, so the kernel support does not enter separately. Then `b_geom = (1/2) (|dm_a/dR| dR + |dm_a/dR_o| dR_o)
+  / (m_s + m_a)` (frequency `~ (m_s + m_a)^{-1/2}`), derivatives by SymPy. Any fallback resolution recomputes
+  `b_geom` from its own `h`.
+- Viscous part (modeling gap measured, never absorbed into a fixed band; standing rule of this file): runs at Stokes
+  numbers `beta = omega R^2 / nu = 250` and `1000`; the Stokes-layer gap scales as `beta^{-1/2}` (Stokes 1851), so
+  `f_inf = 2 f(1000) - f(250)`. The unresolved Stokes-layer part is bounded by one full measured viscous difference,
+  `b_visc = |f(1000) - f(250)| / f_0`, added to the bound. `f(1000) > f(250)` is asserted.
+- Frequency: zero crossings of `X(t)` over periods 2 and 3 give the damped `omega_d`; the damping ratio `zeta` from
+  the logarithmic decrement of successive extrema corrects it, `omega = omega_d / sqrt(1 - zeta^2)`, before the
+  extrapolation.
+- Assertion: `assert_within_band(f_inf / f_0, ref = 1, band = b_geom + b_visc, band_kind = "proposed")`.
+- Pre-registered spike S-AM (contract section 9) decides before step 16; a failed spike after 3 cycles blocks
+  P7F-C03 with kind `other` (section 15).
+
+## Phase 7F step P: Turek-Hron proposed bands (OQ2, 2026-11-28)
+
+Recorded by the provenance-auditor at step P (docs/design/phase-7F.md revision 2, sections 10, 16 OQ2 and 17), before
+any 7F run. Source: the authors' Featflow FSI benchmark pages (TU Dortmund mirror; the chapter
+doi:10.1007/3-540-34596-5_15 is closed); locators, quotes, sha256 and the per-level printed values are in each
+`turek_hron2006_*` registry entry. Rule: value = the finest printed level; band = half the spread of the two finest
+printed levels (by ndof; for the time-periodic cases, the two finest space levels at the finest printed step),
+computed in exact decimals from the printed strings; where those two levels print the same digits, half a unit of the
+last printed digit (`half_digit`, the P05-C07 rule). The measured cfdlab discretization gap (two `D / h` levels) is
+printed by the tests and never added to these bands (section 16 H2).
+
+| Leaf | Value | Band | Levels (finest, second) | Rule |
+| --- | --- | --- | --- | --- |
+| `csm.csm1.ux` | -7.18767e-3 m | 1.4e-7 | 5+1, 5+0 | half spread |
+| `csm.csm1.uy` | -66.1023e-3 m | 7e-7 | 5+1, 5+0 | half spread |
+| `csm.csm2.ux` | -0.469000e-3 m | 9.5e-9 | 5+1, 5+0 | half spread |
+| `csm.csm2.uy` | -16.9739e-3 m | 2e-7 | 5+1, 5+0 | half spread |
+| `csm.csm3.ux_mean` | -14.305e-3 m | 3e-6 | 4+0, 3+0 at dt 0.005 | half spread |
+| `csm.csm3.ux_amp` | 14.305e-3 m | 3e-6 | 4+0, 3+0 at dt 0.005 | half spread |
+| `csm.csm3.uy_mean` | -63.607e-3 m | 6.5e-6 | 4+0, 3+0 at dt 0.005 | half spread |
+| `csm.csm3.uy_amp` | 65.160e-3 m | 3e-6 | 4+0, 3+0 at dt 0.005 | half spread |
+| `csm.csm3.freq_x`, `.freq_y` | 1.0995 | 5e-5 | 4+0, 3+0 at dt 0.005 | half digit |
+| `cfd.cfd1.drag` | 14.2929 | 5e-5 | 6+0, 5+3 | half digit |
+| `cfd.cfd1.lift` | 1.11905 | 5e-6 | 6+0, 5+3 | half digit |
+| `cfd.cfd2.drag` | 136.700 | 5e-4 | 6+0, 5+3 | half spread |
+| `cfd.cfd2.lift` | 10.5343 | 1.5e-4 | 6+0, 5+3 | half spread |
+| `fsi1.ux` | 2.270493e-5 m | 1.725e-9 | 7+0, 6+0 | half spread |
+| `fsi1.uy` | 8.208773e-4 m | 1.125e-8 | 7+0, 6+0 | half spread |
+| `fsi1.drag` | 14.29426 | 1.25e-4 | 7+0, 6+0 | half spread |
+| `fsi1.lift` | 0.7637460 | 5.05e-6 | 7+0, 6+0 | half spread |
+| `fsi2.ux_mean` | -1.485e-2 m | 1.85e-4 | 4+0, 3+0 at dt 0.0005 (as printed) | half spread |
+| `fsi2.ux_amp` | 1.270e-2 m | 1.25e-4 | 4+0, 3+0 at dt 0.0005 | half spread |
+| `fsi2.uy_mean` | 1.30e-3 m | 3e-5 | 4+0, 3+0 at dt 0.0005 | half spread |
+| `fsi2.uy_amp` | 8.16e-2 m | 4.5e-4 | 4+0, 3+0 at dt 0.0005 | half spread |
+| `fsi2.freq_x` / `.freq_y` | 3.86 / 1.93 | 5e-3 | 4+0, 3+0 at dt 0.0005 | half digit |
+| `fsi3.ux_mean` | -2.88e-3 m | 5.5e-5 | 4+0, 3+0 at dt 0.00025 | half spread |
+| `fsi3.ux_amp` | 2.72e-3 m | 5.5e-5 | 4+0, 3+0 at dt 0.00025 | half spread |
+| `fsi3.uy_mean` | 1.47e-3 m | 2e-5 | 4+0, 3+0 at dt 0.00025 | half spread |
+| `fsi3.uy_amp` | 3.499e-2 m | 2.8e-4 | 4+0, 3+0 at dt 0.00025 | half spread |
+| `fsi3.freq_x` / `.freq_y` | 10.93 / 5.46 | 5e-3 | 4+0, 3+0 at dt 0.00025 | half digit |
+
+Notes for the conductor: (1) the `.params` tables are benchmark definitions (band 0). (2) The chapter itself was not
+seen; the Featflow FSI page HTML holds commented-out "old version" / "old values" tables that differ from the
+displayed ones, and only displayed tables were used (registry notes). (3) The FSI2 finest-step heading prints
+`Delta=0.0005` (possibly 0.005); recorded as printed. (4) Forces (drag, lift) carry no printed unit. These bands are
+fixed; they are never widened after a run (section 16 H2).
+
+### Phase 7F step P conductor rulings (2026-11-28)
+- Source: the Featflow FSI benchmark pages (TU Dortmund mirror) are the authors' own data pages and are named as
+  the data source by Turek et al. 2010, whose FSI1 rows match; they are accepted as the primary source for the
+  turek_hron2006_* leaves. Only the displayed tables are used; the hidden "old version" and "old values" tables in
+  the page source are not.
+- FSI2 finest time step is recorded as printed ("Delta=0.0005"). Any FSI2 gate test reports the dt it ran and the
+  mismatch, if any, as a measured quantity; the value is not reinterpreted.
+- CSM3 result blocks carry no dt labels; they are assigned in the heading's order (0.02, 0.01, 0.005). The CSM3
+  gate test compares against the dt = 0.005 block only, and records this assignment in its evidence.

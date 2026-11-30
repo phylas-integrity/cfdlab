@@ -11,8 +11,9 @@ any) refreshes its slots, the neighbour list is built at the given positions, an
 ``drho_i/dt = sum_j m_j v_ij . grad_i W_ij``
 
 (Monaghan 1992 continuity, pressure and artificial viscosity ``Pi_ij``; Morris, Fox and Zhu 1997 viscosity), the
-pair sums of ``cfdlab.sph.operators``. Wall slots and inactive slots get zero tendencies. ``g = params["g"]``
-(default 0). The delta-SPH variant is ``cfdlab.sph.delta_sph.DeltaWCSPH``.
+pair sums of ``cfdlab.sph.operators``. The viscous sums run over ``cfdlab.sph.walls.viscous_pair_mask`` (all pairs,
+or without the wall pairs for a free-slip ``DummyWall``). Wall slots and inactive slots get zero tendencies.
+``g = params["g"]`` (default 0). The delta-SPH variant is ``cfdlab.sph.delta_sph.DeltaWCSPH``.
 
 Design order: no spatial order is claimed (meshless, ``space_order = None``); the time integrator
 (``PredictorKDK``) is order 2 in ``x`` and ``v``. ``c_pair`` of one pair interaction of the full right-hand side is
@@ -64,7 +65,7 @@ from cfdlab.sph.operators import (
     pair_geometry,
     pressure_acceleration,
 )
-from cfdlab.sph.walls import AbstractSPHWall, SPHState
+from cfdlab.sph.walls import AbstractSPHWall, SPHState, viscous_pair_mask
 
 # No `from __future__ import annotations`: Equinox reads AbstractVar from evaluated annotations.
 
@@ -374,10 +375,11 @@ def wcsph_rhs(
     vol = part.volumes
     m = jnp.where(sw.is_wall, rho * vol, model.eos.rho0 * vol)
     a = pressure_acceleration(pg, m, rho, p)
+    pgv = pg if wall is None else eqx.tree_at(lambda q: q.mask, pg, viscous_pair_mask(wall, sw, pg))
     if alpha > 0:
-        a = a + artificial_viscosity(pg, m, rho, v, alpha=alpha, c0=model.eos.c0, h=model.h)
+        a = a + artificial_viscosity(pgv, m, rho, v, alpha=alpha, c0=model.eos.c0, h=model.h)
     if nu > 0:
-        a = a + morris_viscosity(pg, m, rho, v, nu=nu, eta=eta, h=model.h)
+        a = a + morris_viscosity(pgv, m, rho, v, nu=nu, eta=eta, h=model.h)
     a = a + g
     drho = continuity_rate(pg, m, v)
     if density_diffusion is not None:

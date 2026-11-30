@@ -433,60 +433,438 @@ quote = "Derivation: (mpmath 1.3.0 at 40 digits, SymPy 1.14.0 for the ODE coeffi
 status = "VERIFIED"
 notes = """VERIFIED by derivation under rule 1 (docs/decisions/gates.md; docs/design/phase-07.md section 11) by the provenance-auditor, 2026-11-23. tests/verification/fem/test_solcx.py (P07-C06) derives its expected fields itself and never reads this entry; band = nan is unused. Sources read: Duretz et al. 2011 open copy p. 11 of 26 (rendered, eqs. (39)-(40)); Revenaugh and Parsons 1987 PDF served by the OUP article page (sha256 898921d29a99acac828f586bd92dfb7b65d11764bb4e5eac0d8e20c446a0dafb), pp. 350-351 rendered, section 2 eqs. (1)-(7). Revenaugh and Parsons measure z positive downward and force with a temperature anomaly; the SolKz problem here (y upward, density forcing of Duretz eq. (39)) takes only the structure (exponential viscosity, constant-coefficient ODE per horizontal wavenumber) from them."""
 
-[turek_hron2006_csm]
-value = nan
-band = nan
+# Split keys (docs/design/phase-7F.md section 10, build step P, 2026-11-28). Read in the authors' Featflow FSI benchmark
+# pages (TU Dortmund mirror); the chapter doi:10.1007/3-540-34596-5_15 is closed. Bands: OQ2 (proposed), half the
+# spread of the two finest printed levels, or half a unit of the last printed digit where they agree.
+[turek_hron2006_csm.params]
+band = 0.0
 band_kind = "published"
-units = ""
-source = "Turek and Hron, Lecture Notes Comput. Sci. Eng. 53 (2006)"
-locator = "benchmark tables"
-quote = ""
-status = "UNVERIFIED"
-notes = ""
+units = "CSV rows CSM1, CSM2, CSM3; columns rho_s [kg/m^3], nu_s, mu_s [kg/(m s^2)], E_s [kg/(m s^2)], rho_f [kg/m^3], nu_f [m^2/s], U_mean [m/s], g [m/s^2] (the page writes the gravity vector g = (0,g) with g printed 2), dt [s] (nan for the steady CSM1, CSM2; CSM3 the finest printed step 0.005, the step of the csm3 reference leaves), L, H, cx, cy, r, l, h, Ax, Ay [m]"
+method = "tabulated"
+data = "data/turek_hron2006_csm_params.csv"
+sha256 = "42254459dac57e58a8d33a9706c39f23f6b71f251d9118a5db779ca4c8e510f5"
+rows = 3
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html (downloaded 2026-11-28, sha256 a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365)"
+locator = "CSM tests page, tables 'Parameter settings for the CSM tests' (par. dim. and par. non-dim.) and the heading 'Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005'; Definitions page, table 'geometry parameters'"
+quote = "par. dim. | CSM1 | CSM2 | CSM3 |; varrho^s [10^3 kg/m^3] | 1 | 1 | 1 |; nu^s | 0.4 | 0.4 | 0.4 |; mu^s [10^6 kg/(ms^2)] | 0.5 | 2.0 | 0.5 |; varrho^f [10^3 kg/m^3] | 1 | 1 | 1 |; nu^f [10^-3 m^2/s] | 1 | 1 | 1 |; bar U [m/s] | 0 | 0 | 0 |; g [m/s^2] | 2 | 2 | 2 |; par. non-dim.: E^s [kg/(ms^2)] | 1.4 x 10^6 | 5.6 x 10^6 | 1.4 x 10^6 |; text: The structural tests are computed only for the elastic beam (without the surrounding fluid) adding the gravitational force only (!) on the structural part, vec g=(0,g). Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005. Definitions page, table 'geometry parameters | value [m]': channel length | L | 2.5 | channel width | H | 0.41 | cylinder center position | C | (0.2,0.2) | cylinder radius | r | 0.05 | elastic structure length | l | 0.35 | elastic structure thickness | h | 0.02 | reference point (at t=0) | A | (0.6,0.2); text: the right bottom corner is positioned at (0.6,0.19), and the left end is fully attached to the fixed cylinder."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Parameters are benchmark definitions (exact, band 0). The Definitions page table prints reference point B as (0.2,0.2) while its text says B=(0.15,0.2); B is not used by 7F and is not in the CSV. Routes: (1) the chapter, doi:10.1007/3-540-34596-5_15: link.springer.com/content/pdf/10.1007/3-540-34596-5_15.pdf returns the HTML landing page (paywall, no PDF); OpenAlex oa_status closed, any_repository_has_fulltext false; the only other OpenAlex location, CiteSeerX 10.1.1.703.8025, answers 404 on both download URLs; guessed author copies wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/TurekHron2006.pdf, TurekHron2006a.pdf, HronTurek2006.pdf, HronTurek2006a.pdf, HronTurek2006b.pdf, /papers/TurekHron2006.pdf and www2.karlin.mff.cuni.cz/~hron/fsi-benchmark.pdf all 404; a typeset.io copy (third-party aggregator, not the authors') answers 403 and was not used. (2) Featflow: www.featflow.de fails the TLS handshake (SEC_E_ILLEGAL_MESSAGE; verified TLS only); the TU Dortmund mirror wwwold.mathematik.tu-dortmund.de/~featflow (Lehrstuhl III, Turek's chair) was read: fsi_benchmark.html and its Definitions, Quantities for Comparison, CFD, CSM and FSI tests, Bibliography and Reference Values subpages (sha256: definitions 4cc76b09abdd12b1f458e5e61efa9260a8345f114744d6d54546e5eac695bd6e, quantities 7de48447a7cecbdf1ffa5b5c765a0cb7aa4863fb76667b78ea5b8246d1ffa70e, cfd 2ceafaa5edfa933f8f87c5caf38c394af527bf6e87f59b668e803f9ed8af4aa0, csm a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365, fsi fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024). These pages are the authors' own: Turek, Hron, Razzaq, Wobker and Schafer, Numerical Benchmarking of Fluid-Structure Interaction: A comparison of different discretization and solution approaches, LNCSE 73 (2010) 413-424 (read: co-author copy https://web.lums.edu.pk/~mudassar.razzaq/publications/TurekHronRazzaqWobkerSchaefer2010.pdf, sha256 fed9fddd309bc64d651be4463780a1fe765a42345592701d25f86f0316fd1f06) recalls the benchmark of its ref. [6] (Turek and Hron 2006) and states: The parameter settings and results can be downloaded from http://featflow.de/en/benchmarks/cfdbenchmarking/fsi_benchmark.html. Its Table 2 group 3 FSI1 rows (2.2871, 8.1930, 14.2736, 0.76175 at 19488 unknowns; 2.2705, 8.2088, 14.2943, 0.76375 at 19320832) match the Featflow FSI1 table. Caveat for the conductor: the chapter itself was not seen, so whether its printed tables equal the current Featflow tables is not confirmed; the FSI page HTML also holds commented-out (not displayed) tables headed 'old version' (FSI1) and 'old values' (FSI2 at dt 0.002/0.001, FSI3 at dt 0.001/0.0005) whose numbers differ from the displayed ones; only displayed tables were used. (3) Authors' preprint: none found (web searches; the TU Dortmund 2009 slide deck TurekHronRazzaqWobker2009.pdf and TurekHronMadlikRazzaqWobkerAcker2010.pdf now 404). HTML converted to text with the LaTeX alt text of the formula images kept; numbers copied as printed (the page's plus-minus sign written +/-, times sign written x)."""
 
-[turek_hron2006_cfd]
-value = nan
-band = nan
-band_kind = "published"
-units = ""
-source = "Turek and Hron, Lecture Notes Comput. Sci. Eng. 53 (2006)"
-locator = "benchmark tables"
-quote = ""
-status = "UNVERIFIED"
-notes = ""
+[turek_hron2006_csm.csm1.ux]
+value = -0.00718767
+band = 1.4e-07
+band_kind = "proposed"
+units = "m (x-displacement of point A, steady; printed in units of 10^-3 m)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html (downloaded 2026-11-28, sha256 a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365)"
+locator = "CSM tests page, table 'Results for CSM1', rows 5+1 (finest, 435776 ndof) and 5+0 (392196 ndof), column 'ux of A [x 10^-3]'"
+quote = "Results for CSM1 / level | nel | ndof | ux of A [x 10^-3] | uy of A [x 10^-3] | ... 5+0 | 20480 | 392196 | -7.18739 | -66.1009 | / 5+1 | 22772 | 435776 | -7.18767 | -66.1023 |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (5+1); second finest 5+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |-7.18767 - -7.18739| / 2 = 1.4e-07 (exact decimals from the printed strings, times 0.001 for the printed scale). Levels ordered by ndof (the table lists 2+0, 3+0, 4+0, 4+1, 4+2, 4+3, 5+0, 5+1; 4+3 has 251448 ndof). See turek_hron2006_csm.params notes for the routes tried."""
 
-[turek_hron2006_fsi1]
-value = nan
-band = nan
-band_kind = "published"
-units = ""
-source = "Turek and Hron, Lecture Notes Comput. Sci. Eng. 53 (2006)"
-locator = "benchmark tables"
-quote = ""
-status = "UNVERIFIED"
-notes = ""
+[turek_hron2006_csm.csm1.uy]
+value = -0.0661023
+band = 7e-07
+band_kind = "proposed"
+units = "m (y-displacement of point A, steady; printed in units of 10^-3 m)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html (downloaded 2026-11-28, sha256 a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365)"
+locator = "CSM tests page, table 'Results for CSM1', rows 5+1 (finest, 435776 ndof) and 5+0 (392196 ndof), column 'uy of A [x 10^-3]'"
+quote = "Results for CSM1 / level | nel | ndof | ux of A [x 10^-3] | uy of A [x 10^-3] | ... 5+0 | 20480 | 392196 | -7.18739 | -66.1009 | / 5+1 | 22772 | 435776 | -7.18767 | -66.1023 |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (5+1); second finest 5+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |-66.1023 - -66.1009| / 2 = 7e-07 (exact decimals from the printed strings, times 0.001 for the printed scale). Levels ordered by ndof (the table lists 2+0, 3+0, 4+0, 4+1, 4+2, 4+3, 5+0, 5+1; 4+3 has 251448 ndof). See turek_hron2006_csm.params notes for the routes tried."""
 
-[turek_hron2006_fsi2]
-value = nan
-band = nan
-band_kind = "published"
-units = ""
-source = "Turek and Hron, Lecture Notes Comput. Sci. Eng. 53 (2006)"
-locator = "benchmark tables"
-quote = ""
-status = "UNVERIFIED"
-notes = ""
+[turek_hron2006_csm.csm2.ux]
+value = -0.000469
+band = 9.5e-09
+band_kind = "proposed"
+units = "m (x-displacement of point A, steady; printed in units of 10^-3 m)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html (downloaded 2026-11-28, sha256 a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365)"
+locator = "CSM tests page, table 'Results for CSM2', rows 5+1 (finest, 435776 ndof) and 5+0 (392196 ndof), column 'ux of A [x 10^-3]'"
+quote = "Results for CSM2 / level | nel | ndof | ux of A [x 10^-3] | uy of A [x 10^-3] | ... 5+0 | 20480 | 392196 | -0.468981 | -16.9735 | / 5+1 | 22772 | 435776 | -0.469000 | -16.9739 |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (5+1); second finest 5+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |-0.469000 - -0.468981| / 2 = 9.5e-09 (exact decimals from the printed strings, times 0.001 for the printed scale). Levels ordered by ndof (the table lists 2+0, 3+0, 4+0, 4+1, 4+2, 4+3, 5+0, 5+1; 4+3 has 251448 ndof). See turek_hron2006_csm.params notes for the routes tried."""
 
-[turek_hron2006_fsi3]
-value = nan
-band = nan
+[turek_hron2006_csm.csm2.uy]
+value = -0.0169739
+band = 2e-07
+band_kind = "proposed"
+units = "m (y-displacement of point A, steady; printed in units of 10^-3 m)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html (downloaded 2026-11-28, sha256 a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365)"
+locator = "CSM tests page, table 'Results for CSM2', rows 5+1 (finest, 435776 ndof) and 5+0 (392196 ndof), column 'uy of A [x 10^-3]'"
+quote = "Results for CSM2 / level | nel | ndof | ux of A [x 10^-3] | uy of A [x 10^-3] | ... 5+0 | 20480 | 392196 | -0.468981 | -16.9735 | / 5+1 | 22772 | 435776 | -0.469000 | -16.9739 |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (5+1); second finest 5+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |-16.9739 - -16.9735| / 2 = 2e-07 (exact decimals from the printed strings, times 0.001 for the printed scale). Levels ordered by ndof (the table lists 2+0, 3+0, 4+0, 4+1, 4+2, 4+3, 5+0, 5+1; 4+3 has 251448 ndof). See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_csm.csm3.ux_mean]
+value = -0.014305
+band = 3e-06
+band_kind = "proposed"
+units = "m (mean of u_x(A); printed in units of 10^-3 m)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html (downloaded 2026-11-28, sha256 a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365)"
+locator = "CSM tests page, table 'Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005', third block (Delta t = 0.005, the finest), rows 4+0 (finest, 98820 ndof) and 3+0 (25092 ndof); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005 / level | nel | ndof | ux of A [x 10^-3] | uy of A [x 10^-3] | ... third block: 3+0 | 1280 | 25092 | -14.299 +/- 14.299 [1.0995] | -63.594 +/- 65.154 [1.0995] | / 4+0 | 5120 | 98820 | -14.305 +/- 14.305 [1.0995] | -63.607 +/- 65.160 [1.0995] |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |-14.305 - -14.299| / 2 = 3e-06 (exact decimals from the printed strings, times 0.001 for the printed scale). The three row blocks carry no dt label; they are taken in the heading's order (0.02, 0.01, 0.005), consistent with the bracketed frequencies 1.0956, 1.0978, 1.0995 and the Reference Values file names csm3_l4.point, csm3_l4_0p01.point, csm3_l4_t0p005.point. Quantities page: the mean value is taken as average of the min/max values over the last period, the amplitude is the difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_csm.csm3.ux_amp]
+value = 0.014305
+band = 3e-06
+band_kind = "proposed"
+units = "m (amplitude of u_x(A); printed in units of 10^-3 m)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html (downloaded 2026-11-28, sha256 a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365)"
+locator = "CSM tests page, table 'Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005', third block (Delta t = 0.005, the finest), rows 4+0 (finest, 98820 ndof) and 3+0 (25092 ndof); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005 / level | nel | ndof | ux of A [x 10^-3] | uy of A [x 10^-3] | ... third block: 3+0 | 1280 | 25092 | -14.299 +/- 14.299 [1.0995] | -63.594 +/- 65.154 [1.0995] | / 4+0 | 5120 | 98820 | -14.305 +/- 14.305 [1.0995] | -63.607 +/- 65.160 [1.0995] |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |14.305 - 14.299| / 2 = 3e-06 (exact decimals from the printed strings, times 0.001 for the printed scale). The three row blocks carry no dt label; they are taken in the heading's order (0.02, 0.01, 0.005), consistent with the bracketed frequencies 1.0956, 1.0978, 1.0995 and the Reference Values file names csm3_l4.point, csm3_l4_0p01.point, csm3_l4_t0p005.point. Quantities page: the mean value is taken as average of the min/max values over the last period, the amplitude is the difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_csm.csm3.uy_mean]
+value = -0.063607
+band = 6.5e-06
+band_kind = "proposed"
+units = "m (mean of u_y(A); printed in units of 10^-3 m)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html (downloaded 2026-11-28, sha256 a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365)"
+locator = "CSM tests page, table 'Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005', third block (Delta t = 0.005, the finest), rows 4+0 (finest, 98820 ndof) and 3+0 (25092 ndof); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005 / level | nel | ndof | ux of A [x 10^-3] | uy of A [x 10^-3] | ... third block: 3+0 | 1280 | 25092 | -14.299 +/- 14.299 [1.0995] | -63.594 +/- 65.154 [1.0995] | / 4+0 | 5120 | 98820 | -14.305 +/- 14.305 [1.0995] | -63.607 +/- 65.160 [1.0995] |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |-63.607 - -63.594| / 2 = 6.5e-06 (exact decimals from the printed strings, times 0.001 for the printed scale). The three row blocks carry no dt label; they are taken in the heading's order (0.02, 0.01, 0.005), consistent with the bracketed frequencies 1.0956, 1.0978, 1.0995 and the Reference Values file names csm3_l4.point, csm3_l4_0p01.point, csm3_l4_t0p005.point. Quantities page: the mean value is taken as average of the min/max values over the last period, the amplitude is the difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_csm.csm3.uy_amp]
+value = 0.06516
+band = 3e-06
+band_kind = "proposed"
+units = "m (amplitude of u_y(A); printed in units of 10^-3 m)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html (downloaded 2026-11-28, sha256 a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365)"
+locator = "CSM tests page, table 'Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005', third block (Delta t = 0.005, the finest), rows 4+0 (finest, 98820 ndof) and 3+0 (25092 ndof); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005 / level | nel | ndof | ux of A [x 10^-3] | uy of A [x 10^-3] | ... third block: 3+0 | 1280 | 25092 | -14.299 +/- 14.299 [1.0995] | -63.594 +/- 65.154 [1.0995] | / 4+0 | 5120 | 98820 | -14.305 +/- 14.305 [1.0995] | -63.607 +/- 65.160 [1.0995] |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |65.160 - 65.154| / 2 = 3e-06 (exact decimals from the printed strings, times 0.001 for the printed scale). The three row blocks carry no dt label; they are taken in the heading's order (0.02, 0.01, 0.005), consistent with the bracketed frequencies 1.0956, 1.0978, 1.0995 and the Reference Values file names csm3_l4.point, csm3_l4_0p01.point, csm3_l4_t0p005.point. Quantities page: the mean value is taken as average of the min/max values over the last period, the amplitude is the difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_csm.csm3.freq_x]
+value = 1.0995
+band = 5e-05
+band_kind = "proposed"
+units = "1/s (frequency of u_x(A), printed in brackets)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html (downloaded 2026-11-28, sha256 a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365)"
+locator = "CSM tests page, table 'Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005', third block (Delta t = 0.005, the finest), rows 4+0 (finest, 98820 ndof) and 3+0 (25092 ndof); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005 / level | nel | ndof | ux of A [x 10^-3] | uy of A [x 10^-3] | ... third block: 3+0 | 1280 | 25092 | -14.299 +/- 14.299 [1.0995] | -63.594 +/- 65.154 [1.0995] | / 4+0 | 5120 | 98820 | -14.305 +/- 14.305 [1.0995] | -63.607 +/- 65.160 [1.0995] |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): the two finest printed levels agree (1.0995), so half a unit of the last printed digit (half_digit) = 5e-05 (exact decimals from the printed strings). The three row blocks carry no dt label; they are taken in the heading's order (0.02, 0.01, 0.005), consistent with the bracketed frequencies 1.0956, 1.0978, 1.0995 and the Reference Values file names csm3_l4.point, csm3_l4_0p01.point, csm3_l4_t0p005.point. Quantities page: the mean value is taken as average of the min/max values over the last period, the amplitude is the difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_csm.csm3.freq_y]
+value = 1.0995
+band = 5e-05
+band_kind = "proposed"
+units = "1/s (frequency of u_y(A), printed in brackets)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html (downloaded 2026-11-28, sha256 a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365)"
+locator = "CSM tests page, table 'Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005', third block (Delta t = 0.005, the finest), rows 4+0 (finest, 98820 ndof) and 3+0 (25092 ndof); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for CSM3 with timesteps Delta t=0.02, 0.01, 0.005 / level | nel | ndof | ux of A [x 10^-3] | uy of A [x 10^-3] | ... third block: 3+0 | 1280 | 25092 | -14.299 +/- 14.299 [1.0995] | -63.594 +/- 65.154 [1.0995] | / 4+0 | 5120 | 98820 | -14.305 +/- 14.305 [1.0995] | -63.607 +/- 65.160 [1.0995] |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): the two finest printed levels agree (1.0995), so half a unit of the last printed digit (half_digit) = 5e-05 (exact decimals from the printed strings). The three row blocks carry no dt label; they are taken in the heading's order (0.02, 0.01, 0.005), consistent with the bracketed frequencies 1.0956, 1.0978, 1.0995 and the Reference Values file names csm3_l4.point, csm3_l4_0p01.point, csm3_l4_t0p005.point. Quantities page: the mean value is taken as average of the min/max values over the last period, the amplitude is the difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_cfd.params]
+band = 0.0
 band_kind = "published"
-units = ""
-source = "Turek and Hron, Lecture Notes Comput. Sci. Eng. 53 (2006)"
-locator = "benchmark tables"
-quote = ""
-status = "UNVERIFIED"
-notes = ""
+units = "CSV rows CFD1, CFD2, CFD3; columns rho_f [kg/m^3], nu_f [m^2/s], U_mean [m/s], Re = U_mean d / nu_f (d = 2r), L, H, cx, cy, r, l, h, Ax, Ay [m]; flag rigid"
+method = "tabulated"
+data = "data/turek_hron2006_cfd_params.csv"
+sha256 = "817b4559d0a9f147bd9ecd5e1cf97f076999dabf11918126cb09b9d264c3e672"
+rows = 3
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_cfd_tests.html (downloaded 2026-11-28, sha256 2ceafaa5edfa933f8f87c5caf38c394af527bf6e87f59b668e803f9ed8af4aa0)"
+locator = "CFD tests page, tables 'Parameter settings for the CFD tests' (dimensional and non-dimensional parameter); Definitions page, table 'geometry parameters'"
+quote = "dimensional parameter | CFD1 | CFD2 | CFD3 |; varrho^f [10^3 kg/m^3] | 1 | 1 | 1 |; nu^f [10^-3 m^2/s] | 1 | 1 | 1 |; U [m/s] | 0.2 | 1 | 2 |; non-dimensional parameter | Re=bar U d/nu^f | 20 | 100 | 200 |; bar U [m/s] | 0.2 | 1 | 2 |; text: Taking the flag as a rigid object, we perform 3 subtests focusing on the fluid dynamics part of the problem. Definitions page, table 'geometry parameters | value [m]': channel length | L | 2.5 | channel width | H | 0.41 | cylinder center position | C | (0.2,0.2) | cylinder radius | r | 0.05 | elastic structure length | l | 0.35 | elastic structure thickness | h | 0.02 | reference point (at t=0) | A | (0.6,0.2); text: the right bottom corner is positioned at (0.6,0.19), and the left end is fully attached to the fixed cylinder."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Parameters are benchmark definitions (exact, band 0). See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_cfd.cfd1.drag]
+value = 14.2929
+band = 5e-05
+band_kind = "proposed"
+units = "force on cylinder plus rigid flag (F_D, integral over S of sigma n; no unit printed on the page; SI force per unit depth in 2D)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_cfd_tests.html (downloaded 2026-11-28, sha256 2ceafaa5edfa933f8f87c5caf38c394af527bf6e87f59b668e803f9ed8af4aa0)"
+locator = "CFD tests page, table 'Results for CFD1', rows 6+0 (finest, 11225600 ndof) and 5+3 (3219712 ndof), column drag"
+quote = "Results for CFD1 / level | nel | ndof | drag | lift | ... 5+3 | 168960 | 3219712 | 1.42929 x 10^+01 | 1.11905 x 10^+00 | / 6+0 | 589824 | 11225600 | 1.42929 x 10^+01 | 1.11905 x 10^+00 |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (6+0); second finest 5+3. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): the two finest printed levels agree (1.42929e1), so half a unit of the last printed digit (half_digit) = 5e-05 (exact decimals from the printed strings). Levels ordered by ndof (5+1, 5+2, 5+3 lie between 5+0 and 6+0). See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_cfd.cfd1.lift]
+value = 1.11905
+band = 5e-06
+band_kind = "proposed"
+units = "force on cylinder plus rigid flag (F_L, integral over S of sigma n; no unit printed on the page; SI force per unit depth in 2D)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_cfd_tests.html (downloaded 2026-11-28, sha256 2ceafaa5edfa933f8f87c5caf38c394af527bf6e87f59b668e803f9ed8af4aa0)"
+locator = "CFD tests page, table 'Results for CFD1', rows 6+0 (finest, 11225600 ndof) and 5+3 (3219712 ndof), column lift"
+quote = "Results for CFD1 / level | nel | ndof | drag | lift | ... 5+3 | 168960 | 3219712 | 1.42929 x 10^+01 | 1.11905 x 10^+00 | / 6+0 | 589824 | 11225600 | 1.42929 x 10^+01 | 1.11905 x 10^+00 |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (6+0); second finest 5+3. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): the two finest printed levels agree (1.11905e0), so half a unit of the last printed digit (half_digit) = 5e-06 (exact decimals from the printed strings). Levels ordered by ndof (5+1, 5+2, 5+3 lie between 5+0 and 6+0). See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_cfd.cfd2.drag]
+value = 136.7
+band = 0.0005
+band_kind = "proposed"
+units = "force on cylinder plus rigid flag (F_D, integral over S of sigma n; no unit printed on the page; SI force per unit depth in 2D)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_cfd_tests.html (downloaded 2026-11-28, sha256 2ceafaa5edfa933f8f87c5caf38c394af527bf6e87f59b668e803f9ed8af4aa0)"
+locator = "CFD tests page, table 'Results for CFD2', rows 6+0 (finest, 11225600 ndof) and 5+3 (3219712 ndof), column drag"
+quote = "Results for CFD2 / level | nel | ndof | drag | lift | ... 5+3 | 168960 | 3219712 | 1.36701 x 10^+02 | 1.05340 x 10^+01 | / 6+0 | 589824 | 11225600 | 1.36700 x 10^+02 | 1.05343 x 10^+01 |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (6+0); second finest 5+3. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |1.36700e2 - 1.36701e2| / 2 = 0.0005 (exact decimals from the printed strings). Levels ordered by ndof (5+1, 5+2, 5+3 lie between 5+0 and 6+0). See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_cfd.cfd2.lift]
+value = 10.5343
+band = 0.00015
+band_kind = "proposed"
+units = "force on cylinder plus rigid flag (F_L, integral over S of sigma n; no unit printed on the page; SI force per unit depth in 2D)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_cfd_tests.html (downloaded 2026-11-28, sha256 2ceafaa5edfa933f8f87c5caf38c394af527bf6e87f59b668e803f9ed8af4aa0)"
+locator = "CFD tests page, table 'Results for CFD2', rows 6+0 (finest, 11225600 ndof) and 5+3 (3219712 ndof), column lift"
+quote = "Results for CFD2 / level | nel | ndof | drag | lift | ... 5+3 | 168960 | 3219712 | 1.36701 x 10^+02 | 1.05340 x 10^+01 | / 6+0 | 589824 | 11225600 | 1.36700 x 10^+02 | 1.05343 x 10^+01 |"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (6+0); second finest 5+3. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |1.05343e1 - 1.05340e1| / 2 = 0.00015 (exact decimals from the printed strings). Levels ordered by ndof (5+1, 5+2, 5+3 lie between 5+0 and 6+0). See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi1.params]
+band = 0.0
+band_kind = "published"
+units = "CSV one row FSI1; columns rho_s [kg/m^3], nu_s, mu_s [kg/(m s^2)], rho_f [kg/m^3], nu_f [m^2/s], U_mean [m/s], Re, Ae = E^s / (rho_f U_mean^2), L, H, cx, cy, r, l, h, Ax, Ay [m]; E_s is not printed for FSI"
+method = "tabulated"
+data = "data/turek_hron2006_fsi1_params.csv"
+sha256 = "3d21dd5e3ece3bace9339d5ab93142ad3ae23fe40bfde6bd2481740a2e0579a7"
+rows = 1
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, tables 'Parameter settings for the full FSI benchmarks' (two tables), column FSI1; Definitions page, table 'geometry parameters'"
+quote = "parameter | FSI1 | FSI2 | FSI3 |; varrho^s [10^3 kg/m^3] | 1 | 10 | 1 |; nu^s | 0.4 | 0.4 | 0.4 |; mu^s [10^6 kg/(ms^2)] | 0.5 | 0.5 | 2.0 |; varrho^f [10^3 kg/m^3] | 1 | 1 | 1 |; nu^f [10^-3 m^2/s] | 1 | 1 | 1 |; bar U [m/s] | 0.2 | 1 | 2 |; beta=varrho^s/varrho^f | 1 | 10 | 1 |; Ae=E^s/(varrho^f bar U^2) | 3.5 x 10^4 | 1.4 x 10^3 | 1.4 x 10^3 |; Re=bar U d/nu^f | 20 | 100 | 200 |. Definitions page, table 'geometry parameters | value [m]': channel length | L | 2.5 | channel width | H | 0.41 | cylinder center position | C | (0.2,0.2) | cylinder radius | r | 0.05 | elastic structure length | l | 0.35 | elastic structure thickness | h | 0.02 | reference point (at t=0) | A | (0.6,0.2); text: the right bottom corner is positioned at (0.6,0.19), and the left end is fully attached to the fixed cylinder."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Parameters are benchmark definitions (exact, band 0). Gravity is not printed for the FSI tests and is not in the CSV. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi1.ux]
+value = 2.270493e-05
+band = 1.725e-09
+band_kind = "proposed"
+units = "m (x-displacement of point A, steady)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, first (displayed) table 'Results for FSI1', rows 7+0 (finest, 19320832 ndof) and 6+0 (4835328 ndof), column ux(A)"
+quote = "Results for FSI1 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 6+0 | 253952 | 4835328 | 2.270838e-05 | 8.208548e-04 | 1.429451e+01 | 7.637359e-01 / 7+0 | 1015808 | 19320832 | 2.270493e-05 | 8.208773e-04 | 1.429426e+01 | 7.637460e-01"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (7+0); second finest 6+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |2.270493e-05 - 2.270838e-05| / 2 = 1.725e-09 (exact decimals from the printed strings). The second FSI1 table in the page HTML (headed 'old version', inside an HTML comment, levels 2+0 to 6+0) is not displayed and was not used. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi1.uy]
+value = 0.0008208773
+band = 1.125e-08
+band_kind = "proposed"
+units = "m (y-displacement of point A, steady)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, first (displayed) table 'Results for FSI1', rows 7+0 (finest, 19320832 ndof) and 6+0 (4835328 ndof), column uy(A)"
+quote = "Results for FSI1 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 6+0 | 253952 | 4835328 | 2.270838e-05 | 8.208548e-04 | 1.429451e+01 | 7.637359e-01 / 7+0 | 1015808 | 19320832 | 2.270493e-05 | 8.208773e-04 | 1.429426e+01 | 7.637460e-01"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (7+0); second finest 6+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |8.208773e-04 - 8.208548e-04| / 2 = 1.125e-08 (exact decimals from the printed strings). The second FSI1 table in the page HTML (headed 'old version', inside an HTML comment, levels 2+0 to 6+0) is not displayed and was not used. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi1.drag]
+value = 14.29426
+band = 0.000125
+band_kind = "proposed"
+units = "force on cylinder plus flag (no unit printed on the page; SI force per unit depth in 2D)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, first (displayed) table 'Results for FSI1', rows 7+0 (finest, 19320832 ndof) and 6+0 (4835328 ndof), column drag"
+quote = "Results for FSI1 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 6+0 | 253952 | 4835328 | 2.270838e-05 | 8.208548e-04 | 1.429451e+01 | 7.637359e-01 / 7+0 | 1015808 | 19320832 | 2.270493e-05 | 8.208773e-04 | 1.429426e+01 | 7.637460e-01"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (7+0); second finest 6+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |1.429426e+01 - 1.429451e+01| / 2 = 0.000125 (exact decimals from the printed strings). The second FSI1 table in the page HTML (headed 'old version', inside an HTML comment, levels 2+0 to 6+0) is not displayed and was not used. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi1.lift]
+value = 0.763746
+band = 5.05e-06
+band_kind = "proposed"
+units = "force on cylinder plus flag (no unit printed on the page; SI force per unit depth in 2D)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, first (displayed) table 'Results for FSI1', rows 7+0 (finest, 19320832 ndof) and 6+0 (4835328 ndof), column lift"
+quote = "Results for FSI1 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 6+0 | 253952 | 4835328 | 2.270838e-05 | 8.208548e-04 | 1.429451e+01 | 7.637359e-01 / 7+0 | 1015808 | 19320832 | 2.270493e-05 | 8.208773e-04 | 1.429426e+01 | 7.637460e-01"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (7+0); second finest 6+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |7.637460e-01 - 7.637359e-01| / 2 = 5.05e-06 (exact decimals from the printed strings). The second FSI1 table in the page HTML (headed 'old version', inside an HTML comment, levels 2+0 to 6+0) is not displayed and was not used. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi2.params]
+band = 0.0
+band_kind = "published"
+units = "CSV one row FSI2; columns rho_s [kg/m^3], nu_s, mu_s [kg/(m s^2)], rho_f [kg/m^3], nu_f [m^2/s], U_mean [m/s], Re, Ae = E^s / (rho_f U_mean^2), dt [s] (the finest printed time step, that of the fsi2 reference leaves), L, H, cx, cy, r, l, h, Ax, Ay [m]"
+method = "tabulated"
+data = "data/turek_hron2006_fsi2_params.csv"
+sha256 = "7eedd7dfe70fa8620827278727bfeb5d0093b00e7945d7f43f5030025805f25f"
+rows = 1
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, tables 'Parameter settings for the full FSI benchmarks' (two tables), column FSI2, and the heading 'Results for FSI2 with timestep Delta=0.0005'; Definitions page, table 'geometry parameters'"
+quote = "parameter | FSI1 | FSI2 | FSI3 |; varrho^s [10^3 kg/m^3] | 1 | 10 | 1 |; nu^s | 0.4 | 0.4 | 0.4 |; mu^s [10^6 kg/(ms^2)] | 0.5 | 0.5 | 2.0 |; varrho^f [10^3 kg/m^3] | 1 | 1 | 1 |; nu^f [10^-3 m^2/s] | 1 | 1 | 1 |; bar U [m/s] | 0.2 | 1 | 2 |; beta=varrho^s/varrho^f | 1 | 10 | 1 |; Ae=E^s/(varrho^f bar U^2) | 3.5 x 10^4 | 1.4 x 10^3 | 1.4 x 10^3 |; Re=bar U d/nu^f | 20 | 100 | 200 |; Results for FSI2 with timestep Delta=0.0005. Definitions page, table 'geometry parameters | value [m]': channel length | L | 2.5 | channel width | H | 0.41 | cylinder center position | C | (0.2,0.2) | cylinder radius | r | 0.05 | elastic structure length | l | 0.35 | elastic structure thickness | h | 0.02 | reference point (at t=0) | A | (0.6,0.2); text: the right bottom corner is positioned at (0.6,0.19), and the left end is fully attached to the fixed cylinder."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Parameters are benchmark definitions (exact, band 0). The inflow ramp for t < 2 is on the Definitions page (an image, not in the CSV). The FSI2 step headings read 'Delta=0.02', 'Delta=0.01', 'Delta=0.0005' as printed (the third may be a misprint of 0.005; the CSV holds the printed 0.0005). See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi2.ux_mean]
+value = -0.01485
+band = 0.000185
+band_kind = "proposed"
+units = "m (mean of u_x(A))"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI2 with timestep Delta=0.0005' (the finest of the FSI2 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column ux(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI2 with timestep Delta=0.0005 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -1.448e-2 +/- 1.245e-2 [3.86] | 1.24e-3 +/- 8.07e-2 [1.93] | 2.1305e+2 +/- 7.574e+1 [3.86] | 8.4e-1 +/- 2.348e+2 [1.93] / 4+0 | 15872 | 304128 | -1.485e-2 +/- 1.270e-2 [3.86] | 1.30e-3 +/- 8.16e-2 [1.93] | 2.1506e+2 +/- 7.765e+1 [3.86] | 6.1e-1 +/- 2.378e+2 [1.93]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.0005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |-1.485e-2 - -1.448e-2| / 2 = 0.000185 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. The FSI2 step headings read 'Delta=0.02', 'Delta=0.01', 'Delta=0.0005' as printed (the third may be a misprint of 0.005; the CSV holds the printed 0.0005). Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi2.ux_amp]
+value = 0.0127
+band = 0.000125
+band_kind = "proposed"
+units = "m (amplitude of u_x(A))"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI2 with timestep Delta=0.0005' (the finest of the FSI2 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column ux(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI2 with timestep Delta=0.0005 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -1.448e-2 +/- 1.245e-2 [3.86] | 1.24e-3 +/- 8.07e-2 [1.93] | 2.1305e+2 +/- 7.574e+1 [3.86] | 8.4e-1 +/- 2.348e+2 [1.93] / 4+0 | 15872 | 304128 | -1.485e-2 +/- 1.270e-2 [3.86] | 1.30e-3 +/- 8.16e-2 [1.93] | 2.1506e+2 +/- 7.765e+1 [3.86] | 6.1e-1 +/- 2.378e+2 [1.93]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.0005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |1.270e-2 - 1.245e-2| / 2 = 0.000125 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. The FSI2 step headings read 'Delta=0.02', 'Delta=0.01', 'Delta=0.0005' as printed (the third may be a misprint of 0.005; the CSV holds the printed 0.0005). Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi2.freq_x]
+value = 3.86
+band = 0.005
+band_kind = "proposed"
+units = "1/s (frequency of u_x(A), printed in brackets)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI2 with timestep Delta=0.0005' (the finest of the FSI2 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column ux(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI2 with timestep Delta=0.0005 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -1.448e-2 +/- 1.245e-2 [3.86] | 1.24e-3 +/- 8.07e-2 [1.93] | 2.1305e+2 +/- 7.574e+1 [3.86] | 8.4e-1 +/- 2.348e+2 [1.93] / 4+0 | 15872 | 304128 | -1.485e-2 +/- 1.270e-2 [3.86] | 1.30e-3 +/- 8.16e-2 [1.93] | 2.1506e+2 +/- 7.765e+1 [3.86] | 6.1e-1 +/- 2.378e+2 [1.93]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.0005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): the two finest printed levels agree (3.86), so half a unit of the last printed digit (half_digit) = 0.005 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. The FSI2 step headings read 'Delta=0.02', 'Delta=0.01', 'Delta=0.0005' as printed (the third may be a misprint of 0.005; the CSV holds the printed 0.0005). Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi2.uy_mean]
+value = 0.0013
+band = 3e-05
+band_kind = "proposed"
+units = "m (mean of u_y(A))"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI2 with timestep Delta=0.0005' (the finest of the FSI2 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column uy(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI2 with timestep Delta=0.0005 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -1.448e-2 +/- 1.245e-2 [3.86] | 1.24e-3 +/- 8.07e-2 [1.93] | 2.1305e+2 +/- 7.574e+1 [3.86] | 8.4e-1 +/- 2.348e+2 [1.93] / 4+0 | 15872 | 304128 | -1.485e-2 +/- 1.270e-2 [3.86] | 1.30e-3 +/- 8.16e-2 [1.93] | 2.1506e+2 +/- 7.765e+1 [3.86] | 6.1e-1 +/- 2.378e+2 [1.93]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.0005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |1.30e-3 - 1.24e-3| / 2 = 3e-05 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. The FSI2 step headings read 'Delta=0.02', 'Delta=0.01', 'Delta=0.0005' as printed (the third may be a misprint of 0.005; the CSV holds the printed 0.0005). Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi2.uy_amp]
+value = 0.0816
+band = 0.00045
+band_kind = "proposed"
+units = "m (amplitude of u_y(A))"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI2 with timestep Delta=0.0005' (the finest of the FSI2 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column uy(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI2 with timestep Delta=0.0005 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -1.448e-2 +/- 1.245e-2 [3.86] | 1.24e-3 +/- 8.07e-2 [1.93] | 2.1305e+2 +/- 7.574e+1 [3.86] | 8.4e-1 +/- 2.348e+2 [1.93] / 4+0 | 15872 | 304128 | -1.485e-2 +/- 1.270e-2 [3.86] | 1.30e-3 +/- 8.16e-2 [1.93] | 2.1506e+2 +/- 7.765e+1 [3.86] | 6.1e-1 +/- 2.378e+2 [1.93]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.0005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |8.16e-2 - 8.07e-2| / 2 = 0.00045 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. The FSI2 step headings read 'Delta=0.02', 'Delta=0.01', 'Delta=0.0005' as printed (the third may be a misprint of 0.005; the CSV holds the printed 0.0005). Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi2.freq_y]
+value = 1.93
+band = 0.005
+band_kind = "proposed"
+units = "1/s (frequency of u_y(A), printed in brackets)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI2 with timestep Delta=0.0005' (the finest of the FSI2 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column uy(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI2 with timestep Delta=0.0005 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -1.448e-2 +/- 1.245e-2 [3.86] | 1.24e-3 +/- 8.07e-2 [1.93] | 2.1305e+2 +/- 7.574e+1 [3.86] | 8.4e-1 +/- 2.348e+2 [1.93] / 4+0 | 15872 | 304128 | -1.485e-2 +/- 1.270e-2 [3.86] | 1.30e-3 +/- 8.16e-2 [1.93] | 2.1506e+2 +/- 7.765e+1 [3.86] | 6.1e-1 +/- 2.378e+2 [1.93]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.0005); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): the two finest printed levels agree (1.93), so half a unit of the last printed digit (half_digit) = 0.005 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. The FSI2 step headings read 'Delta=0.02', 'Delta=0.01', 'Delta=0.0005' as printed (the third may be a misprint of 0.005; the CSV holds the printed 0.0005). Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi3.params]
+band = 0.0
+band_kind = "published"
+units = "CSV one row FSI3; columns rho_s [kg/m^3], nu_s, mu_s [kg/(m s^2)], rho_f [kg/m^3], nu_f [m^2/s], U_mean [m/s], Re, Ae = E^s / (rho_f U_mean^2), dt [s] (the finest printed time step, that of the fsi3 reference leaves), L, H, cx, cy, r, l, h, Ax, Ay [m]"
+method = "tabulated"
+data = "data/turek_hron2006_fsi3_params.csv"
+sha256 = "cb971a68f99ddea34e4e7933df9d0c6d041f27368c93bfaafa87fe70e1878ef0"
+rows = 1
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, tables 'Parameter settings for the full FSI benchmarks' (two tables), column FSI3, and the heading 'Results for FSI3 with timestep Delta=0.00025'; Definitions page, table 'geometry parameters'"
+quote = "parameter | FSI1 | FSI2 | FSI3 |; varrho^s [10^3 kg/m^3] | 1 | 10 | 1 |; nu^s | 0.4 | 0.4 | 0.4 |; mu^s [10^6 kg/(ms^2)] | 0.5 | 0.5 | 2.0 |; varrho^f [10^3 kg/m^3] | 1 | 1 | 1 |; nu^f [10^-3 m^2/s] | 1 | 1 | 1 |; bar U [m/s] | 0.2 | 1 | 2 |; beta=varrho^s/varrho^f | 1 | 10 | 1 |; Ae=E^s/(varrho^f bar U^2) | 3.5 x 10^4 | 1.4 x 10^3 | 1.4 x 10^3 |; Re=bar U d/nu^f | 20 | 100 | 200 |; Results for FSI3 with timestep Delta=0.00025. Definitions page, table 'geometry parameters | value [m]': channel length | L | 2.5 | channel width | H | 0.41 | cylinder center position | C | (0.2,0.2) | cylinder radius | r | 0.05 | elastic structure length | l | 0.35 | elastic structure thickness | h | 0.02 | reference point (at t=0) | A | (0.6,0.2); text: the right bottom corner is positioned at (0.6,0.19), and the left end is fully attached to the fixed cylinder."
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Parameters are benchmark definitions (exact, band 0). The inflow ramp for t < 2 is on the Definitions page (an image, not in the CSV). See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi3.ux_mean]
+value = -0.00288
+band = 5.5e-05
+band_kind = "proposed"
+units = "m (mean of u_x(A))"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI3 with timestep Delta=0.00025' (the finest of the FSI3 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column ux(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI3 with timestep Delta=0.00025 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -2.77e-3 +/- 2.61e-3 [10.93] | 1.43e-3 +/- 3.443e-2 [5.46] | 4.591e+2 +/- 2.650e+1 [10.93] | 2.36 +/- 1.4991e+2 [5.46] / 4+0 | 15872 | 304128 | -2.88e-3 +/- 2.72e-3 [10.93] | 1.47e-3 +/- 3.499e-2 [5.46] | 4.605e+2 +/- 2.774e+1 [10.93] | 2.50 +/- 1.5391e+2 [5.46]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.00025); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |-2.88e-3 - -2.77e-3| / 2 = 5.5e-05 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi3.ux_amp]
+value = 0.00272
+band = 5.5e-05
+band_kind = "proposed"
+units = "m (amplitude of u_x(A))"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI3 with timestep Delta=0.00025' (the finest of the FSI3 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column ux(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI3 with timestep Delta=0.00025 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -2.77e-3 +/- 2.61e-3 [10.93] | 1.43e-3 +/- 3.443e-2 [5.46] | 4.591e+2 +/- 2.650e+1 [10.93] | 2.36 +/- 1.4991e+2 [5.46] / 4+0 | 15872 | 304128 | -2.88e-3 +/- 2.72e-3 [10.93] | 1.47e-3 +/- 3.499e-2 [5.46] | 4.605e+2 +/- 2.774e+1 [10.93] | 2.50 +/- 1.5391e+2 [5.46]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.00025); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |2.72e-3 - 2.61e-3| / 2 = 5.5e-05 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi3.freq_x]
+value = 10.93
+band = 0.005
+band_kind = "proposed"
+units = "1/s (frequency of u_x(A), printed in brackets)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI3 with timestep Delta=0.00025' (the finest of the FSI3 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column ux(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI3 with timestep Delta=0.00025 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -2.77e-3 +/- 2.61e-3 [10.93] | 1.43e-3 +/- 3.443e-2 [5.46] | 4.591e+2 +/- 2.650e+1 [10.93] | 2.36 +/- 1.4991e+2 [5.46] / 4+0 | 15872 | 304128 | -2.88e-3 +/- 2.72e-3 [10.93] | 1.47e-3 +/- 3.499e-2 [5.46] | 4.605e+2 +/- 2.774e+1 [10.93] | 2.50 +/- 1.5391e+2 [5.46]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.00025); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): the two finest printed levels agree (10.93), so half a unit of the last printed digit (half_digit) = 0.005 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi3.uy_mean]
+value = 0.00147
+band = 2e-05
+band_kind = "proposed"
+units = "m (mean of u_y(A))"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI3 with timestep Delta=0.00025' (the finest of the FSI3 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column uy(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI3 with timestep Delta=0.00025 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -2.77e-3 +/- 2.61e-3 [10.93] | 1.43e-3 +/- 3.443e-2 [5.46] | 4.591e+2 +/- 2.650e+1 [10.93] | 2.36 +/- 1.4991e+2 [5.46] / 4+0 | 15872 | 304128 | -2.88e-3 +/- 2.72e-3 [10.93] | 1.47e-3 +/- 3.499e-2 [5.46] | 4.605e+2 +/- 2.774e+1 [10.93] | 2.50 +/- 1.5391e+2 [5.46]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.00025); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |1.47e-3 - 1.43e-3| / 2 = 2e-05 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi3.uy_amp]
+value = 0.03499
+band = 0.00028
+band_kind = "proposed"
+units = "m (amplitude of u_y(A))"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI3 with timestep Delta=0.00025' (the finest of the FSI3 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column uy(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI3 with timestep Delta=0.00025 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -2.77e-3 +/- 2.61e-3 [10.93] | 1.43e-3 +/- 3.443e-2 [5.46] | 4.591e+2 +/- 2.650e+1 [10.93] | 2.36 +/- 1.4991e+2 [5.46] / 4+0 | 15872 | 304128 | -2.88e-3 +/- 2.72e-3 [10.93] | 1.47e-3 +/- 3.499e-2 [5.46] | 4.605e+2 +/- 2.774e+1 [10.93] | 2.50 +/- 1.5391e+2 [5.46]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.00025); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): half the spread of the two finest printed levels, |3.499e-2 - 3.443e-2| / 2 = 0.00028 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
+
+[turek_hron2006_fsi3.freq_y]
+value = 5.46
+band = 0.005
+band_kind = "proposed"
+units = "1/s (frequency of u_y(A), printed in brackets)"
+method = "tabulated"
+source = "Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15; read in the authors' Featflow FSI benchmark pages (Lehrstuhl III, TU Dortmund, S. Turek), https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_fsi_tests.html (downloaded 2026-11-28, sha256 fd50baa094bd45d896c19dd776c81eb86619f22322a921c44044624d2fdac024)"
+locator = "FSI tests page, table 'Results for FSI3 with timestep Delta=0.00025' (the finest of the FSI3 steps), rows 4+0 (finest, 304128 ndof) and 3+0 (76672 ndof), column uy(A); entries printed as mean +/- amplitude [frequency]"
+quote = "Results for FSI3 with timestep Delta=0.00025 / level | nel | ndof | ux(A) | uy(A) | drag | lift ... 3+0 | 3968 | 76672 | -2.77e-3 +/- 2.61e-3 [10.93] | 1.43e-3 +/- 3.443e-2 [5.46] | 4.591e+2 +/- 2.650e+1 [10.93] | 2.36 +/- 1.4991e+2 [5.46] / 4+0 | 15872 | 304128 | -2.88e-3 +/- 2.72e-3 [10.93] | 1.47e-3 +/- 3.499e-2 [5.46] | 4.605e+2 +/- 2.774e+1 [10.93] | 2.50 +/- 1.5391e+2 [5.46]"
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-28 (docs/design/phase-7F.md section 10, step P). Value: the finest printed level (4+0 at Delta t = 0.00025); second finest 3+0. Band (OQ2, band_kind proposed, fixed before any 7F run, docs/decisions/references.md 'Phase 7F step P'): the two finest printed levels agree (5.46), so half a unit of the last printed digit (half_digit) = 0.005 (exact decimals from the printed strings). The tables at coarser steps and the commented-out 'old values' tables in the page HTML were not used. Quantities page: mean = average of the min/max values over the last period, amplitude = difference of the max/min from the mean, frequency from the period time T. See turek_hron2006_csm.params notes for the routes tried."""
 
 [ginzburg_trt_magic]
 value = 0.1875
@@ -615,32 +993,71 @@ notes = """UNVERIFIED after the rule-2 route, provenance-auditor 2026-11-26; sam
 [pope2000_keps_decay]
 value = nan
 band = nan
-band_kind = "published"
-units = ""
-source = "Pope, Turbulent Flows, CUP 2000"
-locator = "k-epsilon decay exponent"
+band_kind = "derived"
+units = "dimensionless (decay exponent n in k(t) = k0 (1 + t / t0)^(-n))"
+method = "derived"
+source = "Pope, Turbulent Flows, Cambridge University Press 2000, doi:10.1017/CBO9780511840531 (decay solution); Launder and Spalding, The numerical computation of turbulent flows, Comput. Methods Appl. Mech. Eng. 3 (1974) 269-289, doi:10.1016/0045-7825(74)90029-2 (C_e2). Neither read."
+locator = "Pope 2000 section 10.4 (k-epsilon decaying homogeneous turbulence, n = 1 / (C_e2 - 1)); Launder and Spalding 1974, table of the standard k-epsilon constants (C_e2) (not read)"
 quote = ""
 status = "UNVERIFIED"
-notes = ""
+notes = """UNVERIFIED under rule 1 (docs/decisions/gates.md; docs/design/phase-10.md section 10 and Q3), provenance-auditor 2026-11-29 (phase 10 step P). Rule 1 needs the source formula and the constant read in a primary source; neither could be read openly over verified TLS, and no value is entered from memory. Derivation done for the record (SymPy 1.14.0, exact; the test derives it itself and never reads this entry): substituting k = k0 (1 + t / t0)^(-n), eps = -dk/dt into deps/dt = -C_e2 eps^2 / k gives solve(...) = [1/(C_e2 - 1)] and eps(0) = eps0 gives t0 = n k0 / eps0; at C_e2 = 1.92 this would be n = 25/23 = 1.0869565217391304, but C_e2 = 1.92 was not read in either named source, so it is not provenance. Sources tried 2026-11-29: (1) OpenAlex api.openalex.org works doi:10.1017/CBO9780511840531 and doi:10.1016/0045-7825(74)90029-2: oa_status closed, no repository full text; (2) Semantic Scholar graph API for both DOIs: openAccessPdf status CLOSED (the Pope record points at an unrelated Wiley chapter); (3) archive.org advancedsearch: item turbulentflows0000pope is access-restricted (borrow only, PDF and text private); no Launder and Spalding 1974 item; (4) https://www.sciencedirect.com/science/article/pii/0045782574900292/pdf: HTTP 403; (5) Google Scholar search: no results returned. Outcome: P10-C01 is reference-blocked (kind reference) for this key while its test passes (Q3)."""
 
 [wilcox2006_komega]
 value = nan
 band = nan
-band_kind = "published"
-units = ""
-source = "Wilcox, Turbulence Modeling for CFD, 3rd ed."
-locator = "k-omega constants and decay exponent"
+band_kind = "derived"
+units = "dimensionless (decay exponent n = beta_star / beta_0 in k(t) = k0 (1 + t / t0)^(-n), f_beta = 1)"
+method = "derived"
+source = "Wilcox, Formulation of the k-w turbulence model revisited, AIAA J. 46 (2008) 2823-2838, doi:10.2514/1.36541 (source of record; not read); Wilcox, Turbulence Modeling for CFD, 3rd ed., DCW Industries 2006 (not read). Pointer only (not the source of record, phase-10.md Q1): NASA Turbulence Modeling Resource, Wilcox k-omega page, archived copy https://web.archive.org/web/20241222073538/https://turbmodels.larc.nasa.gov/wilcox.html"
+locator = "Wilcox 2008 k-omega model constants beta_0, beta_star and the homogeneous decay (f_beta = 1) (not read); TMR pointer page section 'Wilcox2006', constants list"
 quote = ""
 status = "UNVERIFIED"
-notes = ""
+notes = """UNVERIFIED under rule 1 (docs/decisions/gates.md; docs/design/phase-10.md section 10 and the Q1 ruling: VERIFIED only from the book or Wilcox 2008), provenance-auditor 2026-11-29 (phase 10 step P). Derivation done for the record (SymPy 1.14.0, exact; the test derives it itself and never reads this entry): omega = 1 / (beta (t + t0)) solves domega/dt = -beta omega^2 (residual 0), omega(0) = omega0 gives t0 = 1 / (beta omega0), and substituting k = k0 (1 + t / t0)^(-n) into dk/dt = -beta_star k omega gives solve(...) = [beta_star/beta]; with the pointer constants n = 0.09 / 0.0708 = 75/59 = 1.271186440677966 (not provenance). Pointer read 2026-11-29 over verified TLS (certifi 2026.10.23): https://web.archive.org/web/20241222073538id_/https://turbmodels.larc.nasa.gov/wilcox.html, sha256 73b88385d690e29d956fd9793d02e81cde9dbad512d61ace819d731d1bb59cbd, alt text "\\beta^* = 0.09", "\\beta_0 = 0.0708", "\\beta = \\beta_0 f_{\\beta}", "f_{\\beta} = \\frac{1 + 85 \\chi_{\\omega}}{1 + 100 \\chi_{\\omega}}", "\\sigma_k = 0.6", "\\sigma_{\\omega} = 0.5", "\\gamma = \\frac{13}{25}", "C_{lim} = \\frac{7}{8}", "\\kappa = 0.40" (the design's values match). The live page https://turbmodels.larc.nasa.gov/wilcox.html fails verified TLS (certificate hostname mismatch) and was not read. Primary sources tried 2026-11-29: (1) OpenAlex doi:10.2514/1.36541: oa_status closed, no repository full text; (2) Semantic Scholar: openAccessPdf CLOSED; (3) https://arc.aiaa.org/doi/pdf/10.2514/1.36541: HTTP 403; (4) archive.org advancedsearch for "Turbulence Modeling for CFD" and "k-omega turbulence model revisited": no item; (5) Google Scholar search: no results returned. Outcome: P10-C01 is reference-blocked (kind reference) for this key while its test passes. Closure-coefficient check of section 10 (not reference values; for the closure docstrings): archived TMR SA page https://web.archive.org/web/20241223212847id_/https://turbmodels.larc.nasa.gov/spalart.html (sha256 2c3c9f7b8689d4c79a8f8c1ba2ec51ae4bb7bba2a1834409c269c0cdfc84ddcf) alt text "c_{b1} = 0.1355", "\\sigma = 2/3", "c_{b2} = 0.622", "\\kappa = 0.41", "c_{w2} = 0.3", "c_{w3} = 2", "c_{v1} = 7.1", "c_2=0.7", "c_3=0.9"; archived TMR SST page https://web.archive.org/web/20241217010202id_/https://turbmodels.larc.nasa.gov/sst.html (sha256 43731c63a0442531dbcc30ef61668a39f7d8ff20c7b2e628510d77b26b951cab) alt text "\\beta_1 = 0.075", "\\beta_2 = 0.0828", "\\beta^*=0.09", "\\sigma_{k 1} = 0.85", "\\sigma_{\\omega 1} = 0.5", "\\sigma_{k 2} = 1.0", "\\sigma_{\\omega 2} = 0.856", "a_1 = 0.31", "\\kappa=0.41": every value listed in phase-10.md section 10 is confirmed."""
 
-[mkm1999]
-value = nan
+# Split key (split-key rule; docs/design/phase-10.md section 10, build step P, 2026-11-29): one leaf per Re_tau,
+# each a CSV of columns y/h, y+, Umean copied as printed from the MKM chan*.means file. No band is stored: the
+# P10-C04 band is computed per point by the V&V 20 formula of section 8 (band_kind = "proposed" in its records).
+[mkm1999.re180]
 band = nan
-band_kind = "published"
-units = ""
-source = "Moser, Kim and Mansour, Phys. Fluids 11 (1999); Oden data files"
-locator = "mean profiles Re_tau 180/395/590"
-quote = ""
-status = "UNVERIFIED"
-notes = ""
+band_kind = "proposed"
+units = "dimensionless (y/h with h the channel half-height, y+ = y u_tau / nu, Umean in units of u_tau; CSV columns y/h, y+, Umean)"
+method = "tabulated"
+data = "data/mkm1999_re180.csv"
+sha256 = "de23dde8611e6e1c29c47849dd6d4a58d4b33f94b0534df75e9fb6bc45bac7e0"
+rows = 65
+re_tau = 178.12
+source = "Moser, Kim and Mansour, Direct numerical simulation of turbulent channel flow up to Re_tau = 590, Phys. Fluids 11 (1999) 943-945, doi:10.1063/1.869966; authors' data file https://turbulence.oden.utexas.edu/data/MKM/chan180/profiles/chan180.means (fetched 2026-11-29 UTC over verified TLS, certifi 2026.10.23 CA bundle; Last-Modified Fri, 14 Dec 2001; source sha256 f54c86e30a869798f140aa004c1e167cd13a6280e988d2794d72ca2be8b5fc82, 7044 bytes; two fetches byte-identical)"
+locator = "chan180/profiles/chan180.means: header lines 1-20 (to '#---End of Header---'), line 22 ('# ny = 129,  Re = 178.12'), column header line 24; data columns 1-3 (y, y+, Umean) of all 65 rows, y/h = 0 (wall) to 1 (centreline)"
+quote = "File header: \"# Authors: Moser, Kim & Mansour\" / \"# Reference: DNS of Turbulent Channel Flow up to Re_tau=590, 1999,\" / \"#            Physics of Fluids, vol 11, 943-945.\" / \"# Re_tau = 178.12\" / \"# Normalization: U_tau, h \" / \"# Description: Mean velocities and their derivatives and mean pressure \" / \"# Filename: chan180/profiles/chan180.means \" / \"# Date File Created: Mar 01, 2000 \" / \"# ny = 129,  Re = 178.12\" / \"#       y           y+         Umean      dUmean/dy      Wmean      dWmean/dy      Pmean\"; first row \"0.0000e+00   0.0000e+00   0.0000e+00   1.7812e+02 ...\", last row \"1.0000e-00   1.7812e+02   1.8301e+01   0.0000e+00 ...\""
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-29 (docs/design/phase-10.md section 10, step P). Fetched twice over verified TLS (Python urllib with ssl.create_default_context(cafile=certifi.where()), CERT_REQUIRED and hostname check; no verify=False, no -k); both fetches gave the same sha256, which matches the prefix f54c86e3 of the design's unverified evidence. Windows schannel curl refused the chain (emSign root not in the local Windows store); OpenSSL and certifi verify it (InCommon Intermediate CA - OVG2C, emSign Root TLS CA - G1). The CSV keeps columns 1-3 as printed strings (np.loadtxt(delimiter=",", comments="#") gives a (65, 3) array); the source prints the centreline y as "1.0000e-00", kept as printed. Re_tau = 178.12 is the header value; the last CSV row's y+ equals it."""
+
+[mkm1999.re395]
+band = nan
+band_kind = "proposed"
+units = "dimensionless (y/h with h the channel half-height, y+ = y u_tau / nu, Umean in units of u_tau; CSV columns y/h, y+, Umean)"
+method = "tabulated"
+data = "data/mkm1999_re395.csv"
+sha256 = "1c1a3a2582dec868435a65323f0d51fe02d0b91db5a06052ffa341eb2dec33f3"
+rows = 129
+re_tau = 392.24
+source = "Moser, Kim and Mansour, Direct numerical simulation of turbulent channel flow up to Re_tau = 590, Phys. Fluids 11 (1999) 943-945, doi:10.1063/1.869966; authors' data file https://turbulence.oden.utexas.edu/data/MKM/chan395/profiles/chan395.means (fetched 2026-11-29 UTC over verified TLS, certifi 2026.10.23 CA bundle; Last-Modified Fri, 14 Dec 2001; source sha256 211c6b8149cc7ef5cd20323716b47a45dd98cca55486a9554acfd4a7975d737a, 12932 bytes; two fetches byte-identical)"
+locator = "chan395/profiles/chan395.means: header lines 1-20 (to '#---End of Header---'), line 22 ('# ny = 257,  Re = 392.24'), column header line 24; data columns 1-3 (y, y+, Umean) of all 129 rows, y/h = 0 (wall) to 1 (centreline)"
+quote = "File header: \"# Authors: Moser, Kim & Mansour\" / \"# Reference: DNS of Turbulent Channel Flow up to Re_tau=590, 1999,\" / \"#            Physics of Fluids, vol 11, 943-945.\" / \"# Re_tau = 392.24\" / \"# Normalization: U_tau, h \" / \"# Description: Mean velocities and their derivatives and mean pressure \" / \"# Filename: chan395/profiles/chan395.means \" / \"# Date File Created: Mar 01, 2000 \" / \"# ny = 257,  Re = 392.24\" / \"#       y           y+         Umean      dUmean/dy      Wmean      dWmean/dy      Pmean\"; first row \"0.0000e+00   0.0000e+00   0.0000e+00   3.9224e+02 ...\", last row \"1.0000e-00   3.9224e+02   2.0133e+01   0.0000e+00 ...\""
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-29; same fetch method and checks as mkm1999.re180 (two verified fetches byte-identical; sha256 matches the design's unverified prefix 211c6b81). np.loadtxt gives a (129, 3) array; Re_tau = 392.24 is the header value and the last CSV row's y+."""
+
+[mkm1999.re590]
+band = nan
+band_kind = "proposed"
+units = "dimensionless (y/h with h the channel half-height, y+ = y u_tau / nu, Umean in units of u_tau; CSV columns y/h, y+, Umean)"
+method = "tabulated"
+data = "data/mkm1999_re590.csv"
+sha256 = "1e0f6881c084bd86ddaf145fe4413c7215fa20290e48f1a8fc947678d1c6f49b"
+rows = 129
+re_tau = 587.19
+source = "Moser, Kim and Mansour, Direct numerical simulation of turbulent channel flow up to Re_tau = 590, Phys. Fluids 11 (1999) 943-945, doi:10.1063/1.869966; authors' data file https://turbulence.oden.utexas.edu/data/MKM/chan590/profiles/chan590.means (fetched 2026-11-29 UTC over verified TLS, certifi 2026.10.23 CA bundle; Last-Modified Fri, 14 Dec 2001; source sha256 878bc951794516b6136912f8f098cd6f2f96c4bbe7f21a8cea657ffb270d419d, 12932 bytes; two fetches byte-identical)"
+locator = "chan590/profiles/chan590.means: header lines 1-20 (to '#---End of Header---'), line 22 ('# ny = 257,  Re = 587.19'), column header line 24; data columns 1-3 (y, y+, Umean) of all 129 rows, y/h = 0 (wall) to 1 (centreline)"
+quote = "File header: \"# Authors: Moser, Kim & Mansour\" / \"# Reference: DNS of Turbulent Channel Flow up to Re_tau=590, 1999,\" / \"#            Physics of Fluids, vol 11, 943-945.\" / \"# Re_tau = 587.19\" / \"# Normalization: U_tau, h \" / \"# Description: Mean velocities and their derivatives and mean pressure \" / \"# Filename: chan590/profiles/chan590.means \" / \"# Date File Created: Feb 29, 2000 \" / \"# ny = 257,  Re = 587.19\" / \"#       y           y+         Umean      dUmean/dy      Wmean      dWmean/dy      Pmean\"; first row \"0.0000e+00   0.0000e+00   0.0000e+00   5.8719e+02 ...\", last row \"1.0000e-00   5.8719e+02   2.1263e+01   0.0000e+00 ...\""
+status = "VERIFIED"
+notes = """VERIFIED under rule 2 by the provenance-auditor, 2026-11-29; same fetch method and checks as mkm1999.re180 (two verified fetches byte-identical; sha256 matches the design's unverified prefix 878bc951). np.loadtxt gives a (129, 3) array; Re_tau = 587.19 is the header value and the last CSV row's y+."""

@@ -1,0 +1,7 @@
+{
+ "phase": "05",
+ "verdict": "PASS",
+ "note": "Independent verifier PASS at 4a0dee2 after the 2026-11-30 human ruling on S1 (ii); C07 and C11 reference-blocked; C09 gpu pending; open non-blocking: Couette calibration and D/h = 80 run not reproducible from the repo",
+ "sha": "c182db61f50a7d4f07b5633e93f7527e9f9dd3fd",
+ "time": "2026-11-30T18:27:46.107607+00:00"
+}

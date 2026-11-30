@@ -289,6 +289,8 @@
 .. automodule:: cfdlab.ibm.direct_forcing
 
 .. automodule:: cfdlab.ibm.brinkman
+```
+
 ## Adjoint and UQ
 
 ```{eval-rst}

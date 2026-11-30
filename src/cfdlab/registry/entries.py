@@ -13,6 +13,7 @@ import functools
 from cfdlab.compressible.cases import COMPRESSIBLE_ROWS
 from cfdlab.core.interfaces import SolverEntry
 from cfdlab.dg.cases import DG_ROWS
+from cfdlab.fsi.stepping import FSI_ROWS
 from cfdlab.fv.cases import make_model, smoke_case
 from cfdlab.fv.models import FV1D_MODELS
 from cfdlab.incompressible.boussinesq import BOUSSINESQ_ROW
@@ -20,9 +21,14 @@ from cfdlab.incompressible.collocated import COLLOCATED_ROW
 from cfdlab.incompressible.mac_model import MAC_ROW
 from cfdlab.incompressible.vorticity import VORTICITY_ROW
 from cfdlab.lbm.cases import LBM_ROWS
+from cfdlab.rom.galerkin import ROM_ROW
 from cfdlab.spectral.cases import SPECTRAL_ENTRIES
 from cfdlab.sph.cases import SPH_ROWS
+from cfdlab.sph.isph import ISPH_ROW
 from cfdlab.sph.tvf import TVF_ROW
+from cfdlab.turbulence.rans.channel1d import CHANNEL_ROWS
+from cfdlab.turbulence.rans.decay import DECAY_ROWS
+from cfdlab.vortex.cases import VORTEX_ROWS
 
 __all__ = ["ALL", "FV1D_ROWS"]
 
@@ -48,4 +54,10 @@ ALL: tuple[SolverEntry, ...] = (
     *LBM_ROWS,
     *SPH_ROWS,
     TVF_ROW,
+    ISPH_ROW,
+    *VORTEX_ROWS,
+    ROM_ROW,
+    *FSI_ROWS,
+    *DECAY_ROWS,
+    *CHANNEL_ROWS,
 )

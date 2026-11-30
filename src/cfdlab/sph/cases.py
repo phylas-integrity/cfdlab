@@ -185,7 +185,15 @@ def droplet_state(n: int, *, omega: float, key: PRNGKeyArray) -> SPHState:
 
 
 def _tank(
-    nx: int, dx: float, fluid_w: float, fluid_h: float, box: tuple[float, float], n_layers: int, g: float, **extra: Any
+    nx: int,
+    dx: float,
+    fluid_w: float,
+    fluid_h: float,
+    box: tuple[float, float],
+    n_layers: int,
+    g: float,
+    free_slip: bool = False,
+    **extra: Any,
 ) -> tuple[SPHState, dict[str, Any]]:
     """Fluid block ``[0, fluid_w] x [0, fluid_h]`` in a walled box ``[0, box_w] x [0, box_h]`` (open top)."""
     if nx < 2:
@@ -224,7 +232,7 @@ def _tank(
         "rho0": rho0,
         "eos": eos,
         "spec": spec,
-        "wall": DummyWall(n_layers=n_layers),
+        "wall": DummyWall(n_layers=n_layers, free_slip=free_slip),
         "dt": 0.25 * h / c0,
         **extra,
     }
@@ -261,7 +269,9 @@ def hydrostatic_tank_state(nx: int, *, n_layers: int = 3, g: float = 1.0) -> tup
     return _tank(nx, dx, 1.0, H, (1.0, 1.5 * H), n_layers, g, H=H)
 
 
-def dam_break_state(nx: int, *, n_layers: int = 3, g: float = 1.0) -> tuple[SPHState, dict[str, Any]]:
+def dam_break_state(
+    nx: int, *, n_layers: int = 3, g: float = 1.0, free_slip: bool = False
+) -> tuple[SPHState, dict[str, Any]]:
     """Dam break (P09-C05): column ``a x 2a`` (``a = 1``) in the corner of a tank ``4a x 2.5a`` (open top).
 
     Parameters
@@ -272,6 +282,9 @@ def dam_break_state(nx: int, *, n_layers: int = 3, g: float = 1.0) -> tuple[SPHS
         Dummy wall layers on the bottom and both sides.
     g : float, default 1
         Gravity magnitude (``> 0``).
+    free_slip : bool, default False
+        Free-slip dummy walls (``DummyWall(free_slip=True)``, no viscous wall force) instead of no slip; the P09-C05
+        gate case (human ruling 2026-11-26, docs/decisions/gates.md). The state is the same either way.
 
     Returns
     -------
@@ -286,7 +299,7 @@ def dam_break_state(nx: int, *, n_layers: int = 3, g: float = 1.0) -> tuple[SPHS
     """
     a = 1.0
     dx = a / nx
-    return _tank(nx, dx, a, 2.0 * a, (4.0 * a, 2.5 * a), n_layers, g, a=a, H=2.0 * a)
+    return _tank(nx, dx, a, 2.0 * a, (4.0 * a, 2.5 * a), n_layers, g, free_slip, a=a, H=2.0 * a)
 
 
 def taylor_green_state(n: int, *, h_ratio: float) -> tuple[SPHState, Float[Array, "m ndim"]]:

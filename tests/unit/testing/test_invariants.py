@@ -32,6 +32,8 @@ from cfdlab.testing import invariants as inv_mod
 from cfdlab.testing.invariants import (
     CATALOG,
     EntropyModel,
+    LimitModel,
+    LimitSpec,
     PositivityModel,
     SymmetricModel,
     case_id,
@@ -181,10 +183,10 @@ IMPLEMENTED = {
     "energy_budget",
     "galilean",
     "rotation_reflection",
+    "limits",
 }
 DEFERRED_PHASES = {
     "similarity": "13",
-    "limits": "10",
 }
 
 
@@ -943,3 +945,104 @@ def test_rotation_reflection_reuses_compiled_program(monkeypatch):
     e = _square_entry(_Diffusion, u0=s0)
     CATALOG["rotation_reflection"](e, e.smoke_case())
     assert eqx.debug.get_num_traces(once) == 1
+
+
+# Phase 10 step L: limits (contract docs/design/phase-10.md section 7.1).
+
+N_LIM = 16
+K_LIM = 0.7
+LIMIT_OPS = 3 * N_LIM  # ops of one RK4 stage pair of the coupled rhs, one full step in the test's accounting
+
+
+class _Coupled(AbstractModel[Any]):
+    """``du/dt = -k u - v``, ``dv/dt = -v / 2 + r`` on a ``(2, n)`` state; with ``v = 0`` and ``r = 0`` it is decay.
+
+    The ``v = 0`` limit of the coefficient row ``v`` reduces the model to ``F.LinearDecay`` (``du/dt = -k u``) on the
+    ``u`` row; ``r`` is a residual source that ``_Leaky`` keeps nonzero (negative control).
+    """
+
+    metadata: ClassVar[SolverMetadata] = _local_meta("local.coupled", "decay+coupling", {"limits"})
+    source: ClassVar[float] = 0.0
+
+    def explicit_rhs(self, s, t, params):
+        u, v = s[0], s[1]
+        return jnp.stack([-params["k"] * u - v, -0.5 * v + self.source])
+
+    def implicit_rhs(self, s, t, params):
+        return jnp.zeros_like(s)
+
+    def max_stable_dt(self, s, params):
+        return jnp.asarray(2.78 / params["k"], s.dtype)
+
+    def conserved_totals(self, s):
+        return jnp.zeros((0,), s.dtype)
+
+    def ops_per_step(self):
+        return LIMIT_OPS
+
+    def limits(self) -> tuple[LimitSpec, ...]:
+        u0 = jnp.linspace(0.5, 1.5, N_LIM)
+        reduced = Case(F.LinearDecay(), F.RK4(), u0, {"k": K_LIM}, 999.0, 1, lambda u: jnp.sum(u**2))
+        return (LimitSpec("v -> 0 (decay)", jnp.stack([u0, jnp.zeros_like(u0)]), reduced, lambda s: s[0], LIMIT_OPS),)
+
+
+class _Leaky(_Coupled):
+    """Coupled model whose ``v = 0`` limit keeps the source ``r = 0.3``: ``v`` leaves 0 and drives ``u``."""
+
+    metadata: ClassVar[SolverMetadata] = _local_meta("local.leaky", "decay+source", {"limits"})
+    source: ClassVar[float] = 0.3
+
+
+class _NoLimits(_Coupled):
+    """Coupled model declaring no limit."""
+
+    def limits(self) -> tuple[LimitSpec, ...]:
+        return ()
+
+
+def _limit_entry(cls):
+    def smoke():
+        s0 = jnp.stack([jnp.linspace(0.5, 1.5, N_LIM), jnp.linspace(0.2, -0.1, N_LIM)])
+        return Case(cls(), F.RK4(), s0, {"k": K_LIM}, 0.05, 20, lambda s: jnp.sum(s**2))
+
+    return SolverEntry(metadata=cls.metadata, factory=cls, smoke_case=smoke)
+
+
+def test_limits_passes_local_model(monkeypatch):
+    """Limit consistency: ``project(S_full(s0)) = S_reduced(project(s0))`` for the ``v = 0`` limit (round-off).
+
+    With ``v = 0`` the coupling term ``-v`` and the ``v`` equation vanish exactly, so the ``u`` row follows ``du/dt =
+    -k u``, ``F.LinearDecay``. The reduced case carries ``dt = 999``, ``n_steps = 1``: the check must run it with the
+    full case's ``dt = 0.05`` and ``n_steps = 20`` (otherwise the defect is O(1)), and passes ``n_ops = n_steps *
+    spec.n_ops`` and the label ``key:limits:name`` to ``assert_array_roundoff``.
+    """
+    assert isinstance(_Coupled(), LimitModel)
+    e = _limit_entry(_Coupled)
+    case = e.smoke_case()
+    seen = []
+
+    def spy(a, b, *, n_ops, dtype, label):
+        seen.append((n_ops, label, a.shape, b.shape))
+        assert_array_roundoff(a, b, n_ops=n_ops, dtype=dtype, label=label)
+
+    monkeypatch.setattr(inv_mod, "assert_array_roundoff", spy)
+    CATALOG["limits"](e, case)
+    assert seen == [(20 * LIMIT_OPS, "local.coupled:limits:v -> 0 (decay)", (N_LIM,), (N_LIM,))]
+
+
+def test_limits_detects_mismatch():
+    """Negative control: a residual source ``r = 0.3`` in the ``v`` equation breaks the limit (``ToleranceError``)."""
+    e = _limit_entry(_Leaky)
+    with pytest.raises(ToleranceError, match=r"local\.leaky:limits:v -> 0 \(decay\)"):
+        CATALOG["limits"](e, e.smoke_case())
+
+
+def test_limits_requires_protocol():
+    """A model without ``limits`` (not a LimitModel) or with no spec cannot claim the invariant: ``ValueError``."""
+    e = _entry(F.Identity, U0)
+    assert not isinstance(F.Identity(), LimitModel)
+    with pytest.raises(ValueError, match="LimitModel"):
+        CATALOG["limits"](e, e.smoke_case())
+    e0 = _limit_entry(_NoLimits)
+    with pytest.raises(ValueError, match="at least one spec"):
+        CATALOG["limits"](e0, e0.smoke_case())

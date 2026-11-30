@@ -6,7 +6,10 @@ every force evaluation, the pressure, density and velocity its slots carry into 
 - ``DummyWall`` (Adami, Hu and Adams 2012, eq. 27): fixed layers of wall particles with the pressure extrapolated
   from the fluid neighbours ``f``,
   ``p_w = (sum_f p_f W_wf + g . sum_f rho_f x_wf W_wf) / sum_f W_wf`` (0 where the sum is empty),
-  ``rho_w = eos.density(p_w)`` and ``v_w = 0`` (no slip);
+  ``rho_w = eos.density(p_w)`` and ``v_w = 0``; no slip by default, and with ``free_slip=True`` the wall is left
+  out of the viscous pair sums (artificial and Morris viscosity), so it exerts pressure only and no tangential
+  force (``viscous_pair_mask``; Adami, Hu and Adams 2012, the free-slip case of the wall velocity: the viscous
+  interaction with the wall particles is omitted);
 - ``MirrorWall`` (Libersky et al. 1993): for one plane ``x_d = c`` every fluid particle with ``0 < n . (x - c e_d) <
   2h`` gets a ghost at its mirror image ``2c - x_d`` with equal volume, density and pressure and the normal velocity
   component reversed; the ghosts occupy the first ``n_ghost`` wall slots and are rebuilt by ``refresh``.
@@ -18,14 +21,17 @@ AD modes: ``DummyWall.wall_values`` is pure ``jnp`` (masked sums and one guarded
 forward and reverse mode in the fluid densities, the gravity vector and, through ``PairGeometry``, the positions.
 ``MirrorWall.refresh`` is a selection (integer ``nonzero`` and scatters): positions and values are copied, so it is
 differentiable in the copied leaves for a fixed ghost set, and the set changes discontinuously as particles cross
-the ``2h`` band (no AD claim). ``wall_layers`` is NumPy setup.
+the ``2h`` band (no AD claim). ``wall_layers`` is NumPy setup. ``viscous_pair_mask`` is a boolean selection (no
+tangent); the viscous sums it masks stay differentiable in the unmasked pairs.
 
 Invariants: fluid slots are returned unchanged (``rho``, ``v``; ``p = eos.pressure(rho)``); wall slots never move
 (dummy) or sit exactly at mirror positions (mirror); ``DummyWall`` uses fluid neighbours only (wall-wall pairs never
 enter); mirror ghosts are bitwise copies of their sources except the reflected normal components. Both walls exert
-pressure along ``x_ij``, so momentum is exchanged with the wall (not conserved).
+pressure along ``x_ij``, so momentum is exchanged with the wall (not conserved). A free-slip wall exerts no viscous
+force: a uniform tangential stream over it has the inviscid right-hand side.
 
-Limitations: no-slip dummy walls only (``# PHASE2:`` free slip and moving walls, the ``- a_w`` term of eq. 27); one
+Limitations: free slip omits the wall from the viscous sums only; the continuity sum still uses ``v_w = 0`` (no
+mirrored tangential velocity). Moving walls are ``# PHASE2:`` (the ``- a_w`` term of eq. 27); one
 mirror plane per ``MirrorWall`` (``# PHASE2:`` several planes and corner ghosts); the mirror ghosts carry the source
 pressure without a hydrostatic correction; ``n_ghost`` is static and overflow is flagged in the sticky
 ``ParticleContainer.overflow`` (ghosts beyond ``n_ghost`` are dropped). Cost ``O(cap k)``; ``c_pair`` of the dummy
@@ -51,7 +57,7 @@ from cfdlab.particles.container import ParticleContainer
 from cfdlab.sph.eos import TaitEOS
 from cfdlab.sph.operators import PairGeometry
 
-__all__ = ["AbstractSPHWall", "DummyWall", "MirrorWall", "SPHState", "wall_layers"]
+__all__ = ["AbstractSPHWall", "DummyWall", "MirrorWall", "SPHState", "viscous_pair_mask", "wall_layers"]
 
 _SIDES = {"left": (0, -1), "right": (0, 1), "bottom": (1, -1), "top": (1, 1), "back": (2, -1), "front": (2, 1)}
 
@@ -126,13 +132,16 @@ def _pad(a: Array, fill: float | bool = 0) -> Array:
 
 
 class DummyWall(AbstractSPHWall):
-    r"""Final. Fixed dummy wall particles with the Adami, Hu and Adams (2012) pressure extrapolation (no slip).
+    r"""Final. Fixed dummy wall particles with the Adami, Hu and Adams (2012) pressure extrapolation.
 
     Parameters
     ----------
     n_layers : int, default 3
         Number of wall-particle layers the lattice was built with (``wall_layers``); ``n_layers dx >= 2h`` is the
         caller's responsibility (full kernel support behind the wall).
+    free_slip : bool, default False
+        False: no slip (the wall, at ``v_w = 0``, enters the viscous sums). True: free slip, the wall is left out of
+        the artificial and Morris viscous sums (``viscous_pair_mask``) and exerts pressure only.
 
     Raises
     ------
@@ -145,14 +154,16 @@ class DummyWall(AbstractSPHWall):
         \qquad \rho_w = \rho(p_w), \qquad \mathbf v_w = 0
 
     with ``x_wf = x_w - x_f`` (``PairGeometry.xij`` on the wall row) over fluid neighbours only. The models give
-    wall particles mass ``rho_w V_w0`` and zero tendencies.
+    wall particles mass ``rho_w V_w0`` and zero tendencies. Free slip removes every pair with a wall end from the
+    viscous terms, ``Pi_iw = 0`` and ``nu``-term ``= 0`` (the free-slip case of Adami, Hu and Adams 2012).
 
     References
     ----------
-    - Adami, Hu and Adams (2012), eq. 27. doi:10.1016/j.jcp.2012.05.005
+    - Adami, Hu and Adams (2012), eq. 27 and the free-slip case. doi:10.1016/j.jcp.2012.05.005
     """
 
     n_layers: int = eqx.field(static=True, default=3)
+    free_slip: bool = eqx.field(static=True, default=False)
 
     def __check_init__(self) -> None:
         """Validate the section 2.2 rule."""
@@ -344,6 +355,35 @@ class MirrorWall(AbstractSPHWall):
         rho = s.rho.at[slots].set(jnp.where(valid, _pad(s.rho)[src], _pad(s.rho)[slots]), mode="drop")
         vsel = jnp.where(valid[:, None], vs, _pad(v)[slots])
         return eos.pressure(rho), rho, v.at[slots].set(vsel, mode="drop")
+
+
+def viscous_pair_mask(wall: AbstractSPHWall | None, s: SPHState, pg: PairGeometry) -> Bool[Array, "cap k"]:
+    """Pairs that enter the viscous sums (artificial and Morris viscosity) under the wall's slip condition.
+
+    Parameters
+    ----------
+    wall : AbstractSPHWall or None
+        Wall closure; only ``DummyWall(free_slip=True)`` changes the mask.
+    s : SPHState
+        State after ``refresh`` (supplies ``is_wall``).
+    pg : PairGeometry
+        Pair geometry of the neighbour list of ``s``.
+
+    Returns
+    -------
+    Array of shape ``(cap, k)``, bool
+        ``pg.mask`` for no wall, a mirror wall or a no-slip dummy wall; for a free-slip dummy wall ``pg.mask`` with
+        every pair that has a wall end (``is_wall_i or is_wall_j``) removed.
+
+    Notes
+    -----
+    Free slip (Adami, Hu and Adams 2012): the viscous interaction between fluid and wall particles is omitted, so
+    the wall exerts its pressure force only. Wall-wall pairs are removed too; wall slots get zero tendencies anyway.
+    """
+    if not (isinstance(wall, DummyWall) and wall.free_slip):
+        return pg.mask
+    wall_j = _pad(s.is_wall, True)[pg.j]
+    return jnp.logical_and(pg.mask, jnp.logical_not(jnp.logical_or(s.is_wall[:, None], wall_j)))
 
 
 def wall_layers(

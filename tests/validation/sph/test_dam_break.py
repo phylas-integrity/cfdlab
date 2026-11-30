@@ -6,19 +6,23 @@ docs/design/phase-09.md section 8 P09-C05 as corrected by docs/decisions/phase09
 the source tabulates the dimensionless arrival time ``T = n t (g/a)^(1/2) = t (2 g / a)^(1/2)`` at fixed front
 positions ``Z = z / a``, so the comparison is ``T_h(Z)`` against ``T_ref(Z)`` at the tabulated ``Z``.
 
-Configuration (``dam_break_state``): column ``a x 2a`` (``a = 1``) in the corner of a tank ``4a x 2.5a``, the left
-wall at ``x = 0`` being the plane of symmetry; 3 layers of ``DummyWall`` particles, ``dx = a / na``,
-``h = 1.3 dx``, ``g = 1``, ``c0 = 10 sqrt(2 g a)``, ``DeltaWCSPH`` (Wendland C2, ``alpha = 0.1``, ``delta = 0.1``,
-``nu = 0``), hydrostatic initial density, ``PredictorKDK`` with ``dt = 0.25 h / c0``. The front
-``Z = front_position / a`` is sampled every ``K = round(0.25 sqrt(a / (2 g)) / dt)`` steps (``Delta T`` about
-0.25) up to release time ``T = 3`` (section 10 item 12), before the front meets the far wall at ``Z = 4``.
+Configuration (``dam_break_state(na, free_slip=True)``, human ruling 2026-11-26): column ``a x 2a`` (``a = 1``) in
+the corner of a tank ``4a x 2.5a``, the left wall at ``x = 0`` being the plane of symmetry; 3 layers of free-slip
+``DummyWall`` particles, ``dx = a / na``, ``h = 1.3 dx``, ``g = 1``, ``c0 = 10 sqrt(2 g a)``, ``DeltaWCSPH``
+(Wendland C2, ``alpha = 0.1``, ``delta = 0.1``, ``nu = 0``), hydrostatic initial density, ``PredictorKDK`` with
+``dt = 0.25 h / c0``. The front ``Z = front_position / a`` is sampled every ``K = round(0.25 sqrt(a / (2 g)) / dt)``
+steps (``Delta T`` about 0.25) up to release time ``T = 3`` (section 10 item 12), before the front meets the far
+wall at ``Z = 4``.
 
 Arrival time: ``t_h(Z)`` is the first crossing of ``Z`` by the sampled history, linear in time between the two
 neighbouring samples. Normalisation (the source's, footnote to Table 2): ``T_h(Z) = sqrt(2 g / a) (t_h(Z) -
 t_h(1.44)) + 1.19``, so ``T = 1.19`` at ``Z = 1.44`` in every run, as in the experiment (the release instant is not
-the time origin). Rows checked: every tabulated ``Z`` with ``Z_h(0) < Z <= max Z_h`` except the normalisation row,
-where ``T_h = 1.19`` by construction. Band: the per-row ``band`` column of ``reference("martin_moyce1952")``
-(``band_kind = "proposed"``, from the source alone, amendment 4); nothing here chooses a band.
+the time origin). Rows gated (amendment 17): the spread rows ``Z = 1.22, 1.89, 2.33, 2.78, 3.22, 3.67``, where the
+two published series give a spread band; the normalisation row (``T_h = 1.19`` by construction) and the spread rows
+beyond the simulated range (``Z = 4.11, 5.00, 5.89``) are not gated. Every other simulated row (``Z = 1.11``, the
+gate-affected row, and the reading-precision rows) is logged with ``record_property``, not gated. Band: the per-row
+``band`` column of ``reference("martin_moyce1952")`` (``band_kind = "proposed"``, from the source alone, amendment
+4); nothing here chooses a band.
 
 References
 ----------
@@ -53,6 +57,7 @@ pytestmark = pytest.mark.validation
 KEY = "martin_moyce1952"
 Z_NORM, T_NORM = 1.44, 1.19  # Table 2 footnote: T normalized at Z = 1.44 (T = 1.19 in every run)
 SAMPLE_DT_UNITS = 0.25  # samples every 0.25 sqrt(a / (2 g)) (contract P09-C05)
+GATED_Z = (1.22, 1.89, 2.33, 2.78, 3.22, 3.67)  # amendment 17: reachable spread rows, normalisation row excluded
 T_END = 3.0  # release-time T of the last sample (section 10 item 12; the front meets the far wall near T = 3.3)
 ALPHA, DELTA = 0.1, 0.1
 C_PAIR = 120  # flops of one pair interaction (the rows' ops_pair)
@@ -91,7 +96,7 @@ def _normalise(t_arr: np.ndarray, t_norm: float, *, g: float, a: float) -> np.nd
 
 def _simulate(na: int) -> tuple[np.ndarray, np.ndarray, bool]:
     """Run the P09-C05 dam break; return sample times, front history ``Z`` (including ``t = 0``), any overflow."""
-    s0, cfg = dam_break_state(na)
+    s0, cfg = dam_break_state(na, free_slip=True)
     g, a, dx, dt = 1.0, cfg["a"], cfg["dx"], cfg["dt"]
     model = DeltaWCSPH(
         kernel=WendlandC2(ndim=2),
@@ -151,22 +156,31 @@ def test_reference_table_normalisation_row():
 
 @pytest.mark.slow
 @pytest.mark.parametrize("na", [20, 40], ids=["na20", "na40"])
-def test_dam_break_front_arrival(na):
-    """Martin and Moyce 1952 Table 2 (n^2 = 2): T_h(Z) within the per-row band of T_ref(Z) at every tabulated Z."""
+def test_dam_break_front_arrival(na, record_property):
+    """Martin and Moyce 1952 Table 2 (n^2 = 2), free-slip wall: T_h(Z) within the per-row band at the spread rows."""
     ref = reference(KEY)
     tab = np.asarray(ref.value)
     t_ref, z_ref, band = tab[:, 0], tab[:, 1], tab[:, 2]
+    assert all(np.count_nonzero(z_ref == z) == 1 for z in GATED_Z)  # every gated Z is a tabulated row
     t, z, overflow = _simulate(na)
     assert not overflow  # sticky neighbour-list / container overflow would invalidate the run
     assert z[0] < Z_NORM <= z.max()  # the normalisation row is reached
     t_norm = float(_arrival_times(t, z, np.array([Z_NORM]))[0])
     t_h = _normalise(_arrival_times(t, z, z_ref), t_norm, g=1.0, a=1.0)
-    rows = [i for i in range(z_ref.size) if np.isfinite(t_h[i]) and z_ref[i] != Z_NORM]
-    assert len(rows) >= 10  # Z = 1.11 to 3.67 at T_END = 3 (section 10 item 12 history)
-    print(f"martin_moyce1952 na={na}: Z, T_h, T_ref, |dT|, band")
-    for i in rows:
-        print(f"  {z_ref[i]:5.2f} {t_h[i]:7.4f} {t_ref[i]:5.2f} {abs(t_h[i] - t_ref[i]):7.4f} {band[i]:6.3f}")
-    for i in rows:
+    gated = [i for i in range(z_ref.size) if z_ref[i] in GATED_Z]
+    logged = [i for i in range(z_ref.size) if np.isfinite(t_h[i]) and i not in gated and z_ref[i] != Z_NORM]
+
+    def table(idx: list[int]) -> dict[str, tuple[float, float, float]]:
+        return {f"{z_ref[i]:g}": (float(t_h[i]), float(t_ref[i]), float(band[i])) for i in idx}
+
+    record_property(f"{KEY}:na={na}:gated(Z: T_h, T_ref, band)", table(gated))
+    record_property(f"{KEY}:na={na}:logged(Z: T_h, T_ref, band)", table(logged))
+    print(f"martin_moyce1952 na={na}: Z, T_h, T_ref, |dT|, band, gated")
+    for i in sorted(gated + logged):
+        dt_abs = abs(t_h[i] - t_ref[i])
+        print(f"  {z_ref[i]:5.2f} {t_h[i]:7.4f} {t_ref[i]:5.2f} {dt_abs:7.4f} {band[i]:6.3f} {i in gated}")
+    assert all(np.isfinite(t_h[i]) for i in gated)  # every gated row is reached by T_END
+    for i in gated:
         assert_within_band(
             float(t_h[i]),
             ref=float(t_ref[i]),

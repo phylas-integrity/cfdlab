@@ -1,0 +1,8 @@
+# provenance: Turek and Hron, Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow, in Bungartz and Schafer (eds.), Fluid-Structure Interaction, Lect. Notes Comput. Sci. Eng. 53 (2006) 371-385, doi:10.1007/3-540-34596-5_15
+# read from: https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_tests/fsi_csm_tests.html and https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/fsi_benchmark/fsi_definitions.html (Featflow FSI benchmark pages, downloaded 2026-11-28)
+# source sha256: csm page a43e01c09e1bb1792182f4f81021598f1cb12ee6a47ae5e9755bce5f0e2ff365; definitions page 4cc76b09abdd12b1f458e5e61efa9260a8345f114744d6d54546e5eac695bd6e
+# rows: CSM1, CSM2, CSM3
+# columns: rho_s, nu_s, mu_s, E_s, rho_f, nu_f, U_mean, g, dt, L, H, cx, cy, r, l, h, Ax, Ay (SI units, printed scale factors applied; nan = not applicable)
+1000,0.4,500000,1400000,1000,0.001,0,2,nan,2.5,0.41,0.2,0.2,0.05,0.35,0.02,0.6,0.2
+1000,0.4,2000000,5600000,1000,0.001,0,2,nan,2.5,0.41,0.2,0.2,0.05,0.35,0.02,0.6,0.2
+1000,0.4,500000,1400000,1000,0.001,0,2,0.005,2.5,0.41,0.2,0.2,0.05,0.35,0.02,0.6,0.2

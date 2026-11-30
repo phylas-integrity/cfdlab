@@ -520,3 +520,30 @@ gate case: P08-C02 (tests/invariants/test_conservation.py `-k lbm`) runs `CATALO
 `CATALOG["translation"]` and `CATALOG["rotation_reflection"]` on all nine rows by key whatever step B decides. The
 metadata of a row lists only the claims it keeps, its docstring names the dropped claims and the test that checks
 them, and the approval is recorded as a Phase 08 amendment before step 8 commits.
+
+## 2026-11-28 Phase 10 step 0: limits implemented in Phase 10
+
+Contract: docs/design/phase-10.md revision 2, sections 7.1 and 7.2 (build step 0 records the decision; step L
+records the code). This entry records the decision only; no test or CATALOG code changes in step 0.
+
+- `limits` (re-deferred from Phase 05 to Phase 10 by the 2026-11-19 entry "Re-deferral of similarity and limits";
+  first consumer P10-C03) is implemented in `cfdlab.testing.invariants` through the runtime-checkable Protocol
+  `LimitModel` (method `limits() -> tuple[LimitSpec, ...]`) and the frozen dataclass `LimitSpec` (`name`, `state0`,
+  `reduced`, `project`, `n_ops`), the Phase 03 `PositivityModel` precedent; no core interface change.
+- `CATALOG["limits"](entry, case)` raises `ValueError` unless `case.model` is a `LimitModel` with at least one spec.
+  For each spec: `a = project(run_case(case, state0 = spec.state0))`, `b = run_case(spec.reduced, state0 =
+  project(spec.state0))` with the full case's `dt` and `n_steps`, then `assert_array_roundoff(a, b, n_ops =
+  case.n_steps * spec.n_ops)` leafwise (scale `max |b|` inside the helper), label `f"{key}:limits:{name}"`. `n_ops`
+  of a channel spec counts the implicit solve, `n_newton * (ops_residual + M^3)` per step, `M = (1 + nvar) m` the
+  unknowns of the dense LU, `n_newton = 8`; LES specs use `ops_per_step()` of the base model.
+- Specs: SA channel `nu_tilde = 0` and SST channel `k = 0` with the smoke `omega` (reduced `LaminarChannel1D` on the
+  same grid, `project(s) = ChannelState(s.U, q[:0])`); Smagorinsky and WALE rows `C_s = 0`, `C_w = 0` in
+  `params["coeffs"]` (reduced the base `RotationalNS3D` row's model on the same grid, `project = identity`).
+  `KEpsilon` claims no `limits` (no laminar fixed point); the dynamic row claims none (no coefficient parameter).
+- Removed test case `test_deferred_invariants_raise[limits]`, compensated in tests/unit/testing/test_invariants.py
+  (step L) by `test_limits_passes_local_model`, `test_limits_detects_mismatch`, `test_limits_requires_protocol` and
+  the updated pinned sets `IMPLEMENTED` (gains `limits`) and `DEFERRED_PHASES = {"similarity": "13"}`, in the same
+  commit.
+- Claims of the new rows (section 7.2): positivity (decay, SA, SST), dt_independence (decay), steady_state
+  (laminar), limits (SA, SST, Smagorinsky, WALE), conservation (LES). Not claimed, with the contract's reasons:
+  translation, rotation_reflection, free_stream, galilean, energy_budget, entropy, similarity (deferred to 13).

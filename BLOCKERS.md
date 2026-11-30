@@ -128,12 +128,13 @@ Open items that need a human:
   reprint (low-Re exponent n). Separately pending: OQ15' (Phase 09 contract section 17), the independent
   hindered-settling closure source; until both are resolved C11's keyed tests fail with UnverifiedReference.
 
-## P05-C08 and P05-C09 (2026-11-25): DFG 2D-1 drag outside the selection rule after 3 debug cycles (kind other)
+## P05-C08 and P05-C09 (2026-11-25)
+- Resolved 2026-11-27: option b selected by human ruling; D/h = 80 confirmation passed (Phase 05 amendment 28); blocks lifted.: DFG 2D-1 drag outside the selection rule after 3 debug cycles (kind other)
 - Commands run: debugger sessions in wt/p5dbg (cycles 1-3; commits 6bb314b, 23783e2, unmerged); verifier V1
   (cycle 2, REJECTED under S1 (ii)); Phase 05 amendments 22, 23, 26.
 - Outputs (with magnitudes): D/h = 40 c_D / c_L against 5.58 +/- 0.01 / 0.0107 +/- 0.0003: a3 (selected by S1)
   5.61780 / 0.010221 (both outside); a5 5.59945 / 0.010564 (c_D outside; fails S1 (ii), order 2.24); b (exact CG
-  forcing, slip at round-off) 5.58357 / 0.010772 (both inside; fails S1 (i), c_D 5.638 -> 5.574 -> 5.584 not
+  forcing, slip at round-off) 5.58357 / 0.010772 (both inside; fails S1 (i) and S1 (ii) (order 2.75; corrected 2026-11-30), c_D 5.638 -> 5.574 -> 5.584 not
   monotone).
 - Hypotheses tested: force-model slip (fixed by option b), projection leak (fixed by J P u~), kernel smearing
   (retraction calibrated on Couette); the residual non-monotone c_D under b is the regularized kernel's own error.
@@ -173,3 +174,48 @@ Open items that need a human:
 - Decision needed from human: (1) whether to bring a free-slip wall into Phase 09; (2) how to treat the
   gate-affected early rows and the 0.005 reading-precision bands (for example compare only rows with a two-series
   spread, or compare from Z >= a stated value). Until then P09-C05 blocks Phase 09 (kind other).
+- Update 2026-11-28 (human ruling applied: free-slip wall plus spread rows; 6da4b84, 6a2426a, b138da5, amendment 17):
+  the 6 reachable spread rows (Z = 1.22, 1.89, 2.33, 2.78, 3.22, 3.67) are late by +0.057, +0.026, +0.050, +0.054,
+  +0.040, +0.030 at na20 (5 of 6 fail; 3.67 passes at its band edge) and +0.057, +0.030, +0.066, +0.079, +0.071,
+  +0.065 at na40 (6 of 6 fail) against bands 0.01, 0.025, 0.035, 0.045, 0.035, 0.030. The na40 error exceeds the
+  na20 error, so refinement moves away from the reference. Free slip removes viscous wall terms only; the
+  continuity sum still uses zero wall velocity. No band, row, reference or solver change was made.
+- Decision still needed from human: P09-C05 continues to block Phase 09 (kind other). Options include a
+  different wall treatment (for example Adami 2012 extrapolated wall velocity in the continuity sum), a different
+  validation reference, or withdrawing C05 from the Phase 09 gate.
+- Update 2026-11-28 (human ruling: one Adami wall-velocity attempt, else withdraw; a82954e, amendment 18): with the
+  extrapolated fluid velocity `v_w = sum_f v_f W_wf / sum_f W_wf` in the continuity sum of the free-slip wall, both
+  na20 and na40 abort with "an active particle lies outside the bounded box" (fluid penetrates the wall; the
+  extrapolated v_w includes the normal component), so no arrival time is produced (logs C:\...\scratchpad\p9\vw20.log,
+  vw40.log). Outcome: C05 withdrawn from the Phase 09 gate as a known limitation (amendment 18). Measured gap of the
+  last valid run (b138da5), T_h - T_ref at Z = 1.22, 1.89, 2.33, 2.78, 3.22, 3.67: na20 +0.057, +0.026, +0.050,
+  +0.054, +0.040, +0.030; na40 +0.057, +0.030, +0.066, +0.079, +0.071, +0.065; bands 0.010, 0.025, 0.035, 0.045,
+  0.035, 0.030. Open defect for the conductor: a82954e leaves the free-slip wall permeable in src.
+
+## P09-C04 (2026-11-28): S-TVF Taylor-Green order fit outside 2 +/- 0.15 (kind other)
+- Commands run: pre-registered spike S-TVF (n = 32, 48, 64; h = 3 dx; c0 = 10) on main code (wt/p9stvf at ec2d65d,
+  no source change); debugger session, scratch only (C:\...\scratchpad\stvf\); 3 of 3 cycles used.
+- Outputs (with magnitudes): main code errors 9.04e-2, 2.68e-2, 5.44e-3 (monotone, fitted order 3.99, local 3.00 and
+  5.54); semi-discrete part -4.71e-2, -2.14e-2, -1.22e-2; momentum drift <= 1.0e-16; no neighbour-list overflow.
+  Cycle 1 (Taylor-Green initial pressure through masses): order 3.57. Cycle 2 (A term removed): not monotone,
+  5.54e-2, 3.85e-3, 1.22e-2. Cycle 3 (both): not monotone. 0 of 3 pass.
+- Hypotheses tested: Adami 2013 A-term implementation (matches the paper; removing it does not help, and the exact
+  (v~ - v).grad v form would break the round-off momentum test); time-integration contribution (adds -4.3e-2,
+  -5.3e-3, +6.8e-3, bending the fit); particle disorder (background acceleration rms grows about 1/h, disorder about
+  5% of h at fixed h/dx, an error floor near 1e-2).
+- Decision needed from human: reformulate TVF (for example a disorder-controlled or shifted variant) or change the
+  criterion (for example fixed h with h/dx refinement, or an error bound in place of an order). Until then P09-C04
+  blocks Phase 09 (kind other).
+- Resolved 2026-11-28 by the human ruling (error bound plus monotone decrease, amendment 19): tests/verification/
+  sph/test_tvf_taylor_green.py 2 passed on main (d9fedc6) in 919 s loaded; errors 9.039e-2, 2.675e-2, 5.438e-3.
+
+## P10-C01 (2026-11-29): pope2000_keps_decay UNVERIFIED (rule 1, kind reference)
+- Pope 2000 sec. 10.4 and Launder-Spalding 1974 (C_e2) are closed: OpenAlex and Semantic Scholar closed,
+  archive.org borrow-only, ScienceDirect 403. SymPy gives n = 1/(C_e2 - 1) = 25/23 at C_e2 = 1.92 (notes only).
+- To unblock: a library read of C_e2 in a primary source.
+
+## P10-C01 (2026-11-29): wilcox2006_komega UNVERIFIED (rule 1, Q1, kind reference)
+- Wilcox 2008 doi:10.2514/1.36541 and the 2006 book are closed: OpenAlex and Semantic Scholar closed, AIAA 403, no
+  archive.org item. The archived NASA TMR page is a pointer only under Q1. SymPy gives n = beta_star / beta_0 =
+  75/59 (notes only).
+- To unblock: a library read of beta_0 and beta_star.

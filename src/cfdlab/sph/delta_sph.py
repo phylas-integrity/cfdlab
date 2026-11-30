@@ -14,9 +14,10 @@ Design order: no spatial order is claimed (``space_order = None``); ``PredictorK
 
 AD modes: with ``alpha = 0`` (the ``sph.deltawcsph.wendland2.kdk`` row) the right-hand side is pure ``jnp`` without
 switches, ``C^2`` in the positions for the Wendland kernel away from the support boundary. Only forward mode (jvp)
-is declared: the reverse modes were withdrawn after the Phase 11 Taylor sweep showed a non-smooth rollout (p1 1.69,
-Phase 09 amendment 16) and return only once step 26 resolves it; ``alpha > 0`` adds the artificial viscosity
-switch.
+is declared: the Phase 11 Taylor sweep gives p1 1.69 (Phase 09 amendment 16). Step 26 (amendment 21) traced this
+to the particle-volume leaf: the rollout is smooth, but the sweep step of 1e-4 is a 2.5% change of volumes near
+0.0039 and a large third-order term dominates, so the reverse modes stay withdrawn; ``alpha > 0`` adds the
+artificial viscosity switch.
 
 Invariants: the diffusion term is antisymmetric in the pair, so ``sum_i V_i D_i = 0`` and total mass is unchanged;
 the momentum equation is that of WCSPH, so linear momentum is conserved to round-off on periodic boxes without walls
