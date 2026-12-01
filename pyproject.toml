@@ -73,7 +73,7 @@ fail_under = 85
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = ["KICKOFF_FULL.md", "docs/_build", "artifacts"]
+extend-exclude = ["KICKOFF_FULL.md", "docs/_build", "artifacts", "docs/book"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "RUF", "NPY", "PT", "D", "PERF", "PLE", "PLW"]

@@ -119,5 +119,6 @@ def _prefix_part_numbers(app, env):
 
 
 def setup(app):
+    """Register the hook that prefixes chapter numbers with the part number."""
     # Priority 900 runs after the built-in TocTreeCollector (priority 500) has assigned the numbers.
     app.connect("env-get-updated", _prefix_part_numbers, priority=900)
