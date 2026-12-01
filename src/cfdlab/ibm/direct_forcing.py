@@ -37,9 +37,11 @@ equal to the body velocity is a fixed point; with no active marker the step is S
 tendency; ``D u^{n+1} = 0`` to the projection solve.
 
 Limitations: rigid prescribed marker velocity ``U_b`` (time independent, markers fixed); the exact
-Lagrangian force solve (CG on ``J P S``, Taira and Colonius 2007) is not provided: ``J P S`` has condition number
-about 2e4 on the DFG 2D-1 markers and CG needs about 150 projections per stage, so the fixed Richardson passes
-leave a residual slip that decays with the pass count; the body force omits the inner-fluid inertia term
+Lagrangian force solve (CG on ``J P S``, Taira and Colonius 2007) is opt-in through ``force_solver`` (for example
+``cfdlab.linalg.krylov.CG`` with ``atol > 0``), optionally with the dense matrix from ``assemble_forcing_matrix``
+given as ``forcing_matrix``; ``J P S`` has condition number about 2e4 on the DFG 2D-1 markers and CG needs about
+150 projections per stage matrix-free, so without ``force_solver`` the fixed Richardson passes leave a residual slip
+that decays with the pass count; the body force omits the inner-fluid inertia term
 (exact at steady state only); markers whose stencil crosses a wall raise at run time (``cfdlab.ibm.transfer``);
 2D or 3D MAC states as the model allows.
 

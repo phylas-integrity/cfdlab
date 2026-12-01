@@ -1556,9 +1556,9 @@
      "env": "cpu",
      "passes": false,
      "blocked": true,
-     "block_reason": "dam-break front late vs Martin-Moyce band; no in-scope remedy (free-slip wall is PHASE2; gate-release early rows; reading-precision bands); human decision",
+     "block_reason": "withdrawn as a known limitation by human ruling 2026-11-28 (gates.md 'Phase 09 C04 and C05 human rulings'; Phase 09 amendment 18): measured late arrivals, never a widened band",
      "evidence": null,
-     "block_kind": "other"
+     "block_kind": "withdrawn"
     },
     {
      "id": "P09-C06",

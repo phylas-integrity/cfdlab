@@ -118,3 +118,21 @@ D/h 10, 20, 40 (c_D 5.63776, 5.57408, 5.58357, non-monotone), which amendment 26
 Human ruling: the 2026-11-26 ruling waives (ii) as well as (i). The D/h = 80 confirmation (c_D 5.57757471, |delta
 c_D| 0.0060 < 0.01 from D/h = 40, amendment 28) is the convergence evidence; the order fit on non-monotone levels
 is not used. Amendment 26 and BLOCKERS.md are corrected to state both failures.
+
+### Human rulings of 2026-12-01
+- `scripts/gate.py --withdraw NN CID --reason ...` is human-authorized: a withdrawn criterion stays in
+  phase_gates.json with `block_kind: withdrawn`, its reason and a BLOCKERS.md entry, and is excused at --check and
+  --mark like a reference block. Applied to P09-C05 (amendment 18).
+- 7F ring added-mass (step 14 R1) and C03 (step 16): re-run the ring check at the Stokes numbers C03 uses (beta 250
+  and 1000), fixed before running, bound formula unchanged; if it still fails, C03 is blocked kind other.
+- Phase 12 autoencoder training setup (amendment 11): accepted as disclosed.
+- Public CI: tests that read an UNVERIFIED reference key carry `@pytest.mark.reference_blocked`; the fast job
+  deselects them and a separate allowed-to-fail job runs them.
+- Workers for routine steps run on the Sonnet model to save usage; debugging and verifier reviews stay on Opus.
+
+### Phase 13 conductor notes (2026-12-01)
+- P13-C04 runs a stated subset of the unit tier in the clean wheel venv (tests/unit/core, testing, registry,
+  benchmarks) and deselects the 10 s wall-clock smoke-budget tests there (cold venv timings); those budgets still run
+  in the main environment and at the idle re-time. Accepted.
+- P13-C02: no default data URL (pass `base_url` or `CFDLAB_DATA_URL`); no real-download `network` test until a host
+  is chosen.

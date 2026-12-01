@@ -78,6 +78,22 @@ uv run python scripts/gate.py --status    # phase and criterion status
 Optional extras (`ode`, `uq`, `ml`, `mesh`, `plot`, `oracle`, `deploy`) are declared in `pyproject.toml`; the default
 environment does not install them and no gate test imports them.
 
+## Precision
+
+cfdlab does not enable 64-bit JAX on import, so arrays are float32 by default. Stiff solves
+(for example RANS) can return NaN at float32. Enable x64 before importing cfdlab:
+
+```python
+import jax
+
+jax.config.update("jax_enable_x64", True)  # before importing cfdlab and before any array is created
+
+import cfdlab
+```
+
+`cfdlab.config.enable_x64()` does the same. The test suite does it in `tests/conftest.py` (line 5), and
+`init.sh` and the book notebooks (`docs/book/getting_started/01_installation_first_solve.ipynb`) call it first.
+
 ## Package layout
 
 | Package | Content |

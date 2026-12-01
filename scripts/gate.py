@@ -76,10 +76,20 @@ def ref_blocked(c: dict) -> bool:
     return bool(c.get("blocked")) and c.get("block_kind") == "reference"
 
 
+def withdrawn(c: dict) -> bool:
+    """Withdrawn from the gate by a human ruling (--withdraw, human-authorized 2026-12-01, docs/decisions/gates.md)."""
+    return bool(c.get("blocked")) and c.get("block_kind") == "withdrawn"
+
+
+def excused(c: dict) -> bool:
+    """Return True when a criterion need not pass for its gate: reference-blocked or withdrawn by ruling."""
+    return ref_blocked(c) or withdrawn(c)
+
+
 def phase_green(ph: dict) -> bool:
-    """Every CPU criterion passes, or the phase is passed_with_blocks and the rest are reference-blocked."""
+    """Every CPU criterion passes, or the phase is passed_with_blocks and the rest are excused."""
     pwb = ph.get("status") == "passed_with_blocks"
-    return all(c["passes"] or (pwb and ref_blocked(c)) for c in cpu(ph))
+    return all(c["passes"] or (pwb and excused(c)) for c in cpu(ph))
 
 
 def deps_green(d: dict, ph: dict) -> bool:
@@ -128,11 +138,16 @@ def cmd_check(pid: str) -> None:
     (ART / f"{pid}.json").write_text(json.dumps(out, indent=1) + "\n")
     by_id = {c["id"]: c for c in cpu(ph)}
     for r in results:
-        note = "  (blocked: unverified reference)" if ref_blocked(by_id[r["id"]]) else ""
+        c = by_id[r["id"]]
+        note = (
+            "  (blocked: unverified reference)"
+            if ref_blocked(c)
+            else ("  (withdrawn by ruling)" if withdrawn(c) else "")
+        )
         print(f"{r['id']:<10} {'PASS' if r['passed'] else 'FAIL'}  rc={r['returncode']}{note}")
         if not r["passed"]:
             print("    " + r["tail"].replace("\n", "\n    "))
-    ok = all(r["passed"] or ref_blocked(by_id[r["id"]]) for r in results) and deps_green(d, ph)
+    ok = all(r["passed"] or excused(by_id[r["id"]]) for r in results) and deps_green(d, ph)
     if not deps_green(d, ph):
         print("dependencies not green")
     print(f"GATE {pid} {'PASS' if ok else 'FAIL'}")
@@ -158,14 +173,16 @@ def cmd_mark(pid: str) -> None:
     if ver["verdict"] != "PASS":
         sys.exit("verifier verdict is not PASS")
     for c in cpu(ph):
-        if c.get("blocked") and not ref_blocked(c):
+        if c.get("blocked") and not excused(c):
             sys.exit(f"{c['id']} is blocked for a non-reference reason")
+        if withdrawn(c) and c["id"] not in (ROOT / "BLOCKERS.md").read_text():
+            sys.exit(f"{c['id']} has no BLOCKERS.md entry")
         if ref_blocked(c):
             if not unverified_keys(c):
                 sys.exit(f"{c['id']}: its reference keys are VERIFIED; --unblock it and rerun --check")
             if c["id"] not in (ROOT / "BLOCKERS.md").read_text():
                 sys.exit(f"{c['id']} has no BLOCKERS.md entry")
-    blocked = {c["id"] for c in cpu(ph) if ref_blocked(c)}
+    blocked = {c["id"] for c in cpu(ph) if excused(c)}
     if not all(r["passed"] for r in res["results"] if r["id"] not in blocked):
         sys.exit("check results contain failures")
     if not deps_green(d, ph):
@@ -216,6 +233,26 @@ def cmd_unblock(pid: str, cid: str) -> None:
     sys.exit(f"unknown criterion {cid}")
 
 
+def cmd_withdraw(pid: str, cid: str, reason: str) -> None:
+    """Withdraw a criterion from its gate by human ruling (human-authorized 2026-12-01, docs/decisions/gates.md).
+
+    The criterion stays in phase_gates.json with passes False, its reason and block_kind "withdrawn"; it needs a
+    BLOCKERS.md entry and a reason that cites the ruling or amendment.
+    """
+    if not reason:
+        sys.exit("--withdraw needs --reason citing the human ruling or amendment")
+    if cid not in (ROOT / "BLOCKERS.md").read_text():
+        sys.exit(f"add a BLOCKERS.md entry for {cid} first")
+    d = load()
+    for c in phase(d, pid)["criteria"]:
+        if c["id"] == cid:
+            c["blocked"], c["block_reason"], c["block_kind"] = True, reason, "withdrawn"
+            save(d)
+            print(f"{cid} withdrawn: {reason}")
+            return
+    sys.exit(f"unknown criterion {cid}")
+
+
 def cmd_add_key(pid: str, cid: str, key: str) -> None:
     """Append a reference key to a criterion (human-authorized 2026-11-25, docs/decisions/gates.md)."""
     d = load()
@@ -260,6 +297,7 @@ def main() -> None:
     g.add_argument("--unblock", nargs=2, metavar=("NN", "CID"))
     g.add_argument("--ingest", nargs=2, metavar=("NN", "RESULTS_JSON"))
     g.add_argument("--add-key", nargs=3, metavar=("NN", "CID", "KEY"))
+    g.add_argument("--withdraw", nargs=2, metavar=("NN", "CID"))
     g.add_argument("--all-cpu-resolved", action="store_true")
     p.add_argument("--note", default="")
     p.add_argument("--reason", default="")
@@ -283,6 +321,8 @@ def main() -> None:
         cmd_ingest(*a.ingest)
     elif a.add_key:
         cmd_add_key(*a.add_key)
+    elif a.withdraw:
+        cmd_withdraw(a.withdraw[0], a.withdraw[1], a.reason)
     elif a.all_cpu_resolved:
         cmd_all_cpu_resolved()
 

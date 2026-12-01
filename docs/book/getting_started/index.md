@@ -32,3 +32,10 @@ differences and finite volumes on a uniform grid). No prior JAX experience is as
 04_differentiating
 05_precision_dtypes
 ```
+
+## Precision
+
+cfdlab does not enable 64-bit JAX on import, so arrays are float32 by default, and stiff solves (for example RANS)
+can return NaN at float32. Call `jax.config.update("jax_enable_x64", True)` before importing cfdlab (or
+`cfdlab.config.enable_x64()`, which does the same). The test suite does this in `tests/conftest.py`; Chapter 1 and
+Chapter 5 show it in the notebooks.
