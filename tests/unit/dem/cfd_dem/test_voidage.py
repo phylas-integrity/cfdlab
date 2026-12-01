@@ -20,7 +20,7 @@ from cfdlab.dem.cfd_dem.voidage import VoidFraction, check_void_fraction
 from cfdlab.grids.staggered import StaggeredGrid
 from cfdlab.ibm.kernels import Peskin4, Roma3
 from cfdlab.particles.container import ParticleContainer
-from cfdlab.testing.tolerances import assert_array_roundoff, assert_positive, assert_roundoff
+from cfdlab.testing.tolerances import ToleranceError, assert_array_roundoff, assert_positive, assert_roundoff
 
 pytestmark = pytest.mark.unit
 
@@ -112,13 +112,46 @@ def test_void_fraction_bounds(kname):
     check_void_fraction(eps, vf.eps_min)
 
 
+# Inactive-slot comparison (Phase 09 amendment 24): each eps value is 1 minus a sum of at most n = 40 stencil
+# contributions (one per active sphere whose 4^3 Peskin4 stencil covers the point), each a product of 4 factors
+# (three kernel values and V_p / h^3), then the subtraction from 1: n_ops = 40 + 4 + 1.
+INACTIVE_N_OPS = 45
+INACTIVE_LEAK = 1.0e-3  # negative control: an inactive slot leaking this fraction of its volume
+
+
+def _inactive_defect(p: ParticleContainer, alone: ParticleContainer) -> tuple[float, float]:
+    """``max |eps(p) - eps(alone)|`` and its round-off scale ``max (1 + S(V_p))``, the operands of ``1 - S``."""
+    vf = VoidFraction(kernel=Peskin4(), eps_min=0.05)
+    got, ref = np.asarray(_fields(vf, p)[0]), np.asarray(_fields(vf, alone)[0])
+    return float(np.max(np.abs(got - ref))), float(np.max(1.0 + (1.0 - ref)))
+
+
 def test_inactive_slots_ignored():
-    """Inactive slots contribute nothing: the field equals that of the active spheres alone, bitwise."""
+    """Inactive slots contribute nothing: the field equals that of the active spheres alone, to round-off.
+
+    ``assert_roundoff(max |eps - eps_alone|, scale = max (1 + S(V_p)), n_ops = 45)`` (Phase 09 amendment 24, human
+    ruling of 2026-11-30): the scatter-add order of the deposit sum may differ between capacities 48 and 40.
+    """
     p = _config_c()
     n = int(jnp.sum(p.active))
     alone = _spheres(np.asarray(p.positions[:n]), 0.08)
-    vf = VoidFraction(kernel=Peskin4(), eps_min=0.05)
-    assert bool(jnp.all(_fields(vf, p)[0] == _fields(vf, alone)[0]))
+    defect, scale = _inactive_defect(p, alone)
+    assert_roundoff(defect, scale=scale, n_ops=INACTIVE_N_OPS, dtype=F64, label="voidage.inactive_slots")
+
+
+def test_inactive_slots_leak_negative_control():
+    """Negative control: an inactive slot that leaks 1e-3 of its volume into the deposit fails the comparison."""
+    p = _config_c()
+    n = int(jnp.sum(p.active))
+    alone = _spheres(np.asarray(p.positions[:n]), 0.08)
+    leaky = eqx.tree_at(
+        lambda c: (c.volumes, c.active),
+        p,
+        (jnp.where(p.active, p.volumes, INACTIVE_LEAK * p.volumes), jnp.ones_like(p.active)),
+    )
+    defect, scale = _inactive_defect(leaky, alone)
+    with pytest.raises(ToleranceError):
+        assert_roundoff(defect, scale=scale, n_ops=INACTIVE_N_OPS, dtype=F64, label="voidage.inactive_leak")
 
 
 def test_underflow_flag_and_check():

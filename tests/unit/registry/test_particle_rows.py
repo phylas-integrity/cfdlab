@@ -290,3 +290,214 @@ def test_vortex_row_count():
     """Per-family count over vortex.* keys: 3 rows (section 9)."""
     keys = sorted(e.metadata.key for e in registry.select(family="vortex") if e.metadata.key.startswith("vortex."))
     assert keys == sorted(r[0] for r in VORTEX_ROWS_EXPECTED)
+
+
+# --------------------------------------------------------------------------------------------
+# DEM part (step 17)
+# --------------------------------------------------------------------------------------------
+
+DEM_ROWS_EXPECTED = [
+    ("dem.linear.kdk", "LinearDEM", "LinearSpringDashpot"),
+    ("dem.hertz_mindlin.kdk", "HertzMindlinDEM", "HertzMindlin"),
+]
+
+
+def _dem_cls(name):
+    from cfdlab.dem import contact, models
+
+    return getattr(models, name, None) or getattr(contact, name)
+
+
+@pytest.mark.parametrize(("key", "name", "law"), DEM_ROWS_EXPECTED, ids=[r[0] for r in DEM_ROWS_EXPECTED])
+def test_dem_row_identity(key, name, law):
+    """Identity rule and section 4 metadata: dem / dem3d, time order 2, no AD mode, conservation, one row per key."""
+    cls = _dem_cls(name)
+    entry = registry.get(key)
+    assert entry.metadata is cls.metadata
+    m = entry.metadata
+    assert (m.key, m.family, m.equations, m.time_order, m.space_order) == (key, "dem", "dem3d", 2, None)
+    assert m.ad_modes == frozenset({"none"})
+    assert m.invariants == frozenset({"conservation"})
+    assert m.invariants <= set(CATALOG)
+    assert m.dtypes_verified == frozenset({"float64"})
+    assert m.gpl_oracles == ()
+    assert "10.1680/geot.1979.29.1.47" in m.references
+    assert all(r.startswith("10.") for r in m.references)
+    assert entry.refine is None
+    assert registry.keys(registry.select(family="dem")).count(key) == 1
+    model: Any = entry.factory()  # row-specific fields (AbstractModel declares none)
+    assert type(model) is cls
+    assert type(model.contact.normal) is _dem_cls(law)
+
+
+def _cluster_reference():
+    import numpy as np
+
+    rng = np.random.default_rng(1)
+    k = np.asarray([0.25, 0.75])
+    x0 = np.stack(np.meshgrid(k, k, k, indexing="ij"), -1).reshape(-1, 3)
+    x = 0.5 + 0.35 * (x0 - 0.5)
+    v = -4.0 * (x - 0.5) + 0.5 * rng.standard_normal((8, 3))
+    return x, v, rng.standard_normal((8, 3))
+
+
+@pytest.mark.slow  # linear 29.0 s, hertz 10.9 s loaded (objective rollout); Phase 09 amendment 1 ruling
+@pytest.mark.parametrize(("key", "name", "law"), DEM_ROWS_EXPECTED, ids=[r[0] for r in DEM_ROWS_EXPECTED])
+def test_dem_smoke_case_parameters(key, name, law):
+    """Section 4 DEM smoke case: 8-sphere cluster (default_rng(1)), DEMKDK, dt = t_c / 40, 100 steps, no walls."""
+    import math
+
+    import jax.numpy as jnp
+    import numpy as np
+
+    from cfdlab.dem.contact import damping_from_restitution
+    from cfdlab.dem.integrators import DEMKDK
+    from cfdlab.dem.models import hertz_contact_time
+    from cfdlab.testing.tolerances import assert_roundoff
+
+    case = registry.get(key).smoke_case()
+    model: Any = case.model
+    assert type(model) is _dem_cls(name)
+    assert isinstance(case.stepper, DEMKDK)
+    assert (case.n_steps, case.params, model.cap) == (100, {}, 8)
+    cm = model.contact
+    assert (cm.mu, cm.gamma_t, cm.mu_r, cm.walls) == (0.5, 2.0, 0.1, ())
+    x, v, w = _cluster_reference()
+    s = case.state0
+    assert (np.asarray(s.particles.positions) == x).all()
+    assert (np.asarray(s.particles.velocities) == v).all()
+    assert (np.asarray(s.omega) == w).all()
+    assert (np.asarray(s.radius) == 0.1).all()
+    assert (np.asarray(s.mass) == 1.0).all()
+    assert s.xi_wall.shape == (8, 0, 3)
+    if name == "LinearDEM":
+        assert (cm.normal.k_n, cm.normal.e, cm.k_t_linear) == (1e3, 0.5, 200.0)
+        eta = damping_from_restitution(0.5, 1e3, 0.5)
+        assert case.dt == math.pi / math.sqrt(1e3 / 0.5 - (eta / (2 * 0.5)) ** 2) / 40
+    else:
+        assert (cm.normal.nu_p, cm.normal.E, cm.normal.alpha_T, cm.k_t_linear) == (0.3, 2e3 * (1 - 0.3**2), 0.3, None)
+        assert round(cm.normal.e_star, 9) == 1e3
+        d = x[None, :, :] - x[:, None, :]
+        dist = np.linalg.norm(d + np.eye(8)[..., None], axis=-1)
+        approach = np.einsum("ijk,ijk->ij", v[:, None, :] - v[None, :, :], d / dist[..., None])
+        v0 = float(np.max(approach[np.triu_indices(8, 1)]))
+        assert v0 > 0.0
+        dt = float(hertz_contact_time(cm.normal.e_star, 0.05, 0.5, v0)) / 40
+        assert_roundoff(case.dt - dt, scale=dt, n_ops=8 * 28, dtype="float64", label="dem_hertz_smoke_dt")
+    j0 = case.objective(s)
+    assert j0.shape == ()
+    assert bool(jnp.isfinite(j0))
+
+
+def test_dem_row_count():
+    """Per-family count over dem.* keys: 2 rows (section 9)."""
+    keys = sorted(e.metadata.key for e in registry.select(family="dem") if e.metadata.key.startswith("dem."))
+    assert keys == sorted(r[0] for r in DEM_ROWS_EXPECTED)
+
+
+# --------------------------------------------------------------------------------------------
+# CFD-DEM part (step 22)
+# --------------------------------------------------------------------------------------------
+
+CFD_DEM_ROWS_EXPECTED = [("cfd_dem.unresolved.stokes.peskin4", "UnresolvedCFDDEM")]
+
+
+def _cfd_dem_cls(name):
+    from cfdlab.dem.cfd_dem import unresolved
+
+    return getattr(unresolved, name)
+
+
+@pytest.mark.parametrize(("key", "name"), CFD_DEM_ROWS_EXPECTED, ids=[r[0] for r in CFD_DEM_ROWS_EXPECTED])
+def test_cfd_dem_row_identity(key, name):
+    """Identity rule and section 4 metadata: cfd_dem / vans3d, time order 1, no AD mode, conservation, one row."""
+    cls = _cfd_dem_cls(name)
+    entry = registry.get(key)
+    assert entry.metadata is cls.metadata
+    m = entry.metadata
+    assert (m.key, m.family, m.equations, m.time_order, m.space_order) == (key, "cfd_dem", "vans3d", 1, None)
+    assert m.ad_modes == frozenset({"none"})
+    assert m.invariants == frozenset({"conservation"})
+    assert m.invariants <= set(CATALOG)
+    assert m.dtypes_verified == frozenset({"float64"})
+    assert m.gpl_oracles == ()
+    assert "10.1021/i160024a007" in m.references
+    assert all(r.startswith("10.") for r in m.references)
+    assert entry.refine is None
+    assert registry.keys(registry.select(family="cfd_dem")).count(key) == 1
+    assert type(entry.factory()) is cls
+
+
+def _suspension_reference():
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    x = rng.uniform(0.1, 0.9, (16, 3))
+    v = 0.1 * rng.standard_normal((16, 3))
+    modes = [(rng.standard_normal(2), rng.integers(1, 3, (2, 3)), rng.uniform(0.0, 2 * np.pi, 2)) for _ in range(3)]
+    return x, v, modes
+
+
+@pytest.mark.slow  # 19.1 s loaded (eager case build); Phase 09 amendment 1 ruling
+@pytest.mark.parametrize(("key", "name"), CFD_DEM_ROWS_EXPECTED, ids=[r[0] for r in CFD_DEM_ROWS_EXPECTED])
+def test_cfd_dem_smoke_case_parameters(key, name):
+    """Section 4 CFD-DEM smoke case.
+
+    8^3 periodic unit cube (halo 1), 16 spheres d = 0.06, rho_p = 2 and two Fourier
+    modes per face component from one default_rng(0) stream, StokesDrag(0.05), VoidFraction(Peskin4, 0.05), LinearDEM
+    (k_n = 1, e = 0.5, mu = 0.5, k_t = 0.5), CG(1e-10, 1e-10, 2000, non-throwing), two-way, dt = max_stable_dt,
+    10 steps.
+    """
+    import math
+
+    import numpy as np
+
+    from cfdlab.dem.cfd_dem.drag import StokesDrag
+    from cfdlab.dem.contact import LinearSpringDashpot
+    from cfdlab.dem.models import LinearDEM
+    from cfdlab.ibm.kernels import Peskin4
+    from cfdlab.linalg.krylov import CG
+    from cfdlab.testing.tolerances import assert_array_roundoff
+
+    case = registry.get(key).smoke_case()
+    model: Any = case.model
+    assert type(model) is _cfd_dem_cls(name)
+    assert type(case.stepper) is _cfd_dem_cls("CFDDEMStepper")
+    assert (case.n_steps, case.params) == (10, {})
+    g = model.grid
+    assert (g.shape, g.lower, g.upper, g.periodic, g.halo) == ((8, 8, 8), (0.0,) * 3, (1.0,) * 3, (True,) * 3, 1)
+    assert (model.rho_f, model.mu, model.two_way, model.frozen_particles) == (1.0, 0.05, True, False)
+    assert type(model.drag) is StokesDrag
+    assert model.drag.mu == 0.05
+    assert type(model.voidage.kernel) is Peskin4
+    assert model.voidage.eps_min == 0.05
+    sv = model.solver
+    assert type(sv) is CG
+    assert (sv.rtol, sv.atol, sv.max_steps, sv.throw) == (1e-10, 1e-10, 2000, False)
+    dem = model.dem
+    assert type(dem) is LinearDEM
+    assert dem.cap == 16
+    cm = dem.contact
+    assert type(cm.normal) is LinearSpringDashpot
+    assert (cm.normal.k_n, cm.normal.e) == (1.0, 0.5)
+    assert (cm.mu, cm.gamma_t, cm.mu_r, cm.k_t_linear, cm.walls) == (0.5, 0.0, 0.0, 0.5, ())
+    x, v, modes = _suspension_reference()
+    s = case.state0
+    sp = s.spheres
+    assert (np.asarray(sp.particles.positions) == x).all()
+    assert (np.asarray(sp.particles.velocities) == v).all()
+    assert (np.asarray(sp.omega) == 0.0).all()
+    assert (np.asarray(sp.radius) == 0.03).all()
+    assert (np.asarray(sp.mass) == 2.0 * math.pi * 0.06**3 / 6.0).all()
+    for d, (a, k, phi) in enumerate(modes):
+        xf = np.asarray(g.coordinates(f"face{d}"))
+        u = sum(0.1 * a[i] * np.sin(2 * np.pi * (xf @ k[i]) + phi[i]) for i in range(2))
+        assert_array_roundoff(s.u[d], u, n_ops=20, dtype="float64", label=f"cfd_dem_smoke_u{d}")
+    assert not bool(np.any(np.asarray(s.flags)))
+    assert case.dt == float(model.max_stable_dt(s, {}))
+
+
+def test_cfd_dem_row_count():
+    """Per-family count over cfd_dem.* keys: 1 row (section 9)."""
+    keys = sorted(e.metadata.key for e in registry.select(family="cfd_dem") if e.metadata.key.startswith("cfd_dem."))
+    assert keys == sorted(r[0] for r in CFD_DEM_ROWS_EXPECTED)

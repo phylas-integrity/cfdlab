@@ -14,4 +14,9 @@ jobs:
       - run: uv sync --frozen
       - run: uv run ruff check . && uv run ruff format --check . && uv run pyright
       - run: uv run python scripts/guard_tests.py
-      - run: uv run pytest -m "not slow and not gpu and not network and not openfoam" -q
+      - name: pytest
+        run: |
+          # The public repo omits .claude/, so the hook scripts tested by tests/harness/test_hooks.py are absent.
+          extra=""
+          if [ ! -d .claude/hooks ]; then extra="--ignore=tests/harness/test_hooks.py"; fi
+          uv run pytest -m "not slow and not gpu and not network and not openfoam" -q $extra

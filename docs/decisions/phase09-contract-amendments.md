@@ -233,3 +233,37 @@
     change the model, not its parameterization (a conductor ruling). The measured failure is the amendment 16 one
     reproduced (h0 1e-4, ratio 83.4, p0 1.0036, p1 1.6903). The contract section 6 jvp test passes (velocity
     leaf: ratio 1192, p0 0.9997, p1 1.9971).
+
+22. Step 17 DEM rows (2026-11-30, conductor, from 5feac08). Accepted: the Hertz row uses the Mindlin tangential
+    stiffness (`k_t_linear = None`); both models carry a static `cap`; NumPy integer seeds; `integrators.py` imports
+    `dem.models` for the TypeError check; public helpers `accelerations`, `hertz_contact_time`,
+    `linear_contact_time`, `max_approach_speed`, `sphere_state`. Measured against the prototype: the row recipe
+    gives |P| 2.237 and |L| 1.709 (prototype 1.91, 1.35; E(0) 9.882 matches); the sliding sphere runs 2298 steps
+    (ceil(3 t*/dt); contract 2290). Loaded timings over budget (linear conservation case 10.85 s cold; test_models
+    171 s, integrators plus rows 104 s) are decided at the idle re-time with the step B fallback.
+
+23. Steps 18 to 20 (2026-11-30, conductor; 740a906, 74bb2de, b688262). Tsuji restitution: measured e = 0.4865 to
+    0.4889 against the contract's prototype 0.5433 to 0.5396; an independent high-accuracy ODE solve of the law as
+    written gives 0.48640, so the prototype figures are recorded as wrong and the measured values stand (the
+    assertion is self-similarity, unaffected). ContactResult has no wall sliding flag; test_rolling rebuilds the
+    capped steps from the trial spring force, and the Coulomb on-cap check uses flagged pair contacts only. Tests
+    were checked by temporary source mutations (Hertz exponent, Coulomb cap, friction torque), all detected. Slow
+    marks are order-dependent under load; decided at the idle re-time.
+
+24. CI fixes from 5ffb40e (2026-11-30). (a) P09-C03 row stepper (conductor ruling):
+    `test_sph_linear_momentum_periodic` selects every `sph.` row, which since steps 948d702 and b992ef7 includes TVF
+    and ISPH. It now runs each row with its own smoke-case stepper and state type (`case.stepper`: `PredictorKDK`
+    for the WCSPH rows, `TVFKDK` for TVF, `ISPHStepper` on `ISPHState` for ISPH), not a WCSPH-only `PredictorKDK`.
+    Momentum is `total_momentum` (WCSPH family) or `conserved_totals` (ISPH, `m_i = rho0 V_i` on active slots); the
+    assertion and tolerance are unchanged (`max_d |P_d(T) - P_d(0)|`, scale `max_d sum m |v_d|` over both states,
+    `n_ops = 500 ops_per_step`). Measured ISPH drift 1.1e-16 against scale 0.587 (`P(0) = (0.501, 0.200)`); the CI
+    failure was the `isinstance` check, not the momentum.
+    (b) P09-C10 voidage inactive slots (human ruling of 2026-11-30): `test_inactive_slots_ignored` compared the
+    field with that of the active spheres alone bitwise; Linux CI on 5ffb40e found a last-digit difference that
+    Windows and WSL Ubuntu (AVX2) do not reproduce (defect 0.0), so the bitwise claim depends on the scatter-add
+    rounding of the deposit sum for capacities 48 and 40. It is now `assert_roundoff(max |eps - eps_alone|, scale =
+    max (1 + S(V_p)), n_ops = 45)`: atol is C gamma(n_ops) times the operands of `eps = 1 - S`, and `n_ops` is
+    the stencil count, at most n = 40 active spheres whose 4^3 Peskin4 stencils cover a point, plus 4 factors per
+    term (three kernel values and `V_p / h^3`) and the subtraction from 1. Measured: defect 0.0 against atol
+    5.26e-14 (scale 1.054). Negative control `test_inactive_slots_leak_negative_control`: the 8 inactive slots made
+    active with 1e-3 of their volume give a defect of 8.54e-5 and raise `ToleranceError`.

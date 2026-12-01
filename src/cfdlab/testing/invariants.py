@@ -620,6 +620,11 @@ def _rotation_reflection(entry: SolverEntry, case: Case) -> None:
             )
 
 
+def _same_params(params: Params) -> Params:
+    """Default ``LimitSpec.params_override``: return ``params`` unchanged (the same object)."""
+    return params
+
+
 @dataclasses.dataclass(frozen=True)
 class LimitSpec:
     """A limit of a full model in which it reduces to another model (the ``limits`` invariant).
@@ -637,6 +642,10 @@ class LimitSpec:
     n_ops : int
         Operations of one full step, implicit solves included: a dense LU of ``M`` unknowns inside ``n_newton``
         Newton iterations counts ``n_newton * (ops_residual + M^3)`` (Phase 10 amendment A2).
+    params_override : callable, optional
+        Map ``params -> params`` applied to the full case's parameters for the full-model run of this limit (for
+        example a model coefficient set to 0); default identity, which returns its argument unchanged (Phase 10
+        amendment 1).
     """
 
     name: str
@@ -644,6 +653,7 @@ class LimitSpec:
     reduced: Case
     project: Callable[[PyTree], PyTree]
     n_ops: int
+    params_override: Callable[[Params], Params] = _same_params
 
 
 @runtime_checkable
@@ -659,9 +669,10 @@ def _limits(entry: SolverEntry, case: Case) -> None:
     """Check limit consistency ``project(S_full(s0)) = S_reduced(project(s0))`` to round-off for every spec.
 
     ``ValueError`` unless the model is a ``LimitModel`` with at least one spec. For each spec the full case runs from
-    ``spec.state0`` and the reduced case from ``spec.project(spec.state0)``, both with the full case's ``dt`` and
-    ``n_steps``; per leaf ``assert_array_roundoff(project(full), reduced, n_ops = n_steps * spec.n_ops)`` (scale
-    ``max |reduced|`` inside the helper), label ``key:limits:name``.
+    ``spec.state0`` with parameters ``spec.params_override(case.params)`` (identity by default) and the reduced case
+    from ``spec.project(spec.state0)``, both with the full case's ``dt`` and ``n_steps``; per leaf
+    ``assert_array_roundoff(project(full), reduced, n_ops = n_steps * spec.n_ops)`` (scale ``max |reduced|`` inside
+    the helper), label ``key:limits:name``.
     """
     key = entry.metadata.key
     model = case.model
@@ -671,7 +682,8 @@ def _limits(entry: SolverEntry, case: Case) -> None:
     if len(specs) == 0:
         raise ValueError(f"{key}: limits needs at least one spec, limits() is empty")
     for spec in specs:
-        a = spec.project(run_case(case, state0=spec.state0))
+        full = dataclasses.replace(case, params=spec.params_override(case.params))
+        a = spec.project(run_case(full, state0=spec.state0))
         b = run_case(spec.reduced, state0=spec.project(spec.state0), dt=case.dt, n_steps=case.n_steps)
         n_ops = case.n_steps * spec.n_ops
         dtype = _dtype(spec.state0)

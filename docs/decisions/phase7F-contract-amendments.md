@@ -107,3 +107,79 @@ is the discriminating one; the harmonic case is kept as a consistency check and 
   passes and `solve_interface` reports `converged=True` with residual inf (probe: Gauss-Seidel, max_iter 200, r 0.1
   and 0.01). C05 caps Gauss-Seidel at K = 30 and is unaffected. Fix: the exit test also requires a finite residual
   and iterate; a non-finite iterate ends the loop with `converged=False`. Fixed test-first in a follow-up commit.
+
+## 10. Step 9 (C01) gap fills (2026-11-30, conductor, from 24ae1c4)
+Channel "random load" is an external wall pressure `normal(key(0))` through a test-local fluid wrapper; the channel
+monolithic system is solved on the beam's free dofs with `load_matrix()` (rotations kept); the piston monolithic
+system is solved by repeating the joint (2n+2) solve with the mesh updated until X is stationary (3 solves);
+momentum change equals dt L with spring and stiffness forces included. The file takes 108 to 116 s loaded; two
+cases marked slow; decided at step 23.
+
+## 11. Step 18 (C10) (2026-11-30, conductor, from d8bfa3a)
+`assert_roundoff` with the condition number folded into the scale replaces `assert_array_roundoff` (which takes its
+scale from the reference and cannot carry kappa); the test builds the joint midpoint residual itself and solves it
+by dense Newton (the C01 monolithic helper is test-local, not on main). Coupled-step Taylor p1 2.000; implicit vs
+monolithic gradient defect 1.11e-16 (tol 4.85e-11).
+## 12. Step 14 R1 ring added-mass debug (2026-11-30, debugger p7fD1)
+Human ruling: at most 3 debug cycles; the R1 bound (geometry `c = 1/2`, time lag `omega dt / 2 + (omega dt)^2 / 12`,
+Stokes layer at `beta = 1e4`, `A / R`) and the Phase 05 `RETRACTION_OVER_H = 0.42` stay unchanged. Before the
+cycles: error 0.4736 / 0.2130 against bounds 0.3358 / 0.1982 at `D / h = 16 / 32`; fitted `M / m_a` 1.469 / 1.210.
+Rule for every cycle (fixed here): a cycle runs `D / h = 16` first; it passes only if the error is within the
+unchanged bound at both `D / h = 16` and `32`, so `D / h = 32` runs only after a pass at 16.
+- Pre-cycle diagnostic (no change; debugger scratch script, not committed, `D / h = 16`, `t = T / 4`, peak body velocity `U`):
+  on `theta = 0` the fluid `u_r / U` inside the cylinder is 0.83 to 0.97 and 1.07 at `r = R` (rigid: 1); on
+  `theta = 90 deg` the inner `u_theta / U` is -1.71 / -1.66 at `r - R = -1.5 h / -0.5 h` (rigid: -1), and the
+  fluid outside the ring moves (`u_theta / U = -0.20`). A potential fit `u_r = a - b / r^2` over the 5 annulus
+  points at least `2 h` from both marker circles gives effective walls `R_e - R = +0.60 h` and `R_oe - R_o =
+  -0.89 h` (markers at `-0.42 h` and `+0.42 h`). So the inner fluid is not rigid (the Couette calibration had a
+  rigidly rotating interior) and both effective walls sit more than `h / 2` from their nominal radii.
+- Cycle 1 hypothesis: the load's inner-fluid term assumes a rigid interior (`rho_f V_b (U^{n+1} - U^n) / dt` from
+  the marker velocities, Uhlmann 2005), which the diagnostic contradicts; Kempe and Frohlich (2012) form it from
+  the Eulerian field, `rho_f d/dt int_{r < R} u dV`. Pre-registered change: replace the rigid inner term by the
+  Eulerian integral over the nominal disk (face volume fractions of the disk at the midpoint position, 8 x 8
+  sub-samples per face cell), evaluated first by the diagnostic script; if it passes at both levels it moves into
+  `fsi.ibm_fluid`. Expected from the fit (written before the run): the potential load with `R_e, R_oe` is `1.36
+  m_a`, so the error at `D / h = 16` stays near 0.36, above 0.3358; a fail is the expected outcome.
+- Cycle 1 result (scratch script, `D / h = 16`): Eulerian inner term peak 0.6252 of `m_a A omega^2`
+  (rigid 0.5995, `pi R^2 / m_a = 0.6`); error 0.4480 against 0.3358 (rigid form 0.4736), fitted `M / m_a` 1.443.
+  Fails at 16; `D / h = 32` not run; no `src` change. The inner term is not the cause (it moves the error by 0.026).
+- Cycle 2 hypothesis: the effective walls drift because the fictitious fluid (inside the cylinder, and between the
+  ring and the box walls) is free to move, while the Couette calibration of `r_d` had a rigidly rotating interior;
+  the kernel-averaged no-slip constraint is then met by a counter-flow on the fictitious side (inner `u_theta / U =
+  -1.7`, outside-ring `-0.2`) instead of by the fluid side. Pre-registered change: fictitious-domain fill markers
+  (Glowinski et al. 1999 rigid-motion constraint, discretized as markers) on the cell centres at least `h` inside
+  the marker circles (cylinder interior, moving rigidly with the body; ring exterior out to `2 h` from the box
+  walls, fixed), weights `h^2`, surface markers and `r_d` unchanged; the load sums all moving markers (the inner
+  term is then exactly rigid). Evaluated by a scratch script (the test geometry joined with the fills via
+  `join_bodies`); if it passes at both levels the fills move into the test's `_ring_case`.
+- Cycle 2 result (`D / h = 16`): no load measured. With fills at spacing `h` (inner and outer fills as registered)
+  the option b force solve does not converge (CG `max_steps = 2000` reached in the first steps): fill markers at
+  grid spacing make `J P S` nearly singular (spread forces whose projection vanishes, a discrete-gradient null
+  space). The pre-registered change is not solvable as written; the cycle fails and `D / h = 32` is not run.
+- Cycle 3 hypothesis: the same as cycle 2 (the free fictitious fluid lets the effective walls drift beyond
+  `h / 2`). Pre-registered change: the cycle 2 fills on a lattice of spacing `2 h` (cell centres with even indices,
+  at least `h` inside the marker circles, weights `4 h^2`), which keeps `J P S` well conditioned (at most half a
+  constraint per cell) while still pinning the fictitious fluid to the rigid motion; everything else as cycle 2.
+- Cycle 3 result (`D / h = 16`, fills 35 inner and 86 outer at spacing `2 h`): the option b force solve again
+  reaches CG `max_steps = 2000`; no load measured; `D / h = 32` not run. Fictitious-domain fills on top of the
+  calibrated surface markers are not solvable with the Phase 05 option b CG at these settings.
+- Outcome (3 cycles spent, none principled-and-passing): R1 stays failing with the bound unchanged, measured error
+  0.4736 / 0.2130 against 0.3358 / 0.1982 at `D / h = 16 / 32` (`M / m_a` 1.469 / 1.210, order 1.16; the
+  no-inner-term control 1.0703 at 16 still misses the bound). `test_ring_added_mass_load` is marked `slow` and
+  left failing (no skip, no xfail); `fsi.ibm_fluid` and its tests are committed unchanged otherwise. Diagnosis for
+  the human: at `beta = 1e4` the Stokes layer (`0.11 h` at `D / h = 16`) is unresolved, the kernel-averaged
+  no-slip constraint is met partly by counter-flow of the free fictitious fluid, and the effective walls of this
+  oscillatory flow sit `+0.60 h` / `-0.89 h` from the nominal radii (about `1.0 h` / `1.3 h` from the markers),
+  against `0.42 h` in the steady Couette calibration; so `c = 1/2` does not hold for this flow. No implementation
+  error was found in the moving-body force or the inner term (Eulerian inner term changes the error by 0.026).
+  Open options need a human ruling: a resolved Stokes number in R1 (the C03 values `beta = 250, 1000`), or a bound
+  whose geometric constant is measured for oscillatory flow.
+
+## 13. C01 coupling residual-norm round-off scale (2026-11-30, conductor, CI fix from 5ffb40e)
+`test_converged_solution_fields` compared `residual_norm` with the recomputed `||F(x) - x||_2` using the residual
+itself as the round-off scale (about 2e-12 for Aitken at exit). The residual is formed by cancelling `F(x)` and `x`,
+both of interface size (`||x|| = 4.897`), so under the tolerance policy (scale is the size of the operands, as in
+Phase 10 amendment 8 and amendment 8 above) the scale is `max(||x||, ||F(x)||)`, with `n_ops = 16` unchanged. The
+Linux CI run of 5ffb40e measured a defect of 2.79e-17 for Aitken (residual 2.03e-12), against an atol of 3.6e-26 at
+the old scale and 8.7e-14 at the new one; Windows measures 0.0 for all three accelerators (the jitted and eager
+matrix-vector products agree bitwise there). The exit-criterion assertion is unchanged.

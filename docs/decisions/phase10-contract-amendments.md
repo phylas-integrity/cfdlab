@@ -127,3 +127,31 @@ residual 2.3e10). Fallback (a), SA-profile guess: NaN. Fallback (b), `PSEUDO_DTS
 run. Fallback (c) applies as pre-registered: SST leaves P10-C04 (SA only, amendment) and keeps its row and its C02
 and C03 claims. Step 8 builds `SSTChannel1D` and its row with `PSEUDO_DTS` from 1e-5 and a smoke case at Re_tau 178,
 n 65 (the converged case); `d_129` and the SST gap are not computed.
+
+## 15. Step 14 LES rows (2026-11-30, conductor, from 81ae3aa)
+- Amendment 1 corrected: `LimitSpec.params_override` applies to the full-model run (default: params unchanged);
+  C_s = 0 and C_w = 0 can only be expressed there. The reduced run is unchanged. Smagorinsky and WALE limits match
+  the base model bitwise.
+- The dynamic row's smoke case gives <LM>/<MM> between -1.49e-3 and -1.84e-3 throughout (amendment 11 margin),
+  so the clipped coefficient is 0 at every step and the dynamic row reduces to the base model on its smoke case;
+  its conservation, sweep and AD claims are exercised on that path only. The test records and asserts the negative
+  margin. The contract's smoke case is kept; this is reported at the Phase 10 gate.
+- The smoke-case wall-time assertion (< 10 s) is dropped from the unit test; budgets are decided at step B.
+  Public additions: `eddy_viscosity`, `linear_part`, `delta` (Delta = L / N).
+
+## 16. SST channel step 8 (2026-11-30; human rulings)
+- Human ruling: the SST channel row declares `jvp` only (R1 margin mu 1.103e-3 against h0 max|d| 2.633e-2; the
+  dot-product test passes, defect 1.26e-11 against 4.26e-4). The P11-C01 harness is unchanged.
+- Human ruling: the SST row claims positivity only; its limits claim is dropped as a measured limitation (Newton's
+  dense LU step makes k about -5e-14 and the next Jacobian is NaN).
+- Conductor: the `sqrt(k)` guard at k = 0 in `k_omega_sst.py` is accepted (unchanged for k > 0); smoke case Re_tau
+  178.12, n 65, beta 3, BE dt 1e-5, 8 steps (the SA dt 1e-2 diverges); `solve_channel(pseudo_dts=None)` uses the
+  model's own ladder (`SST_PSEUDO_DTS` for SST). Step 7's missing channel keys in `RANS_KEYS` are added.
+
+## 17. Steps 17, 18, 20 (2026-11-30, conductor)
+- Step 18 (5fc30b7): the contract's `test_sst_nu_t_vanishes_at_wall` is not written, because C03 covers SA and
+  laminar only (amendment 16); the expected-set test asserts SST claims no limits.
+- Step 20 (a66561a; commit message says 35 tests, the file has 32, all pass): the SA and SST channel rows are tested
+  in jvp only; the jvp against <grad J, d> comparison needs vjp_implicit, undeclared by amendments 13 and 16. SST
+  channel converges at n 33. Decay t0 is n(c) k0 / (-dk/dt(0)); the exponent-derivative check runs inside each
+  decay mode test.

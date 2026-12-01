@@ -1046,3 +1046,75 @@ def test_limits_requires_protocol():
     e0 = _limit_entry(_NoLimits)
     with pytest.raises(ValueError, match="at least one spec"):
         CATALOG["limits"](e0, e0.smoke_case())
+
+
+# Phase 10 amendment 1: LimitSpec.params_override (a callable params -> params, default identity).
+
+
+class _Damped(AbstractModel[Any]):
+    """``du/dt = -k u - c u`` with ``c = params["c"]``; the coefficient limit ``c = 0`` is ``F.LinearDecay``."""
+
+    metadata: ClassVar[SolverMetadata] = _local_meta("local.damped", "decay+damping", {"limits"})
+    override: ClassVar[bool] = True
+
+    def explicit_rhs(self, s, t, params):
+        return -params["k"] * s - params["c"] * s
+
+    def implicit_rhs(self, s, t, params):
+        return jnp.zeros_like(s)
+
+    def max_stable_dt(self, s, params):
+        return jnp.asarray(2.78 / (params["k"] + params["c"]), s.dtype)
+
+    def conserved_totals(self, s):
+        return jnp.zeros((0,), s.dtype)
+
+    def ops_per_step(self):
+        return LIMIT_OPS
+
+    def limits(self) -> tuple[LimitSpec, ...]:
+        u0 = jnp.linspace(0.5, 1.5, N_LIM)
+        reduced = Case(F.LinearDecay(), F.RK4(), u0, {"k": K_LIM}, 999.0, 1, lambda u: jnp.sum(u**2))
+        if not self.override:
+            return (LimitSpec("c -> 0 (decay)", u0, reduced, lambda s: s, LIMIT_OPS),)
+        return (LimitSpec("c -> 0 (decay)", u0, reduced, lambda s: s, LIMIT_OPS, lambda p: {**p, "c": 0.0}),)
+
+
+class _DampedNoOverride(_Damped):
+    """The same model whose spec omits ``params_override``: the full run keeps ``c = 0.4``."""
+
+    metadata: ClassVar[SolverMetadata] = _local_meta("local.damped0", "decay+damping", {"limits"})
+    override: ClassVar[bool] = False
+
+
+def _damped_entry(cls):
+    def smoke():
+        return Case(cls(), F.RK4(), jnp.linspace(0.2, 1.0, N_LIM), {"k": K_LIM, "c": 0.4}, 0.05, 20, jnp.sum)
+
+    return SolverEntry(metadata=cls.metadata, factory=cls, smoke_case=smoke)
+
+
+def test_limit_spec_params_override_default_is_identity():
+    """Amendment 1: an omitted ``params_override`` returns its argument unchanged (the same object)."""
+    spec = _DampedNoOverride().limits()[0]
+    p = {"k": K_LIM, "c": 0.4}
+    assert spec.params_override(p) is p
+
+
+def test_limits_params_override_applies_coefficient_limit():
+    """Coefficient limit (amendment 1): with ``c = 0`` from ``params_override`` the full model is ``du/dt = -k u``.
+
+    The full case runs with ``params_override(case.params)`` and must equal the reduced ``F.LinearDecay`` run at
+    round-off; the case's own ``params`` are not mutated.
+    """
+    e = _damped_entry(_Damped)
+    case = e.smoke_case()
+    CATALOG["limits"](e, case)
+    assert case.params == {"k": K_LIM, "c": 0.4}
+
+
+def test_limits_without_override_detects_coefficient():
+    """Negative control: without the override the full run keeps ``c = 0.4`` and the limit check fails."""
+    e = _damped_entry(_DampedNoOverride)
+    with pytest.raises(ToleranceError, match=r"local\.damped0:limits:c -> 0 \(decay\)"):
+        CATALOG["limits"](e, e.smoke_case())

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>cfdlab architecture: foundation layers, solver families, registry, then generated invariants, AD sweeps and phase gates</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b6b6b"/>
+    </marker>
+    <style>
+      .band { font-size: 12px; font-weight: 600; fill: #666666; letter-spacing: 0.08em; }
+      .h { font-size: 15px; font-weight: 600; fill: #191919; }
+      .s { font-size: 11.5px; fill: #4a4a4a; }
+      .link { stroke: #6b6b6b; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1000" height="600" fill="#ffffff"/>
+
+  <!-- Row 1: foundation -->
+  <text x="20" y="28" class="band">FOUNDATION</text>
+  <g>
+    <rect x="20" y="40" width="227" height="66" rx="8" fill="#eef4fc" stroke="#257de0" stroke-width="1.4"/>
+    <text x="133.5" y="66" text-anchor="middle" class="h">core</text>
+    <text x="133.5" y="87" text-anchor="middle" class="s">interfaces, AbstractModel, Case</text>
+    <rect x="263" y="40" width="227" height="66" rx="8" fill="#eef4fc" stroke="#257de0" stroke-width="1.4"/>
+    <text x="376.5" y="66" text-anchor="middle" class="h">grids + meshes</text>
+    <text x="376.5" y="87" text-anchor="middle" class="s">uniform, Fourier, simplex, quad</text>
+    <rect x="506" y="40" width="227" height="66" rx="8" fill="#eef4fc" stroke="#257de0" stroke-width="1.4"/>
+    <text x="619.5" y="66" text-anchor="middle" class="h">time</text>
+    <text x="619.5" y="87" text-anchor="middle" class="s">SSP, IMEX, ETDRK4, symplectic</text>
+    <rect x="749" y="40" width="231" height="66" rx="8" fill="#eef4fc" stroke="#257de0" stroke-width="1.4"/>
+    <text x="864.5" y="66" text-anchor="middle" class="h">linalg</text>
+    <text x="864.5" y="87" text-anchor="middle" class="s">Krylov, multigrid, sparse direct</text>
+  </g>
+
+  <path class="link" d="M500,112 L500,140" marker-end="url(#arr)"/>
+
+  <!-- Row 2: solver families -->
+  <text x="20" y="162" class="band">SOLVER FAMILIES (JAX + Equinox, differentiable)</text>
+  <g>
+    <rect x="20" y="174" width="184" height="58" rx="8" fill="#fff3ec" stroke="#f47230" stroke-width="1.4"/>
+    <text x="112" y="198" text-anchor="middle" class="h">finite volume</text>
+    <text x="112" y="218" text-anchor="middle" class="s">Riemann fluxes, MUSCL, WENO</text>
+    <rect x="216" y="174" width="184" height="58" rx="8" fill="#fff3ec" stroke="#f47230" stroke-width="1.4"/>
+    <text x="308" y="198" text-anchor="middle" class="h">compressible</text>
+    <text x="308" y="218" text-anchor="middle" class="s">Euler, Navier-Stokes, EOS</text>
+    <rect x="412" y="174" width="184" height="58" rx="8" fill="#fff3ec" stroke="#f47230" stroke-width="1.4"/>
+    <text x="504" y="198" text-anchor="middle" class="h">incompressible</text>
+    <text x="504" y="218" text-anchor="middle" class="s">projection, SIMPLE, PISO</text>
+    <rect x="608" y="174" width="184" height="58" rx="8" fill="#fff3ec" stroke="#f47230" stroke-width="1.4"/>
+    <text x="700" y="198" text-anchor="middle" class="h">spectral</text>
+    <text x="700" y="218" text-anchor="middle" class="s">Fourier, Chebyshev, Shen</text>
+    <rect x="804" y="174" width="176" height="58" rx="8" fill="#fff3ec" stroke="#f47230" stroke-width="1.4"/>
+    <text x="892" y="198" text-anchor="middle" class="h">FEM / DG / SEM</text>
+    <text x="892" y="218" text-anchor="middle" class="s">Lagrange P1/P2, DG, SEM</text>
+
+    <rect x="20" y="244" width="184" height="58" rx="8" fill="#fff3ec" stroke="#f47230" stroke-width="1.4"/>
+    <text x="112" y="268" text-anchor="middle" class="h">lattice Boltzmann</text>
+    <text x="112" y="288" text-anchor="middle" class="s">D2Q9 / D3Q27, TRT, MRT</text>
+    <rect x="216" y="244" width="184" height="58" rx="8" fill="#fff3ec" stroke="#f47230" stroke-width="1.4"/>
+    <text x="308" y="268" text-anchor="middle" class="h">SPH / DEM / vortex</text>
+    <text x="308" y="288" text-anchor="middle" class="s">delta-SPH, Hertz DEM, blobs</text>
+    <rect x="412" y="244" width="184" height="58" rx="8" fill="#fff3ec" stroke="#f47230" stroke-width="1.4"/>
+    <text x="504" y="268" text-anchor="middle" class="h">FSI / IBM</text>
+    <text x="504" y="288" text-anchor="middle" class="s">ALE, coupling, IBM</text>
+    <rect x="608" y="244" width="184" height="58" rx="8" fill="#fff3ec" stroke="#f47230" stroke-width="1.4"/>
+    <text x="700" y="268" text-anchor="middle" class="h">turbulence</text>
+    <text x="700" y="288" text-anchor="middle" class="s">RANS closures, LES</text>
+    <rect x="804" y="244" width="176" height="58" rx="8" fill="#fff3ec" stroke="#f47230" stroke-width="1.4"/>
+    <text x="892" y="268" text-anchor="middle" class="h">ROM / ML</text>
+    <text x="892" y="288" text-anchor="middle" class="s">POD, DMD, OpInf, FNO, PINN</text>
+  </g>
+
+  <path class="link" d="M500,308 L500,336" marker-end="url(#arr)"/>
+
+  <!-- Row 3: registry -->
+  <text x="20" y="358" class="band">REGISTRY</text>
+  <rect x="150" y="370" width="700" height="66" rx="8" fill="#e9f8f4" stroke="#00a888" stroke-width="1.4"/>
+  <text x="500" y="396" text-anchor="middle" class="h">cfdlab.registry: immutable SolverEntry rows</text>
+  <text x="500" y="417" text-anchor="middle" class="s">metadata (family, equations, AD modes, invariants, dtypes, references) + factory + smoke case</text>
+
+  <path class="link" d="M300,442 L190,480" marker-end="url(#arr)"/>
+  <path class="link" d="M500,442 L500,480" marker-end="url(#arr)"/>
+  <path class="link" d="M700,442 L810,480" marker-end="url(#arr)"/>
+
+  <!-- Row 4: checks and gates -->
+  <text x="20" y="476" class="band">CHECKS</text>
+  <g>
+    <rect x="20" y="490" width="300" height="86" rx="8" fill="#f3f0fd" stroke="#6a4ce2" stroke-width="1.4"/>
+    <text x="170" y="516" text-anchor="middle" class="h">generated invariants</text>
+    <text x="170" y="538" text-anchor="middle" class="s">one test per declared invariant per row:</text>
+    <text x="170" y="556" text-anchor="middle" class="s">conservation, symmetry, positivity, Galilean</text>
+    <rect x="350" y="490" width="300" height="86" rx="8" fill="#f3f0fd" stroke="#6a4ce2" stroke-width="1.4"/>
+    <text x="500" y="516" text-anchor="middle" class="h">AD sweeps</text>
+    <text x="500" y="538" text-anchor="middle" class="s">declared AD modes on every smoke case,</text>
+    <text x="500" y="556" text-anchor="middle" class="s">dot-product tests, checkpointed adjoints</text>
+    <rect x="680" y="490" width="300" height="86" rx="8" fill="#fdf3e3" stroke="#d28e05" stroke-width="1.4"/>
+    <text x="830" y="516" text-anchor="middle" class="h">phase gates</text>
+    <text x="830" y="538" text-anchor="middle" class="s">verification + validation criteria,</text>
+    <text x="830" y="556" text-anchor="middle" class="s">verdicts recorded by scripts/gate.py</text>
+  </g>
+  <path class="link" d="M320,533 L346,533" marker-end="url(#arr)"/>
+  <path class="link" d="M650,533 L676,533" marker-end="url(#arr)"/>
+</svg>

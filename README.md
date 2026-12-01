@@ -12,11 +12,58 @@
 
 Documentation: <https://phylas-integrity.github.io/cfdlab/>
 
+<p align="center">
+  <img src="docs/_static/img/pipeline.svg" alt="cfdlab architecture: foundation layers, solver families, registry, generated invariants, AD sweeps and phase gates" width="900">
+</p>
+
+<p align="center">
+  <img src="docs/_static/img/anim_vortex.gif" alt="Decaying 2D turbulence from the cfdlab pseudo-spectral Navier-Stokes solver" width="420">
+  <img src="docs/_static/img/anim_tgv_orbit.gif" alt="Camera orbit around the Q-criterion isosurface of a 3D Taylor-Green vortex LES" width="420">
+</p>
+
 cfdlab is teaching-quality reference code, a research testbed for differentiable solvers, and a verification and
 validation suite built against canonical analytic, manufactured and published benchmark cases. Every solver is
 written to be differentiated end to end (forward and reverse mode, with checkpointing and implicit adjoints where a
 solver declares them), and every numerical claim is pinned by a test that states its tolerance, its scale and its
 source.
+
+## Gallery
+
+Every image below is output of the cfdlab solvers from a small CPU run. Regenerate them with
+`uv run --extra plot python scripts/figures/make_readme_2d.py` and `scripts/figures/make_readme_3d.py` (the 3D script
+also needs `scikit-image` and `pyvista`).
+
+### Two-dimensional
+
+![Lid-driven cavity](docs/_static/img/fig_lid_cavity.png)
+*Lid-driven cavity at Re 100, D2Q9 TRT lattice Boltzmann: streamlines over vorticity and centerline velocity profiles.*
+
+![Sod shock tube](docs/_static/img/fig_shock_tube.png)
+*Sod shock tube at t = 0.2: Rusanov piecewise-constant and HLLC WENO5-Z finite volume against the exact Riemann solution.*
+
+![Kelvin-Helmholtz roll-up](docs/_static/img/fig_kelvin_helmholtz.png)
+*Kelvin-Helmholtz roll-up of a double shear layer, pseudo-spectral 2D Navier-Stokes.*
+
+![SPH dam break](docs/_static/img/fig_dam_break.png)
+*Dam break with delta-WCSPH (1800 fluid particles, free-slip dummy walls), particles coloured by speed.*
+
+![Observed convergence orders](docs/_static/img/fig_convergence.png)
+*Observed order of accuracy from cfdlab verification cases: four FV advection rows reach orders 1, 2, 3 and 5;
+Lagrange P1 and P2 reach 2 and 3.*
+
+### Three-dimensional
+
+![Taylor-Green vortex Q-criterion isosurface](docs/_static/img/3d_taylor_green.png)
+*Taylor-Green vortex at Re 1600, t = 8: Q-criterion isosurface of a 64^3 Smagorinsky LES, coloured by u_z.*
+
+![D3Q19 lid-driven cavity](docs/_static/img/3d_lbm_d3q19.png)
+*D3Q19 TRT lattice Boltzmann lid-driven cavity at Re 400: speed on slice planes with streamlines.*
+
+![DEM spheres settling into a bed](docs/_static/img/3d_dem_bed.png)
+*Linear spring-dashpot DEM: 343 polydisperse spheres settling into a walled box under gravity, coloured by speed.*
+
+![Turbulent channel mean profiles across Re_tau](docs/_static/img/3d_fsi_or_channel.png)
+*Spalart-Allmaras RANS channel mean velocity U+(y) for Re_tau 100 to 590, stacked into a surface.*
 
 ## Installation
 

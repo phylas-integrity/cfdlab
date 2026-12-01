@@ -33,7 +33,7 @@ from cfdlab.compressible.bc import SlipWall
 from cfdlab.compressible.cases import SMOKE_CFL, SMOKE_GAMMA, SMOKE_GAS_CONSTANT, SMOKE_MU, fixed_dt_case
 from cfdlab.compressible.eos import primitive_to_conserved
 from cfdlab.compressible.models import AbstractCompressibleModel
-from cfdlab.core.interfaces import AbstractObservable, SnapshotRecorder, SolverEntry
+from cfdlab.core.interfaces import AbstractObservable, Case, SnapshotRecorder, SolverEntry
 from cfdlab.fv.models import AbstractFV1DModel
 from cfdlab.lbm.boundaries import HalfwayBounceBack
 from cfdlab.lbm.lattices import Lattice, d2q9, d3q19, d3q27, equilibrium
@@ -44,6 +44,7 @@ from cfdlab.particles.kdk import PredictorKDK
 from cfdlab.sph.cases import droplet_state, hydrostatic_tank_state
 from cfdlab.sph.delta_sph import DeltaWCSPH
 from cfdlab.sph.eos import TaitEOS
+from cfdlab.sph.isph import ISPH, ISPHState
 from cfdlab.sph.kernels import WendlandC2
 from cfdlab.sph.operators import PairGeometry
 from cfdlab.sph.walls import AbstractSPHWall, DummyWall, SPHState, WallValues
@@ -500,7 +501,7 @@ def test_moving_lid_mass_lbm() -> None:
 
 SPH = tuple(e for e in registry.select(family="sph") if e.metadata.key.startswith("sph."))
 SPH_IDS = [e.metadata.key for e in SPH]
-SPH_N_ROWS = 2
+SPH_N_ROWS = 4
 SPH_LONG_STEPS = 500  # 5 times the smoke length (section 8 P09-C03)
 SPH_DROPLET_N = 16
 SPH_DROPLET_OMEGA = 2.0
@@ -571,6 +572,59 @@ def _sph_assert_angular(model: AbstractSPHModel, s0: SPHState, s1: SPHState, n_s
     assert_roundoff(drift, scale=scale, n_ops=n_ops, dtype=s0.rho.dtype, label=label)
 
 
+SPHRowState = SPHState | ISPHState
+
+
+def _sph_row_run(case: Case, n_steps: int) -> SPHRowState:
+    """``n_steps`` steps of the row's own ``case.stepper`` from ``case.state0`` (jitted scan, same ``dt``)."""
+    model, stepper, dt, params = case.model, case.stepper, case.dt, case.params
+
+    @jax.jit
+    def run(s: Any) -> Any:
+        ss = stepper.init(model, s, 0.0, dt, params)
+
+        def body(c: Any, k: Any) -> tuple[Any, None]:
+            s, ss = c
+            return stepper.step(model, s, ss, k * dt, dt, params), None
+
+        (s, _), _ = jax.lax.scan(body, (s, ss), jnp.arange(n_steps))
+        return s
+
+    s = run(case.state0)
+    assert isinstance(s, SPHState | ISPHState)
+    assert not bool(s.nl_overflow)
+    return s
+
+
+def _sph_row_masses(model: Any, s: SPHRowState) -> np.ndarray:
+    """Particle masses of an SPH row: ``model.masses`` (WCSPH family) or ``rho0 V_i`` on active slots (ISPH)."""
+    if isinstance(model, AbstractSPHModel) and isinstance(s, SPHState):
+        return np.asarray(model.masses(s))
+    assert isinstance(model, ISPH)
+    return model.rho0 * np.where(np.asarray(s.particles.active), np.asarray(s.particles.volumes), 0.0)
+
+
+def _sph_row_momentum(model: Any, s: SPHRowState) -> Any:
+    """``sum_i m_i v_i`` of an SPH row: ``total_momentum`` (WCSPH family) or ``conserved_totals`` (ISPH)."""
+    if isinstance(model, AbstractSPHModel) and isinstance(s, SPHState):
+        return model.total_momentum(s)
+    assert isinstance(model, ISPH)
+    assert isinstance(s, ISPHState)
+    return model.conserved_totals(s)
+
+
+def _sph_row_assert_momentum(case: Case, s1: SPHRowState, n_steps: int, label: str) -> None:
+    """``assert_roundoff(max_d |P_d(T) - P_d(0)|, scale = max_d sum m |v_d|, n_ops = n_steps ops_per_step)``."""
+    model, s0 = case.model, case.state0
+    drift = float(np.max(np.abs(np.asarray(_sph_row_momentum(model, s1)) - np.asarray(_sph_row_momentum(model, s0)))))
+    scale = max(
+        float(np.max(np.sum(_sph_row_masses(model, s)[:, None] * np.abs(np.asarray(s.particles.velocities)), 0)))
+        for s in (s0, s1)
+    )
+    n_ops = n_steps * model.ops_per_step()
+    assert_roundoff(drift, scale=scale, n_ops=n_ops, dtype=s0.particles.velocities.dtype, label=label)
+
+
 def _sph_droplet_model(name: str, nu: float = 0.0) -> AbstractSPHModel:
     """Build a droplet model of section 8 P09-C03 (no wall, open bounded cell list)."""
     common: dict[str, Any] = {
@@ -592,9 +646,17 @@ def _sph_droplet() -> SPHState:
 
 
 def test_sph_rows_are_the_two_keys() -> None:
-    """Selection sanity for P09-C03: two ``sph.`` rows, the key-scoped selection of section 8."""
+    """Selection sanity for P09-C03: the ``sph.`` rows of the key-scoped selection of section 8.
+
+    The two WCSPH rows of the contract, extended by the TVF (step 948d702) and ISPH (step b992ef7) rows.
+    """
     assert len(SPH) == SPH_N_ROWS
-    assert sorted(SPH_IDS) == ["sph.deltawcsph.wendland2.kdk", "sph.wcsph.av.wendland2.kdk"]
+    assert sorted(SPH_IDS) == [
+        "sph.deltawcsph.wendland2.kdk",
+        "sph.isph.wendland2.projection",
+        "sph.tvf.wendland2.kdk",
+        "sph.wcsph.av.wendland2.kdk",
+    ]
 
 
 @pytest.mark.parametrize("entry", SPH, ids=SPH_IDS)
@@ -605,13 +667,14 @@ def test_sph_linear_momentum_periodic(entry: SolverEntry) -> None:
     -grad_j W_ij``), so ``sum m v`` is constant. The smoke state run 500 steps (5 times the smoke length, same
     ``dt``): ``assert_roundoff(max_d |P_d(T) - P_d(0)|, scale = max_d sum m |v_d| over both states, n_ops = 500
     ops_per_step)``. ``P(0) = (0.5, 0.2)``, so the totals are not vacuous. No reference key.
+
+    Each row runs with its own smoke-case stepper and state type (``PredictorKDK`` and ``SPHState`` for the WCSPH
+    rows, ``TVFKDK`` for TVF, ``ISPHStepper`` and ``ISPHState`` for ISPH; Phase 09 amendment 24).
     """
     case = entry.smoke_case()
-    model = case.model
-    assert isinstance(model, AbstractSPHModel)
-    s1 = _sph_run(model, case.state0, case.dt, SPH_LONG_STEPS, case.params)
-    assert float(np.max(np.abs(np.asarray(model.total_momentum(case.state0))))) > 0.1
-    _sph_assert_momentum(model, case.state0, s1, SPH_LONG_STEPS, f"{entry.metadata.key} periodic momentum")
+    s1 = _sph_row_run(case, SPH_LONG_STEPS)
+    assert float(np.max(np.abs(np.asarray(_sph_row_momentum(case.model, case.state0))))) > 0.1
+    _sph_row_assert_momentum(case, s1, SPH_LONG_STEPS, f"{entry.metadata.key} periodic momentum")
 
 
 @pytest.mark.parametrize("name", ["wcsph", "deltawcsph"])

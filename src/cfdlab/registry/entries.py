@@ -12,6 +12,8 @@ import functools
 
 from cfdlab.compressible.cases import COMPRESSIBLE_ROWS
 from cfdlab.core.interfaces import SolverEntry
+from cfdlab.dem.cases import DEM_ROWS
+from cfdlab.dem.cfd_dem.cases import CFD_DEM_ROWS
 from cfdlab.dg.cases import DG_ROWS
 from cfdlab.fsi.stepping import FSI_ROWS
 from cfdlab.fv.cases import make_model, smoke_case
@@ -26,6 +28,7 @@ from cfdlab.spectral.cases import SPECTRAL_ENTRIES
 from cfdlab.sph.cases import SPH_ROWS
 from cfdlab.sph.isph import ISPH_ROW
 from cfdlab.sph.tvf import TVF_ROW
+from cfdlab.turbulence.les.cases import LES_ROWS
 from cfdlab.turbulence.rans.channel1d import CHANNEL_ROWS
 from cfdlab.turbulence.rans.decay import DECAY_ROWS
 from cfdlab.vortex.cases import VORTEX_ROWS
@@ -60,4 +63,7 @@ ALL: tuple[SolverEntry, ...] = (
     *FSI_ROWS,
     *DECAY_ROWS,
     *CHANNEL_ROWS,
+    *DEM_ROWS,
+    *LES_ROWS,
+    *CFD_DEM_ROWS,
 )

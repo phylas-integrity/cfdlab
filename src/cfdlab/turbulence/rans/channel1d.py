@@ -3,7 +3,8 @@
 Discretization: the full channel ``y in [0, 2]`` in wall units of the half height ``h`` and the friction velocity
 ``u_tau`` (``nu = 1 / Re_tau``, unit driving pressure gradient), ``n`` cells of
 ``StretchedGrid((n,), (0,), (2,), ("tanh",), (beta,))`` with ``n`` odd, so no node sits on ``y = 1``. Unknowns
-live on the ``m = n - 1`` interior nodes; walls are Dirichlet (``U = 0``, turbulence variables 0). The momentum
+live on the ``m = n - 1`` interior nodes; walls are Dirichlet (``U = 0``; ``nu~ = 0``; SST ``k = 0`` and
+``omega_wall = 10 * 6 nu / (beta_1 d_1^2)``, the NASA TMR SST wall value). The momentum
 equation is ``dU/dt = D(nu + nu_t, U) + 1`` and each closure variable obeys
 ``dq/dt = D(Gamma, q) + sources + cross_terms`` with the closure's pointwise terms (``AbstractRANSClosure``).
 ``D(mu, f)_i = (F_{i+1/2} - F_{i-1/2}) / (y_{i+1/2} - y_{i-1/2})`` with the conservative flux
@@ -15,30 +16,35 @@ is the three-point formula on the non-uniform grid (docs/design/phase-10.md sect
 Design order: 2 in space on smooth stretched grids; both operators are exact for quadratics on any grid (the
 discrete Poiseuille profile ``U = Re_tau y (2 - y) / 2`` is an exact discrete steady state).
 
-AD modes: ``jvp`` and ``vjp_implicit`` (the laminar row declares both; the SA row declares ``jvp`` only, Phase 10
-amendment 13: its registry Taylor case misses the R1 positivity margin). Backward Euler stages and the steady
-solve use optimistix Newton with ``ImplicitAdjoint`` (one dense adjoint solve per stage or root, no unrolled
-Newton loop); ``solve_channel`` is differentiable in ``params`` (viscosity and closure coefficients) by the
+AD modes: ``jvp`` and ``vjp_implicit`` (the laminar row declares both; the SA and SST rows declare ``jvp`` only,
+Phase 10 amendments 13 and 16: their registry Taylor cases miss the R1 positivity margin). Backward Euler stages and
+the steady solve use optimistix Newton with ``ImplicitAdjoint`` (one dense adjoint solve per stage or root, no
+unrolled Newton loop); ``solve_channel`` is differentiable in ``params`` (viscosity and closure coefficients) by the
 implicit function theorem. No derivative is claimed on the model-defining switches of the closure (the
-Spalart-Allmaras ``min(r, 10)`` tie, the ``S~`` guard, the ``chi > 0`` switch, section 6) nor at ``dU/dy = 0``
-(no node on ``y = 1``).
+Spalart-Allmaras ``min(r, 10)`` tie, the ``S~`` guard, the ``chi > 0`` switch; the SST ``F1``, ``F2`` arguments, the
+``CD_kw`` floor and the stress limiter, section 6) nor at ``dU/dy = 0`` (no node on ``y = 1``).
 
 Invariants: the laminar row keeps its discrete Poiseuille state steady (``steady_state``); the SA row claims
 ``positivity`` (``nu~ > 0`` at every interior node) and ``limits`` (``nu~ = 0`` reduces it to the laminar row
-exactly, every turbulence term carries a factor ``nu~``); the converged state satisfies the total-stress line
+exactly, every turbulence term carries a factor ``nu~``); the SST row claims ``positivity`` (``k, omega > 0``)
+only (amendment 16: its ``k = 0`` limit holds pointwise but the Newton step leaves ``k`` at about ``-5e-14``,
+whose Jacobian is NaN); the converged state satisfies the
+total-stress line
 ``F_{i+1/2} = 1 - y_{i+1/2}`` on ``y < 1`` at round-off (flux telescoping with the unit forcing).
 
 Limitations: the laminar guess diverged at ``Re_tau = 4000`` (contract section 9); the gated range is
-``Re_tau <= 590``. Only wall-integrated closures (SA here; SST in step 8) fit this geometry: the standard
+``Re_tau <= 590``. Only wall-integrated closures (SA, SST) fit this geometry: the standard
 k-epsilon model needs wall functions or damping, so no k-epsilon channel exists (contract Q2). ``limits`` specs
-are built at the registry smoke parameters (``Re_tau = 180``). The wall values of the turbulence variables are 0,
-which is the SA wall condition; closures with another wall value (SST ``omega``) supply it in their own final
-class.
+are built at the registry smoke parameters (``Re_tau = 180``; SST 178.12). SST (amendment 14, spike S-SST): the
+default guess diverges on ``PSEUDO_DTS``, so SST solves use ``SST_PSEUDO_DTS`` (from ``1e-5``), converged at
+``Re_tau`` 178 (``n`` 65) and 587 (``n`` 65, 129) but not at (178, 129); SST is not part of P10-C04.
 
 References
 ----------
 - Spalart, P. R. and Allmaras, S. R. (1992). A one-equation turbulence model for aerodynamic flows. AIAA paper
   92-0439. doi:10.2514/6.1992-439
+- Menter, F. R. (1994). Two-equation eddy-viscosity turbulence models for engineering applications. AIAA J.
+  32(8), 1598-1605. doi:10.2514/3.12149
 - Kelley, C. T. and Keyes, D. E. (1998). Convergence analysis of pseudo-transient continuation. SIAM Journal on
   Numerical Analysis 35(2), 508-523. doi:10.1137/S0036142996304796
 - Moser, R. D., Kim, J. and Mansour, N. N. (1999). Direct numerical simulation of turbulent channel flow up to
@@ -63,6 +69,7 @@ from cfdlab.nonlinear.jfnk import NewtonSolver
 from cfdlab.testing.invariants import LimitSpec
 from cfdlab.time.implicit import BackwardEuler
 from cfdlab.turbulence.rans.base import AbstractRANSClosure
+from cfdlab.turbulence.rans.k_omega_sst import KOmegaSST, SSTCoefficients
 from cfdlab.turbulence.rans.spalart_allmaras import SpalartAllmaras
 
 # No `from __future__ import annotations`: Equinox reads AbstractVar from evaluated annotations (section 2.1).
@@ -71,11 +78,13 @@ __all__ = [
     "CHANNEL_ROWS",
     "N_NEWTON",
     "PSEUDO_DTS",
+    "SST_PSEUDO_DTS",
     "AbstractChannel1D",
     "ChannelGrid",
     "ChannelState",
     "LaminarChannel1D",
     "SAChannel1D",
+    "SSTChannel1D",
     "channel_params",
     "default_guess",
     "make_channel",
@@ -87,11 +96,17 @@ __all__ = [
 
 PSEUDO_DTS: tuple[float, ...] = tuple(float(x) for x in np.geomspace(1e-3, 1e3, 40))
 """Pre-registered pseudo-time ladder of ``solve_channel`` (contract section 3.4)."""
+SST_PSEUDO_DTS: tuple[float, ...] = tuple(float(x) for x in np.geomspace(1e-5, 1e3, 40))
+"""SST ladder, starting at ``1e-5`` (spike S-SST fallback (b), Phase 10 amendment 14)."""
 N_NEWTON = 8  # max_steps of every Newton solve (section 3.4); also the n_newton of the LimitSpec op count
 _C_ATOL = 10.0  # atol = 10 gamma(n_ops) max |terms| (section 3.4)
 _OPS_POINT = 100  # flops of one residual entry (pointwise closure terms plus the two stencils), generous
 _SMOKE_N, _SMOKE_BETA, _SMOKE_RE = 33, 3.0, 180.0
+_SST_SMOKE_N, _SST_SMOKE_RE, _SST_SMOKE_DT = 65, 178.12, 1.0e-5  # amendment 14: the spike's converged case
+_SST_GUESS_K = 1.0e-2  # section 3.4 SST guess k = 1e-2, omega = k / nu
+_OMEGA_WALL = 10.0 * 6.0  # section 2.2: omega_wall = 10 * 6 nu / (beta_1 d_1^2) (NASA TMR SST wall value)
 _DOI_SA = "10.2514/6.1992-439"
+_DOI_SST = "10.2514/3.12149"
 _DOI_PTC = "10.1137/S0036142996304796"
 
 
@@ -260,22 +275,9 @@ def _nu(params: Params, dtype: Any) -> Float[Array, ""]:
     return jnp.asarray(params["nu"], dtype)
 
 
-def _closure_terms(
-    grid: ChannelGrid, closure: AbstractRANSClosure, s: ChannelState, nu: Float[Array, ""], c: eqx.Module
-) -> tuple[Float[Array, "nvar n"], Float[Array, " m"], Float[Array, "nvar m"], Float[Array, "nvar m"]]:
-    """Return the closure's face fluxes, midpoint spacings, sources and cross terms (walls Dirichlet 0)."""
-    dtype = s.U.dtype
-    du = grid.ddy(_pad(s.U))
-    gus = du * du
-    d_all = grid.wall_distance.astype(dtype)
-    d = d_all[1:-1]
-    assert s.q is not None
-    qf = _pad(s.q)
-    gamma = closure.diffusivities(qf, d_all, nu, c)
-    fl = jax.vmap(grid.flux)(gamma, qf)
-    dq = jax.vmap(grid.ddy)(qf)
-    ym = grid.y_mid.astype(dtype)
-    return fl, ym[1:] - ym[:-1], closure.sources(s.q, gus, d, nu, c), closure.cross_terms(s.q, dq, d, nu, c)
+_Terms = tuple[
+    Float[Array, "nvar n1"], Float[Array, "nvar n"], Float[Array, " m"], Float[Array, "nvar m"], Float[Array, "nvar m"]
+]
 
 
 class AbstractChannel1D(AbstractModel[ChannelState]):
@@ -294,6 +296,8 @@ class AbstractChannel1D(AbstractModel[ChannelState]):
 
     grid: AbstractVar[ChannelGrid]
     closure: AbstractVar[AbstractRANSClosure | None]
+    pseudo_dts: ClassVar[tuple[float, ...]] = PSEUDO_DTS
+    """Default pseudo-time ladder of ``solve_channel`` for this model (``SST_PSEUDO_DTS`` for SST, amendment 14)."""
 
     @property
     def nvar(self) -> int:
@@ -394,6 +398,10 @@ class AbstractChannel1D(AbstractModel[ChannelState]):
         nut = self.closure.eddy_viscosity(s.q, du * du, d, _nu(params, s.U.dtype), c)
         return _pad(nut)
 
+    @abc.abstractmethod
+    def _terms(self, s: ChannelState, nu: Float[Array, ""], c: eqx.Module) -> _Terms:
+        """Return the closure's nodal diffusivities, face fluxes, midpoint spacings, sources and cross terms."""
+
     def positive_parts(self, s: ChannelState) -> Float[Array, "m nvar"]:
         """Return the interior turbulence variables ``q^T`` (``PositivityModel``; walls are boundary values).
 
@@ -438,8 +446,7 @@ class AbstractChannel1D(AbstractModel[ChannelState]):
         gmax = jnp.max(nu + self.eddy_viscosity(s, params))
         c = self.coefficients(params)
         if self.closure is not None and c is not None and s.q is not None:
-            gam = self.closure.diffusivities(_pad(s.q), self.grid.wall_distance.astype(s.U.dtype), nu, c)
-            gmax = jnp.maximum(gmax, jnp.max(gam))
+            gmax = jnp.maximum(gmax, jnp.max(self._terms(s, nu, c)[0]))
         dy = jnp.diff(self.grid.y.astype(s.U.dtype))
         return jnp.min(dy * dy) / (2.0 * gmax)
 
@@ -526,6 +533,10 @@ class LaminarChannel1D(AbstractChannel1D):
     def _closure_rhs(self, s: ChannelState, nu: Float[Array, ""], params: Params) -> None:
         return None
 
+    def _terms(self, s: ChannelState, nu: Float[Array, ""], c: eqx.Module) -> _Terms:
+        """Raise ValueError: the laminar channel has no closure, so no closure terms (callers skip it)."""
+        raise ValueError("LaminarChannel1D has no closure terms")
+
     def limits(self) -> tuple[LimitSpec, ...]:
         """Return ``()``: the laminar channel is the reduced model of the closures' limits.
 
@@ -569,11 +580,30 @@ class SAChannel1D(AbstractChannel1D):
         if not isinstance(self.closure, SpalartAllmaras):
             raise ValueError(f"closure must be SpalartAllmaras for SAChannel1D, got {type(self.closure).__name__}")
 
+    def _terms(self, s: ChannelState, nu: Float[Array, ""], c: eqx.Module) -> _Terms:
+        """Return the closure's nodal diffusivities, face fluxes, midpoint spacings, sources and cross terms.
+
+        SA: the wall value of ``nu_tilde`` is 0; ``Gamma`` comes from the closure at all ``n + 1`` nodes.
+        """
+        assert self.closure is not None
+        assert s.q is not None
+        dtype = s.U.dtype
+        du = self.grid.ddy(_pad(s.U))
+        d_all = self.grid.wall_distance.astype(dtype)
+        d = d_all[1:-1]
+        qf = _pad(s.q)
+        gamma = self.closure.diffusivities(qf, d_all, nu, c)
+        fl = jax.vmap(self.grid.flux)(gamma, qf)
+        dq = jax.vmap(self.grid.ddy)(qf)
+        ym = self.grid.y_mid.astype(dtype)
+        src = self.closure.sources(s.q, du * du, d, nu, c)
+        return gamma, fl, ym[1:] - ym[:-1], src, self.closure.cross_terms(s.q, dq, d, nu, c)
+
     def _closure_rhs(self, s: ChannelState, nu: Float[Array, ""], params: Params) -> Float[Array, "nvar m"]:
         assert self.closure is not None
         c = self.coefficients(params)
         assert c is not None
-        fl, dym, src, cross = _closure_terms(self.grid, self.closure, s, nu, c)
+        _, fl, dym, src, cross = self._terms(s, nu, c)
         return (fl[:, 1:] - fl[:, :-1]) / dym + src + cross
 
     def limits(self) -> tuple[LimitSpec, ...]:
@@ -592,6 +622,115 @@ class SAChannel1D(AbstractChannel1D):
         lam = LaminarChannel1D(grid=self.grid)
         reduced = Case(lam, full.stepper, _project(limit0), {"nu": full.params["nu"]}, full.dt, full.n_steps, _mean_u)
         return (LimitSpec("nu_tilde -> 0 (laminar)", limit0, reduced, _project, self.ops_per_step()),)
+
+
+_SST_METADATA = SolverMetadata(
+    key="rans1d.channel.sst.be",
+    family="rans",
+    equations="rans1d_channel",
+    ad_modes=frozenset({"jvp"}),  # human ruling, Phase 10 amendment 16 (R1 margin)
+    space_order=2,
+    time_order=1,
+    invariants=frozenset({"positivity"}),  # limits dropped, amendment 16
+    dtypes_verified=frozenset({"float64"}),
+    references=(_DOI_SST, _DOI_PTC),
+)
+
+
+class SSTChannel1D(AbstractChannel1D):
+    """Final. Menter SST channel (``KOmegaSST("wall")``), row ``rans1d.channel.sst.be``.
+
+    Parameters
+    ----------
+    grid : ChannelGrid
+        Wall-normal grid (static).
+    closure : KOmegaSST
+        The SST closure with wall-distance blending (static, default ``KOmegaSST("wall")``).
+
+    Raises
+    ------
+    ValueError
+        If ``closure`` is not a ``KOmegaSST`` with ``blend = "wall"``.
+
+    Notes
+    -----
+    ``q = (k, omega)``. Wall values (section 2.2): ``k = 0`` and ``omega_wall = 10 * 6 nu / (beta_1 d_1^2)``
+    (NASA TMR SST wall value, ``d_1`` the first-node wall distance). ``F1``, ``F2`` and the limited ``nu_t`` need
+    ``dq = (dk/dy, domega/dy)`` and ``(dU/dy)^2`` (Phase 10 amendments 2 and 3), formed with the three-point
+    ``d/dy`` from the wall values; the closure's diffusivities ``nu + sigma nu_t`` are evaluated at the interior
+    nodes and equal ``nu`` at the walls (``k = 0`` gives ``nu_t = 0``). ``k = 0`` with any ``omega`` gives
+    ``nu_t = 0`` and a zero ``k`` tendency, but the ``limits`` claim is dropped (amendment 16). Steady solves
+    use ``SST_PSEUDO_DTS`` (from ``1e-5``; amendment 14: the default guess diverges at ``1e-3``). Limitation
+    (amendment 14, spike S-SST): converged at ``Re_tau`` 178 (``n`` 65) and 587 (``n`` 65, 129) but not at
+    (178, 129), so SST is not part of P10-C04.
+    """
+
+    metadata: ClassVar[SolverMetadata] = _SST_METADATA
+    pseudo_dts: ClassVar[tuple[float, ...]] = SST_PSEUDO_DTS
+    grid: ChannelGrid = eqx.field(static=True)
+    closure: AbstractRANSClosure | None = eqx.field(static=True, default_factory=lambda: KOmegaSST("wall"))
+
+    def __check_init__(self) -> None:
+        """Validate the static configuration (ValueError)."""
+        if not isinstance(self.closure, KOmegaSST) or self.closure.blend != "wall":
+            raise ValueError(f"closure must be KOmegaSST('wall') for SSTChannel1D, got {self.closure!r}")
+
+    def omega_wall(self, nu: Float[Array, ""], c: eqx.Module) -> Float[Array, ""]:
+        """Return the wall value ``omega_wall = 10 * 6 nu / (beta_1 d_1^2)`` (section 2.2, NASA TMR SST).
+
+        Parameters
+        ----------
+        nu : Array of shape ``()``
+            Kinematic viscosity.
+        c : SSTCoefficients
+            Coefficient set (``beta_1``).
+
+        Returns
+        -------
+        Array of shape ``()``
+            Wall ``omega`` in the dtype of ``nu``.
+        """
+        assert isinstance(c, SSTCoefficients)
+        d1 = self.grid.y.astype(nu.dtype)[1]
+        return _OMEGA_WALL * nu / (c.beta_1 * d1 * d1)
+
+    def _terms(self, s: ChannelState, nu: Float[Array, ""], c: eqx.Module) -> _Terms:
+        assert isinstance(self.closure, KOmegaSST)
+        assert s.q is not None
+        dtype = s.U.dtype
+        du = self.grid.ddy(_pad(s.U))
+        gus = du * du
+        d = self.grid.wall_distance.astype(dtype)[1:-1]
+        ones = jnp.ones((1,), dtype)
+        ow = ones * self.omega_wall(nu, c)
+        k = _pad(s.q[0])
+        om = jnp.concatenate([ow, s.q[1], ow])
+        qf = jnp.stack([k, om])
+        dq = jax.vmap(self.grid.ddy)(qf)
+        gam_in = self.closure.diffusivities(s.q, d, nu, c, dq=dq, grad_u_sq=gus)
+        wall = jnp.stack([ones, ones]) * nu  # k = 0 at the wall: nu_t = 0, Gamma = nu
+        gamma = jnp.concatenate([wall, gam_in, wall], axis=1)
+        fl = jax.vmap(self.grid.flux)(gamma, qf)
+        ym = self.grid.y_mid.astype(dtype)
+        src = self.closure.sources(s.q, gus, d, nu, c, dq=dq)
+        return gamma, fl, ym[1:] - ym[:-1], src, self.closure.cross_terms(s.q, dq, d, nu, c)
+
+    def _closure_rhs(self, s: ChannelState, nu: Float[Array, ""], params: Params) -> Float[Array, "nvar m"]:
+        c = self.coefficients(params)
+        assert c is not None
+        _, fl, dym, src, cross = self._terms(s, nu, c)
+        return (fl[:, 1:] - fl[:, :-1]) / dym + src + cross
+
+    def limits(self) -> tuple[LimitSpec, ...]:
+        """Return ``()``: the ``k = 0`` limit is not claimed (Phase 10 amendment 16, measured limitation).
+
+        Returns
+        -------
+        tuple
+            Empty. The pointwise limit holds (``k = 0`` gives ``nu_t = 0`` and a zero ``k`` tendency), but the dense
+            LU Newton step leaves ``k`` at about ``-5e-14`` and the next Jacobian is NaN, so the stepped check fails.
+        """
+        return ()
 
 
 def _project(s: ChannelState) -> ChannelState:
@@ -638,7 +777,7 @@ def newton_atol(model: AbstractChannel1D, s: ChannelState, params: Params) -> fl
     scale = max(float(jnp.max((jnp.abs(fl[1:]) + jnp.abs(fl[:-1])) / dym)), 1.0)
     c = model.coefficients(params)
     if model.closure is not None and c is not None:
-        flq, dymq, src, cross = _closure_terms(model.grid, model.closure, s, nu, c)
+        _, flq, dymq, src, cross = model._terms(s, nu, c)
         div = (jnp.abs(flq[:, 1:]) + jnp.abs(flq[:, :-1])) / dymq
         scale = max(scale, float(jnp.max(div)), float(jnp.max(jnp.abs(src))), float(jnp.max(jnp.abs(cross))))
     n_ops = model.residual_ops()
@@ -689,7 +828,7 @@ def channel_params(model: AbstractChannel1D, re_tau: float | int) -> dict[str, A
 
 
 def default_guess(model: AbstractChannel1D, params: Params) -> ChannelState:
-    """Return the pre-registered guess ``U = 0.1 Re_tau y (2 - y) / 2`` and, for SA, ``nu~ = 3 nu`` (TMR free stream).
+    """Return the guess ``U = 0.1 Re_tau y (2 - y) / 2``, SA ``nu~ = 3 nu``, SST ``k = 1e-2``, ``omega = k / nu``.
 
     Parameters
     ----------
@@ -706,8 +845,12 @@ def default_guess(model: AbstractChannel1D, params: Params) -> ChannelState:
     nu = jax.lax.stop_gradient(jnp.asarray(params["nu"]))
     y = model.grid.y.astype(nu.dtype)[1:-1]
     u = 0.1 * y * (2.0 - y) / (2.0 * nu)
-    q = None if model.closure is None else jnp.full((model.nvar, y.shape[0]), 3.0, nu.dtype) * nu
-    return ChannelState(U=u, q=q)
+    if model.closure is None:
+        return ChannelState(U=u, q=None)
+    if isinstance(model.closure, KOmegaSST):
+        k = jnp.full(y.shape, _SST_GUESS_K, nu.dtype)
+        return ChannelState(U=u, q=jnp.stack([k, k / nu]))
+    return ChannelState(U=u, q=jnp.full((model.nvar, y.shape[0]), 3.0, nu.dtype) * nu)
 
 
 def make_channel(kind: str = "sa", n: int = 33, beta: float | int = 3.0) -> AbstractChannel1D:
@@ -715,8 +858,8 @@ def make_channel(kind: str = "sa", n: int = 33, beta: float | int = 3.0) -> Abst
 
     Parameters
     ----------
-    kind : {"laminar", "sa"}
-        Closure: none or Spalart-Allmaras.
+    kind : {"laminar", "sa", "sst"}
+        Closure: none, Spalart-Allmaras or Menter SST (``KOmegaSST("wall")``).
     n : int
         Number of cells, odd and ``>= 3``.
     beta : float or int
@@ -725,7 +868,7 @@ def make_channel(kind: str = "sa", n: int = 33, beta: float | int = 3.0) -> Abst
     Returns
     -------
     AbstractChannel1D
-        ``LaminarChannel1D`` or ``SAChannel1D``.
+        ``LaminarChannel1D``, ``SAChannel1D`` or ``SSTChannel1D``.
 
     Raises
     ------
@@ -742,7 +885,9 @@ def make_channel(kind: str = "sa", n: int = 33, beta: float | int = 3.0) -> Abst
         return LaminarChannel1D(grid=grid)
     if kind == "sa":
         return SAChannel1D(grid=grid)
-    raise ValueError(f"kind must be 'laminar' or 'sa', got {kind!r}")
+    if kind == "sst":
+        return SSTChannel1D(grid=grid)
+    raise ValueError(f"kind must be 'laminar', 'sa' or 'sst', got {kind!r}")
 
 
 def _ladder_body(
@@ -765,7 +910,7 @@ def solve_channel(
     params: Params,
     *,
     guess: ChannelState | None = None,
-    pseudo_dts: tuple[float, ...] = PSEUDO_DTS,
+    pseudo_dts: tuple[float, ...] | None = None,
 ) -> ChannelState:
     """Return the steady channel state: pseudo-time backward Euler continuation, then a Newton root with IFT gradients.
 
@@ -777,8 +922,9 @@ def solve_channel(
         ``"nu"`` and optionally ``"coeffs"``; derivatives flow through them (``jvp`` and ``vjp_implicit``).
     guess : ChannelState, optional
         Initial state; default ``default_guess(model, params)``.
-    pseudo_dts : tuple of float
-        Pseudo-time steps, each ``> 0`` (default ``PSEUDO_DTS``, the pre-registered ladder).
+    pseudo_dts : tuple of float, optional
+        Pseudo-time steps, each ``> 0``; default ``model.pseudo_dts`` (``PSEUDO_DTS``, the pre-registered ladder,
+        or ``SST_PSEUDO_DTS`` for the SST channel, Phase 10 amendment 14).
 
     Returns
     -------
@@ -799,6 +945,8 @@ def solve_channel(
     runs eagerly (inside ``jax.grad`` or ``jax.jvp`` but not under an outer ``jit``); the ladder and the root solve
     are each compiled. Convergence is not asserted here: callers check ``F(s*)`` (the tests do).
     """
+    if pseudo_dts is None:
+        pseudo_dts = model.pseudo_dts
     if len(pseudo_dts) == 0 or not all(float(dt) > 0.0 for dt in pseudo_dts):
         raise ValueError(f"pseudo_dts must be a non-empty tuple of steps > 0, got {pseudo_dts}")
     s0 = default_guess(model, params) if guess is None else guess
@@ -816,18 +964,21 @@ def _poiseuille(model: AbstractChannel1D, re_tau: float) -> ChannelState:
 
 
 def _smoke_case(model: AbstractChannel1D) -> Case:
-    """Smoke case of section 4 on ``model``'s grid at ``Re_tau = 180``: backward Euler ``dt = 1e-2``.
+    """Smoke case of section 4 on ``model``'s grid: backward Euler, ``Re_tau = 180``, ``dt = 1e-2``.
 
-    Laminar: the discrete Poiseuille state, 4 steps. With a closure: ``default_guess``, 8 steps. The stepper's
-    Newton ``atol`` is ``newton_atol`` at the initial state.
+    Laminar: the discrete Poiseuille state, 4 steps. With a closure: ``default_guess``, 8 steps. SST (amendment
+    14): ``Re_tau = 178.12`` and ``dt = 1e-5``, the first rung of ``SST_PSEUDO_DTS`` (the default guess diverges
+    at ``dt = 1e-3``). The stepper's Newton ``atol`` is ``newton_atol`` at the initial state.
     """
-    params = channel_params(model, _SMOKE_RE)
+    sst = isinstance(model.closure, KOmegaSST)
+    re, dt = (_SST_SMOKE_RE, _SST_SMOKE_DT) if sst else (_SMOKE_RE, 1.0e-2)
+    params = channel_params(model, re)
     if model.closure is None:
-        s0, n_steps = _poiseuille(model, _SMOKE_RE), 4
+        s0, n_steps = _poiseuille(model, re), 4
     else:
         s0, n_steps = default_guess(model, params), 8
     stepper = BackwardEuler(_newton(newton_atol(model, s0, params)))
-    return Case(model, stepper, s0, params, 1.0e-2, n_steps, _mean_u)
+    return Case(model, stepper, s0, params, dt, n_steps, _mean_u)
 
 
 def _laminar_smoke() -> Case:
@@ -840,6 +991,11 @@ def _sa_smoke() -> Case:
     return _smoke_case(make_channel("sa", _SMOKE_N, _SMOKE_BETA))
 
 
+def _sst_smoke() -> Case:
+    """``rans1d.channel.sst.be`` smoke (amendment 14): ``n = 65``, ``beta = 3``, ``Re_tau = 178.12``, 8 x 1e-5."""
+    return _smoke_case(make_channel("sst", _SST_SMOKE_N, _SMOKE_BETA))
+
+
 def _laminar_factory(n: int = _SMOKE_N, beta: float | int = _SMOKE_BETA) -> AbstractChannel1D:
     return make_channel("laminar", n, beta)
 
@@ -848,8 +1004,13 @@ def _sa_factory(n: int = _SMOKE_N, beta: float | int = _SMOKE_BETA) -> AbstractC
     return make_channel("sa", n, beta)
 
 
+def _sst_factory(n: int = _SST_SMOKE_N, beta: float | int = _SMOKE_BETA) -> AbstractChannel1D:
+    return make_channel("sst", n, beta)
+
+
 CHANNEL_ROWS: tuple[SolverEntry, ...] = (
     SolverEntry(metadata=LaminarChannel1D.metadata, factory=_laminar_factory, smoke_case=_laminar_smoke),
     SolverEntry(metadata=SAChannel1D.metadata, factory=_sa_factory, smoke_case=_sa_smoke),
+    SolverEntry(metadata=SSTChannel1D.metadata, factory=_sst_factory, smoke_case=_sst_smoke),
 )
-"""Registry rows ``rans1d.channel.laminar.be`` and ``rans1d.channel.sa.be`` (metadata is the class ``ClassVar``)."""
+"""Registry rows ``rans1d.channel.{laminar,sa,sst}.be`` (metadata is the class ``ClassVar``)."""

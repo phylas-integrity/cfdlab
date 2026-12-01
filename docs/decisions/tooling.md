@@ -97,3 +97,20 @@ Counts, before (unchanged tree) and after (change committed, so test_init's fres
 Probe: `tests/_probe_a/test_dup.py` and `tests/_probe_b/test_dup.py` (same basename) gave
 "2 passed" with the change and a collection error ("import file mismatch") without it. Both
 files were deleted and never committed. Basenames stay prefixed in Phase 01 for log clarity.
+
+## 2026-11-30: documentation book on sphinx-book-theme
+
+The docs site is laid out as a book in the style of Jupyter Book (J. Schoeberl, "Interactive Finite Elements").
+docs/conf.py switches `html_theme` from pydata-sphinx-theme to sphinx-book-theme 1.1.3 (the Jupyter Book theme,
+built on pydata-sphinx-theme 0.24.0) and adds sphinx-copybutton 0.5.2 and sphinx-design 0.8.0 to the `dev`
+dependency group, which is the group the docs workflow installs with `uv sync --frozen`. The workflow is unchanged.
+
+- Chapters are notebooks under `docs/book/<part>/NN_<slug>.ipynb`, executed in place with outputs saved;
+  `nb_execution_mode` stays `"off"`, so the site never executes them.
+- MathJax 3 is pinned to 3.2.2 through `mathjax_path`.
+- Part numbers: each part index holds a `:numbered:` toctree, which Sphinx numbers from 1 within the part. An
+  `env-get-updated` handler in docs/conf.py (priority 900, after the TocTreeCollector) prefixes the part number
+  from `BOOK_PARTS`, so chapter 2 of part 3 reads 3.2. Sphinx resets the numbers every build, so the prefix is
+  applied once per build.
+- No new warning category is suppressed. `suppress_warnings` is still only `["ref.python"]` (above), and
+  `sphinx-build -W --keep-going` passes.

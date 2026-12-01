@@ -24,6 +24,7 @@ import math
 from typing import Any
 
 import equinox as eqx
+import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
@@ -42,7 +43,19 @@ from cfdlab.testing import tolerances
 from cfdlab.testing.invariants import CATALOG
 from cfdlab.testing.provenance import reference
 from cfdlab.testing.tolerances import ToleranceError
+from cfdlab.time.explicit import ForwardEuler
+from cfdlab.time.implicit import BackwardEuler
 from cfdlab.time.integrate import integrate
+from cfdlab.turbulence.rans.channel1d import (
+    AbstractChannel1D,
+    ChannelState,
+    _newton,
+    channel_params,
+    default_guess,
+    make_channel,
+    newton_atol,
+)
+from cfdlab.turbulence.rans.decay import AbstractHomogeneousDecay
 
 pytestmark = pytest.mark.invariants
 
@@ -442,3 +455,235 @@ def test_limiter_inactive_on_smooth_flow_compressible(entry: SolverEntry) -> Non
     """
     _assert_inactive_and_equal(entry, entry.smoke_case(), "smoke")
     _assert_inactive_and_equal(entry, _vortex_case(entry), "vortex N=64")
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Phase 10, criterion P10-C02 (docs/design/phase-10.md section 8, gate ``-k rans``). Every id below contains
+# ``rans``; the rows are selected by key and ``CATALOG["positivity"]`` runs on each smoke case whatever section 7.3
+# decides. The ``nu_t >= 0`` part of the criterion (amendment A4) is recorded here with a test-local observable:
+# channel walls exactly 0, interior ``nu_t > 0``; decay ``nu_t = C_mu k^2 / eps`` or ``k / omega`` > 0. The SST row
+# claims positivity only (amendment 16); the SA and SST rows are jvp only (amendments 13 and 16), which does not
+# affect these forward checks. References: Spalart, P. R. and Allmaras, S. R. (1992), AIAA paper 92-0439,
+# doi:10.2514/6.1992-439; Menter, F. R. (1994), AIAA J. 32, 1598-1605, doi:10.2514/3.12149; Launder, B. E. and
+# Spalding, D. B. (1974), doi:10.1016/0045-7825(74)90029-2; Wilcox, D. C. (2008), doi:10.2514/1.36541; Kelley, C. T.
+# and Keyes, D. E. (1998), doi:10.1137/S0036142996304796 (pseudo-transient continuation).
+# ---------------------------------------------------------------------------------------------------------------
+
+RANS_DECAY_KEYS = ("rans0d.decay.keps.rk4", "rans0d.decay.sst.rk4", "rans0d.decay.komega2006.rk4")
+RANS_CHANNEL_KEYS = ("rans1d.channel.sa.be", "rans1d.channel.sst.be")
+RANS_KEYS = RANS_DECAY_KEYS + RANS_CHANNEL_KEYS
+RANS_ENTRIES = tuple(registry.get(k) for k in RANS_KEYS)
+# Channel smoke cases measured 26 s (SA) and 33 s (SST) on the loaded laptop: slow by measurement.
+RANS_SMOKE_PARAMS = [
+    pytest.param(e, id=e.metadata.key, marks=(pytest.mark.slow,) if e.metadata.key in RANS_CHANNEL_KEYS else ())
+    for e in RANS_ENTRIES
+]
+RANS_TRANSIENT_RE = 180.0
+RANS_TRANSIENT_N = 65
+RANS_TRANSIENT_BETA = 3.0
+RANS_NEG_DT_FACTOR = 4.0
+RANS_NEG_MAX_STEPS = 4
+
+
+class _RansChannelNuT(interfaces.AbstractObservable):
+    """Test-local observable: ``eddy_viscosity`` of a channel model at all ``n + 1`` nodes (walls included)."""
+
+    name = "rans_channel_nu_t"
+    units = "1"
+    model: AbstractChannel1D
+
+    def __call__(self, s: Any, t: Any, params: Any) -> Any:
+        return self.model.eddy_viscosity(s, params)
+
+
+class _RansDecayNuT(interfaces.AbstractObservable):
+    """Test-local observable: the closure's ``nu_t`` of a decay state, ``S^2 = 0`` and ``d = inf`` (homogeneous).
+
+    k-epsilon gives ``C_mu k^2 / eps``; SST (``a_1 k / max(a_1 omega, S F2)`` with ``S = 0``) and Wilcox 2006
+    (``k / omega_hat``, ``omega_hat = omega`` at ``S = 0``) give ``k / omega``.
+    """
+
+    name = "rans_decay_nu_t"
+    units = "1"
+    model: AbstractHomogeneousDecay
+
+    def __call__(self, s: Any, t: Any, params: Any) -> Any:
+        q = s[:, None]
+        zero = jnp.zeros((1,), s.dtype)
+        far = jnp.full((1,), jnp.inf, s.dtype)
+        return self.model.closure.eddy_viscosity(q, zero, far, jnp.zeros((), s.dtype), params["coeffs"])[0]
+
+
+def _rans_series(case: Case, obs: tuple[interfaces.AbstractObservable, ...]) -> list[np.ndarray[Any, Any]]:
+    """Return each observable at the initial state and after every step of ``case`` (leading axis ``n_steps + 1``)."""
+    run = eqx.filter_jit(
+        lambda u: integrate(
+            case.model,
+            case.stepper,
+            u,
+            t0=0.0,
+            dt=case.dt,
+            n_snapshots=case.n_steps,
+            recorder=interfaces.SnapshotRecorder(obs, every=1),
+            params=case.params,
+            checkpoint_inner=False,
+        )
+    )
+    _, series = run(case.state0)
+    out: list[np.ndarray[Any, Any]] = []
+    for o, ys in zip(obs, series, strict=True):
+        first = np.asarray(o(case.state0, 0.0, case.params), float)
+        out.append(np.concatenate([first[None], np.asarray(ys, float)]))
+    return out
+
+
+class _RansMinParts(interfaces.AbstractObservable):
+    """Test-local observable: ``min`` of ``positive_parts`` (``k``, ``eps`` / ``omega``, ``nu~``), for the log."""
+
+    name = "rans_min_positive_parts"
+    units = "1"
+    model: Any
+
+    def __call__(self, s: Any, t: Any, params: Any) -> Any:
+        return jnp.min(self.model.positive_parts(s))
+
+
+@pytest.mark.parametrize("entry", RANS_SMOKE_PARAMS)
+def test_positivity_rans_smoke(entry: SolverEntry) -> None:
+    """Realizability of RANS closures (``k, eps, omega, nu~ > 0`` and ``nu_t >= 0``) on the row's smoke case.
+
+    ``CATALOG["positivity"](entry, entry.smoke_case())`` (``min`` of the positive parts finite and ``> 0`` at
+    every step, ``assert_positive``). Then one recorded rerun: channel rows assert ``eddy_viscosity`` at both wall
+    nodes ``== 0`` exactly at every step and ``assert_positive`` on the interior values (``scale = max nu_t``);
+    decay rows assert ``nu_t = C_mu k^2 / eps`` (k-epsilon) or ``k / omega`` (k-omega closures) ``> 0`` the same
+    way (contract amendment A4). Spalart and Allmaras 1992; Menter 1994; Launder and Spalding 1974; Wilcox 2008.
+    """
+    key = entry.metadata.key
+    case = entry.smoke_case()
+    CATALOG["positivity"](entry, case)
+    model = case.model
+    if isinstance(model, AbstractChannel1D):
+        mins, nut = _rans_series(case, (_RansMinParts(model=model), _RansChannelNuT(model=model)))
+        assert nut.shape == (case.n_steps + 1, model.grid.n + 1)
+        np.testing.assert_array_equal(nut[:, 0], np.zeros(case.n_steps + 1))
+        np.testing.assert_array_equal(nut[:, -1], np.zeros(case.n_steps + 1))
+        interior = nut[:, 1:-1]
+    else:
+        assert isinstance(model, AbstractHomogeneousDecay)
+        mins, nut = _rans_series(case, (_RansMinParts(model=model), _RansDecayNuT(model=model)))
+        assert nut.shape == (case.n_steps + 1,)
+        interior = nut
+    print(
+        f"{key} smoke: steps {case.n_steps}, min positive part {float(np.min(mins)):.4e}, "
+        f"min nu_t {float(np.min(interior)):.4e}, max nu_t {float(np.max(interior)):.4e}"
+    )
+    tolerances.assert_positive(mins, scale=float(np.max(np.abs(mins))), label=f"{key}:rans_min_positive_parts")
+    tolerances.assert_positive(interior, scale=float(np.max(np.abs(interior))), label=f"{key}:rans_nu_t")
+
+
+def _rans_ladder_record(model: AbstractChannel1D, params: Any) -> tuple[np.ndarray[Any, Any], ...]:
+    """Run the ``solve_channel`` pseudo-time ladder step by step from ``default_guess``, recording every step.
+
+    Same stepper as ``solve_channel``: ``BackwardEuler`` with the section 3.4 Newton (zero relative tolerance,
+    absolute tolerance ``newton_atol`` at the guess, 8 steps, ``DenseLU``) over ``model.pseudo_dts``. Returns, with
+    the guess first, the minimum of the positive parts, the two wall ``nu_t`` values and the interior minimum of
+    ``nu_t``.
+    """
+    s0 = default_guess(model, params)
+    stepper = BackwardEuler(_newton(newton_atol(model, s0, params)))
+    dts = jnp.asarray(model.pseudo_dts, s0.U.dtype)
+
+    def probe(s: ChannelState) -> tuple[Any, ...]:
+        nut = model.eddy_viscosity(s, params)
+        return jnp.min(model.positive_parts(s)), nut[0], nut[-1], jnp.min(nut[1:-1])
+
+    def body(s: ChannelState, dt: Any) -> tuple[ChannelState, tuple[Any, ...]]:
+        s1 = stepper.step(model, s, None, 0.0, dt, params)[0]
+        return s1, probe(s1)
+
+    _, series = eqx.filter_jit(lambda s: jax.lax.scan(body, s, dts))(s0)
+    first = probe(s0)
+    return tuple(
+        np.concatenate([np.asarray(f, float)[None], np.asarray(y, float)]) for f, y in zip(first, series, strict=True)
+    )
+
+
+@pytest.mark.slow  # measured 20 s (sa) and 25 s (sst) on the loaded laptop
+@pytest.mark.parametrize("kind", ["sa", "sst"])
+def test_positivity_rans_channel_transient(kind: str) -> None:
+    """Realizability along pseudo-transient continuation (Kelley and Keyes 1998) of the SA and SST channels.
+
+    ``make_channel(kind, n = 65, beta = 3)`` at ``Re_tau = 180``: the full ``solve_channel`` ladder (``PSEUDO_DTS``
+    for SA, ``SST_PSEUDO_DTS`` for SST, amendment 14) is run step by step; at the guess and after every pseudo step
+    the minimum of the positive parts (``nu~``; ``k``, ``omega``) is finite and ``> 0`` (``assert_positive``,
+    scale its maximum), ``nu_t`` at both walls is exactly 0 and the interior minimum of ``nu_t`` is ``> 0``.
+    Spalart and Allmaras 1992; Menter 1994.
+    """
+    model = make_channel(kind, RANS_TRANSIENT_N, RANS_TRANSIENT_BETA)
+    params = channel_params(model, RANS_TRANSIENT_RE)
+    mins, wall0, wall1, nut_min = _rans_ladder_record(model, params)
+    n_rec = len(model.pseudo_dts) + 1
+    assert mins.shape == (n_rec,)
+    print(
+        f"rans {kind} ladder Re_tau {RANS_TRANSIENT_RE} n {RANS_TRANSIENT_N}: steps {n_rec - 1}, "
+        f"min positive part {float(np.min(mins)):.4e} (final {float(mins[-1]):.4e}), "
+        f"min interior nu_t {float(np.min(nut_min)):.4e}"
+    )
+    np.testing.assert_array_equal(wall0, np.zeros(n_rec))
+    np.testing.assert_array_equal(wall1, np.zeros(n_rec))
+    tolerances.assert_positive(mins, scale=float(np.max(np.abs(mins))), label=f"rans_{kind}_ladder_positive_parts")
+    tolerances.assert_positive(nut_min, scale=float(np.max(np.abs(nut_min))), label=f"rans_{kind}_ladder_nu_t")
+
+
+def _rans_bad(model: AbstractChannel1D, s: ChannelState) -> bool:
+    """Return True if ``s`` has a non-finite entry or a positive part ``<= 0``."""
+    parts = np.asarray(model.positive_parts(s), float)
+    finite = np.all(np.isfinite(np.asarray(s.U))) and np.all(np.isfinite(parts))
+    return bool(not finite or np.min(parts) <= 0.0)
+
+
+@pytest.mark.slow  # measured 13.6 s on the loaded laptop
+def test_rans_negative_control_loses_positivity() -> None:
+    """Negative control: forward Euler beyond the explicit diffusion limit loses ``nu~ > 0`` (SA channel).
+
+    The ``rans1d.channel.sa.be`` smoke model and state (``n = 33``, ``beta = 3``, ``Re_tau = 180``, default guess)
+    with ``ForwardEuler`` at ``dt = 4 dt_D``, ``dt_D = min_i (y_{i+1} - y_i)^2 / (2 max(nu + nu~))`` from the state
+    (the explicit diffusion limit, von Neumann), 4 steps: (a) ``CATALOG["positivity"]`` raises ``ToleranceError``;
+    (b) an eager step-by-step run reaches a non-finite entry or ``nu~ <= 0`` within the 4 steps. Pre-registered: if
+    it does not, the check would be vacuous on this data and the step stops.
+    """
+    entry = registry.get("rans1d.channel.sa.be")
+    smoke = entry.smoke_case()
+    model = smoke.model
+    assert isinstance(model, AbstractChannel1D)
+    s0 = smoke.state0
+    assert not _rans_bad(model, s0), "initial state must be positive"
+    nu = float(smoke.params["nu"])
+    dy = np.diff(np.asarray(model.grid.y, float))
+    dt_d = float(np.min(dy * dy)) / (2.0 * (nu + float(np.max(np.asarray(s0.q)))))
+    dt = RANS_NEG_DT_FACTOR * dt_d
+    case = dataclasses.replace(smoke, stepper=ForwardEuler(), dt=dt, n_steps=RANS_NEG_MAX_STEPS)
+    with pytest.raises(ToleranceError):
+        CATALOG["positivity"](entry, case)
+    s, ss = s0, case.stepper.init(model, s0, 0.0, dt, case.params)
+    first_bad = None
+    for k in range(1, RANS_NEG_MAX_STEPS + 1):
+        s, ss = case.stepper.step(model, s, ss, (k - 1) * dt, dt, case.params)
+        if _rans_bad(model, s):
+            first_bad = k
+            break
+    print(f"rans negative control: dt_D {dt_d:.4e}, dt {dt:.4e}, first bad step {first_bad}")
+    assert first_bad is not None, f"SA forward Euler at {RANS_NEG_DT_FACTOR} dt_D stayed positive for 4 steps"
+
+
+def test_positivity_rows_rans_are_the_expected_set() -> None:
+    """Registry claim set (contract sections 4 and 8): the five ``rans`` rows that claim positivity, by key.
+
+    The three decay rows and the SA and SST channel rows claim ``positivity``; the laminar channel row does not
+    (it has no turbulence variable). The parametrization of this file is the same key set.
+    """
+    claimed = {e.metadata.key for e in registry.select(family="rans", invariant="positivity")}
+    assert claimed == set(RANS_KEYS)
+    assert {e.metadata.key for e in RANS_ENTRIES} == set(RANS_KEYS)
+    assert len(RANS_ENTRIES) == len(RANS_KEYS) == 5
+    assert "positivity" not in registry.get("rans1d.channel.laminar.be").metadata.invariants

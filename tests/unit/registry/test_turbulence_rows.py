@@ -36,7 +36,8 @@ ROWS = [
 IDS = [r[0] for r in ROWS]
 DECAY_CLAIMS = frozenset({"positivity", "dt_independence"})
 DECAY_AD = frozenset({"jvp", "vjp_unrolled", "vjp_checkpointed"})
-RANS_KEYS = frozenset(IDS)  # steps 7 and 8 add the channel keys
+CHANNEL_KEYS = ("rans1d.channel.laminar.be", "rans1d.channel.sa.be", "rans1d.channel.sst.be")  # steps 7 and 8
+RANS_KEYS = frozenset(IDS) | frozenset(CHANNEL_KEYS)
 SMOKE_BUDGET_S = 10.0  # KICKOFF D1 time budget, not a tolerance
 SWEEP_KEY = 0  # tests/ad/test_taylor.py: white-noise direction from key(0) on the real view
 
@@ -125,3 +126,10 @@ def test_sweep_step_inside_positive_margin(key):
     step = max(H0_LADDER) * float(jnp.max(jnp.abs(d)))
     print(f"{key}: mu {mu:.6g} h0_max max|d| {step:.6g} margin {mu / step:.4g}")
     assert_positive([mu - step], scale=mu, label=f"{key}:sweep_margin")
+
+
+@pytest.mark.parametrize("mode", ["vjp_implicit", "vjp_unrolled", "vjp_checkpointed"])
+def test_sst_channel_reverse_modes_undeclared(mode):
+    """Amendment 16 (human ruling): the SST channel row is jvp only; require_ad_mode refuses every reverse mode."""
+    with pytest.raises(ValueError, match="not declared"):
+        require_ad_mode(registry.get("rans1d.channel.sst.be"), mode)

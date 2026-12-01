@@ -286,6 +286,7 @@ class _CouplingState(eqx.Module):
     acc: PyTree
     residual_norm: Float[Array, ""]
     converged: Bool[Array, ""]
+    nonfinite: Bool[Array, ""]
     n_update: Int[Array, ""]
 
 
@@ -303,6 +304,7 @@ class _PartitionedFixedPoint(optx.AbstractFixedPointSolver[Any, Any, _CouplingSt
             acc=self.accelerator.init(y, y),
             residual_norm=jnp.asarray(jnp.inf, dtype=y.dtype),
             converged=jnp.asarray(False),
+            nonfinite=jnp.asarray(False),
             n_update=jnp.asarray(0),
         )
 
@@ -310,15 +312,19 @@ class _PartitionedFixedPoint(optx.AbstractFixedPointSolver[Any, Any, _CouplingSt
         del options, tags
         fy, aux = fn(y, args)
         rnorm = self.norm(fy - y)
-        conv = rnorm <= self.atol + self.rtol * self.norm(y)
+        # amendment 9: an overflowed iterate gives inf <= atol + rtol inf, so finiteness is required too
+        finite = jnp.isfinite(rnorm) & jnp.all(jnp.isfinite(y))
+        conv = finite & (rnorm <= self.atol + self.rtol * self.norm(y))
         x_new, acc = self.accelerator.update(y, fy, state.acc)
         new_y = jnp.where(conv, y, x_new)
         n_update = state.n_update + jnp.where(conv, 0, 1)
-        return new_y, _CouplingState(acc=acc, residual_norm=rnorm, converged=conv, n_update=n_update), aux
+        new_state = _CouplingState(acc=acc, residual_norm=rnorm, converged=conv, nonfinite=~finite, n_update=n_update)
+        return new_y, new_state, aux
 
     def terminate(self, fn: Any, y: Any, args: Any, options: Any, state: Any, tags: Any) -> Any:
         del fn, y, args, options, tags
-        return state.converged, optx.RESULTS.successful
+        result = optx.RESULTS.where(state.nonfinite, optx.RESULTS.nonfinite, optx.RESULTS.successful)
+        return state.converged | state.nonfinite, result
 
     def postprocess(
         self, fn: Any, y: Any, aux: Any, args: Any, options: Any, state: Any, tags: Any, result: Any
@@ -423,7 +429,8 @@ def solve_interface(
     Notes
     -----
     Wraps a private ``optimistix.AbstractFixedPointSolver`` whose step evaluates ``F(x_k)``, tests
-    ``||r_k||_2 <= atol + rtol ||x_k||_2`` and, if the test fails, applies ``accelerator.update``;
+    ``||r_k||_2 <= atol + rtol ||x_k||_2`` (with ``x_k`` and ``||r_k||_2`` finite) and, if the test fails,
+    applies ``accelerator.update``; a non-finite ``x_k`` or ``||r_k||_2`` ends the loop with ``converged`` False;
     ``optimistix.fixed_point`` runs it with ``ImplicitAdjoint`` and ``throw=False``, and ``converged`` is
     the solution's result code. ``dx*/dp = (I - F_x)^{-1} F_p`` (implicit function theorem).
     """

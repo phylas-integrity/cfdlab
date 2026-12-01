@@ -25,7 +25,10 @@ AD modes
     Pure ``jnp``; ``jvp``, reverse mode and ``vmap`` in ``q``, ``dq`` and the coefficient PyTree, away from the
     ties of the four model-defining ``max`` / ``min`` operations (``CD_kw`` floor, ``arg1``, ``arg2``, stress
     limiter; contract section 6). ``S`` uses a guarded square root, so ``grad_u_sq = 0`` gives finite (zero)
-    derivatives in ``grad_u_sq``; no derivative is claimed there.
+    derivatives in ``grad_u_sq``; no derivative is claimed there. ``sqrt(k)`` is guarded at ``k = 0`` exactly
+    (value 0, derivative 0 instead of ``0 * inf = NaN``), so the Newton Jacobian of the channel ``k = 0`` limit
+    state is finite (step 8); values and derivatives at ``k != 0`` are unchanged, and no derivative is claimed at
+    ``k = 0``.
 Invariants
     ``k = 0`` gives ``nu_t = 0`` and a zero ``k`` source exactly (the channel ``limits`` spec of section 7.1);
     at ``d = inf``, ``grad_u_sq = 0`` the ``"wall"`` sources equal ``homogeneous_rates`` (``F1 = 0``).
@@ -55,6 +58,12 @@ __all__ = ["KOmegaSST", "SSTCoefficients"]
 
 _BLENDS: tuple[str, ...] = ("wall", "inner", "outer")
 _CD_FLOOR = 1e-20  # Menter 1994: lower bound of CD_kw (a model constant, not a tolerance)
+
+
+def _sqrt_k(k: Float[Array, "*pts"]) -> Float[Array, "*pts"]:
+    """``sqrt(k)`` with a zero derivative at ``k = 0`` exactly (double ``jnp.where``; ``k != 0`` unchanged)."""
+    zero = k == 0
+    return jnp.where(zero, 0.0, jnp.sqrt(jnp.where(zero, 1.0, k)))
 
 
 def _float_scalar(x: float | int | Array) -> Array:
@@ -165,7 +174,7 @@ class KOmegaSST(AbstractRANSClosure):
         self, q: Float[Array, " nvar *pts"], d: Float[Array, "*pts"], nu: Float[Array, ""], c: SSTCoefficients
     ) -> Float[Array, "*pts"]:
         k, w = q[0], q[1]
-        arg2 = jnp.maximum(2.0 * jnp.sqrt(k) / (c.beta_star * w * d), 500.0 * nu / (d**2 * w))
+        arg2 = jnp.maximum(2.0 * _sqrt_k(k) / (c.beta_star * w * d), 500.0 * nu / (d**2 * w))
         return jnp.tanh(arg2**2)
 
     def _f1(
@@ -184,7 +193,7 @@ class KOmegaSST(AbstractRANSClosure):
             raise ValueError('blend="wall" needs the wall-normal gradients dq (Phase 10 amendment 2)')
         k, w = q[0], q[1]
         cd = jnp.maximum(2.0 * c.sigma_w2 * dq[0] * dq[1] / w, _CD_FLOOR)
-        inner = jnp.maximum(jnp.sqrt(k) / (c.beta_star * w * d), 500.0 * nu / (d**2 * w))
+        inner = jnp.maximum(_sqrt_k(k) / (c.beta_star * w * d), 500.0 * nu / (d**2 * w))
         arg1 = jnp.minimum(inner, 4.0 * c.sigma_w2 * k / (cd * d**2))
         return jnp.tanh(arg1**4)
 

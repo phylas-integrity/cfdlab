@@ -202,7 +202,9 @@ def test_iqnils_affine_converges_within_n_plus_one(n):
 def test_converged_solution_fields(name):
     """Exit criterion of section 2.2: on a contractive affine map the exit residual is ``||F(x) - x||_2 <= B``.
 
-    The map has norm 0.5; ``residual_norm`` equals the recomputed residual.
+    The map has norm 0.5; ``residual_norm`` equals the recomputed residual. The residual ``F(x) - x`` cancels
+    operands of interface size, so its round-off scale is ``max(||x||, ||F(x)||)``, not the residual itself
+    (tolerance policy; Phase 7F amendment 13).
     """
     acc = {"relax": ConstantRelaxation(1.0), "aitken": Aitken(0.5, 1.0), "iqnils": IQNILS(0.5, 6)}[name]
     a, b = _affine(6, 3, 0.5)
@@ -214,8 +216,10 @@ def test_converged_solution_fields(name):
     assert sol.n_iter.shape == sol.residual_norm.shape == sol.converged.shape == ()
     assert bool(sol.converged)
     assert 1 <= int(sol.n_iter) < COUPLING_MAX_ITER
-    rec = float(jnp.linalg.norm(_affine_fn(sol.x, (a, b)) - sol.x))
-    assert_roundoff(float(sol.residual_norm) - rec, scale=rec, n_ops=16, dtype="float64", label=f"{name}.resnorm")
+    fx = _affine_fn(sol.x, (a, b))
+    rec = float(jnp.linalg.norm(fx - sol.x))
+    operands = max(float(jnp.linalg.norm(sol.x)), float(jnp.linalg.norm(fx)))
+    assert_roundoff(float(sol.residual_norm) - rec, scale=operands, n_ops=16, dtype="float64", label=f"{name}.resnorm")
     assert_roundoff(max(0.0, rec - _bound(sol.x)), scale=1.0, n_ops=8, dtype="float64", label=f"{name}.exit")
 
 
@@ -240,6 +244,20 @@ def test_max_iter_exhausted_reports_unconverged():
     assert int(sol.n_iter) == 4
     rec = float(jnp.linalg.norm(_affine_fn(sol.x, (a, b)) - sol.x))
     assert_roundoff(float(sol.residual_norm) - rec, scale=rec, n_ops=16, dtype="float64", label="unconverged.res")
+
+
+@pytest.mark.parametrize("omega", [1.0, 0.5])
+def test_overflow_to_inf_reports_unconverged(omega):
+    """A divergent map run to IEEE overflow is not converged (amendment 9: ``inf <= atol + rtol inf`` is no exit).
+
+    Relaxation on a map of spectral norm ``1e10`` overflows float64 within about 32 updates; the loop must end
+    early on the non-finite iterate with ``converged`` False and a non-finite residual, not run to ``max_iter``.
+    """
+    a, b = _affine(3, 5, 1.0e10)
+    sol = _solve(_affine_fn, jnp.zeros(3), (a, b), ConstantRelaxation(omega), max_iter=200)
+    assert not bool(sol.converged)
+    assert not bool(jnp.isfinite(sol.residual_norm))
+    assert int(sol.n_iter) < 200
 
 
 # ---------------------------------------------------------------------------------------------------------------

@@ -34,7 +34,8 @@ deploy = ["iree-base-compiler", "iree-base-runtime"]
 
 [dependency-groups]
 dev = ["pytest>=9", "pytest-cov", "pytest-regressions", "hypothesis", "beartype==0.23.1", "ruff", "pyright",
-       "pre-commit", "mutmut", "sphinx", "myst-nb", "pydata-sphinx-theme", "jupytext",
+       "pre-commit", "mutmut", "sphinx", "myst-nb", "pydata-sphinx-theme", "sphinx-book-theme",
+       "sphinx-copybutton", "sphinx-design", "jupytext",
        "exponax==0.2.1"]
 
 [tool.uv]
