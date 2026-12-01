@@ -30,5 +30,6 @@ phase7F-contract-amendments
 turbulence
 phase10-contract-amendments
 ml
+deploy
 phase12-contract-amendments
 ```

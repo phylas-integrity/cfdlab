@@ -1302,9 +1302,10 @@
      "env": "cpu",
      "reference_keys": [],
      "passes": false,
-     "blocked": false,
-     "block_reason": null,
-     "evidence": null
+     "blocked": true,
+     "block_reason": "ring added-mass R1 fails at beta 1000, D/h 16 (0.4846 vs 0.4459) after the human-ruled re-run; Phase 7F amendment 14; see BLOCKERS.md",
+     "evidence": null,
+     "block_kind": "other"
     },
     {
      "id": "P7F-C04",

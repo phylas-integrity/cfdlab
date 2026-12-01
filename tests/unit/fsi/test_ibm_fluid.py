@@ -282,7 +282,7 @@ def test_interface_work_is_load_dot_displacement():
 RING_R, RING_RO, RING_HALF = 0.5, 1.0, 1.25
 RING_OMEGA = 2.0 * math.pi
 RING_AMP = 0.01 * RING_R  # amplitude A = 0.01 R (the C03 initial displacement)
-RING_BETA = 1.0e4  # Stokes number omega R^2 / nu
+RING_BETAS = (250.0, 1000.0)  # Stokes numbers omega R^2 / nu of C03 (amendment 14)
 RING_STEPS_PER_DH = 4  # N = 4 D / h steps per period, so omega dt is proportional to h
 RING_CG_RTOL = 1.0e-10  # forcing-solve configuration (solver setting, not an assertion tolerance)
 RING_CG_ATOL = 1.0e-12
@@ -313,12 +313,12 @@ def _ring_case(dh):
     return IBMFluid(model=model, stepper=stepper, body=body, kinematics=kin, rho_f=1.0), h
 
 
-def _ring_run(dh):
+def _ring_run(dh, beta):
     """One period of ``X(t) = A (1 - cos omega t)``: loads ``L_x`` and inner-fluid terms per step, and ``dt``."""
     fluid, _ = _ring_case(dh)
     n_steps = RING_STEPS_PER_DH * dh
     dt = 2.0 * math.pi / RING_OMEGA / n_steps
-    params = {"nu": RING_OMEGA * RING_R**2 / RING_BETA}
+    params = {"nu": RING_OMEGA * RING_R**2 / beta}
     g = fluid.model.grid
     s0 = (jnp.zeros((g.shape[0] + 1, g.shape[1]), F64), jnp.zeros((g.shape[0], g.shape[1] + 1), F64))
 
@@ -341,7 +341,7 @@ def _ring_run(dh):
     return np.asarray(loads), np.asarray(inner), dt
 
 
-def _ring_bound(h, dt):
+def _ring_bound(h, dt, beta):
     """Return ``m_a`` and the derived bound on ``max_n |L_n + m_a a(t^{n+1/2})| / (m_a A omega^2)`` (no literal band).
 
     - geometry (section 8 C03, ``c = 1/2``): each effective wall within ``h / 2`` of its radius,
@@ -360,35 +360,37 @@ def _ring_bound(h, dt):
     m = float(ma.subs(at))
     sens = abs(float(sp.diff(ma, rr).subs(at))) + abs(float(sp.diff(ma, ro).subs(at)))
     wdt = RING_OMEGA * dt
-    delta = RING_R * math.sqrt(2.0 / RING_BETA)
+    delta = RING_R * math.sqrt(2.0 / beta)
     return m, 0.5 * h * sens / m + 0.5 * wdt + wdt * wdt / 12.0 + delta * sens / m + RING_AMP / RING_R
 
 
 @pytest.mark.slow
-def test_ring_added_mass_load():
+@pytest.mark.parametrize("beta", RING_BETAS)
+def test_ring_added_mass_load(beta):
     """Section 16 R1: prescribed translation in a closed ring gives the annulus load ``-m_a a``, first order.
 
     ``X(t) = A (1 - cos omega t)`` (fluid at rest at ``t = 0``); steps ``n >= 1`` (step 0 starts from ``v(0)``,
-    not ``v^{-1/2}``) at ``D / h = 16, 32``. Asserted at each level: the relative error is within the derived bound
-    of ``_ring_bound`` (proposed band, computed here); the error decreases from ``D / h = 16`` to ``32``
-    (interface-limited convergence); and the load without the inner-fluid term misses the bound (the R1 failure
-    mode, ``rho_f pi R^2 / m_a = 0.6`` of the load).
+    not ``v^{-1/2}``) at ``D / h = 16, 32`` and Stokes number ``beta = 250, 1000`` (the C03 values, amendment
+    14). Asserted at each level: the relative error is within the derived bound of ``_ring_bound`` (proposed
+    band, computed here); the error decreases from ``D / h = 16`` to ``32`` (interface-limited convergence); and
+    the load without the inner-fluid term misses the bound (the R1 failure mode, ``rho_f pi R^2 / m_a = 0.6`` of
+    the load).
     """
     errs = []
     for dh in (16, 32):
         h = 2.0 * RING_R / dh
-        loads, inner, dt = _ring_run(dh)
-        m, bound = _ring_bound(h, dt)
+        loads, inner, dt = _ring_run(dh, beta)
+        m, bound = _ring_bound(h, dt, beta)
         t_mid = (np.arange(loads.size) + 0.5) * dt
         ref = -m * RING_AMP * RING_OMEGA**2 * np.cos(RING_OMEGA * t_mid)
         scale = m * RING_AMP * RING_OMEGA**2
         err = float(np.max(np.abs(loads[1:] - ref[1:]))) / scale
         err_no_inner = float(np.max(np.abs(loads[1:] - inner[1:] - ref[1:]))) / scale
-        print(f"ring D/h={dh}: err {err:.4e} bound {bound:.4e} no-inner err {err_no_inner:.4e}")
-        assert_within_band(err, ref=0.0, band=bound, label=f"ibm.ring.dh{dh}", band_kind="proposed")
-        assert_positive([err_no_inner - bound], scale=bound, label=f"ibm.ring.no_inner.dh{dh}")
+        print(f"ring beta={beta:g} D/h={dh}: err {err:.4e} bound {bound:.4e} no-inner err {err_no_inner:.4e}")
+        assert_within_band(err, ref=0.0, band=bound, label=f"ibm.ring.b{beta:g}.dh{dh}", band_kind="proposed")
+        assert_positive([err_no_inner - bound], scale=bound, label=f"ibm.ring.no_inner.b{beta:g}.dh{dh}")
         errs.append(err)
-    assert_positive([errs[0] - errs[1]], scale=errs[0], label="ibm.ring.decreasing")
+    assert_positive([errs[0] - errs[1]], scale=errs[0], label=f"ibm.ring.decreasing.b{beta:g}")
 
 
 def _kinematics(kind, dtype=F64):

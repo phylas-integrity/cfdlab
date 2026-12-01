@@ -136,3 +136,10 @@ is not used. Amendment 26 and BLOCKERS.md are corrected to state both failures.
   in the main environment and at the idle re-time. Accepted.
 - P13-C02: no default data URL (pass `base_url` or `CFDLAB_DATA_URL`); no real-download `network` test until a host
   is chosen.
+
+### Phase 15 conductor notes (2026-12-01)
+- Deployed set: the fv, dg and lbm families (32 rows). Out of scope, recorded not blocked: the fd2d projection rows
+  (export works; IREE and TFLite fail in the Poisson solve) and the sph, vortex and fsi rows (host callbacks fail in
+  jax.export). "Every exported model" in P15-C04 means every row in the deployed set. See docs/decisions/deploy.md.
+- The float32 policy round-off bound with n_ops = n_steps x ops_per_step is loose on long rows (tolerance 0.39 at
+  scale 2.1 against measured 1e-6); the measured errors are logged in the precision report.

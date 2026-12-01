@@ -183,3 +183,33 @@ Phase 10 amendment 8 and amendment 8 above) the scale is `max(||x||, ||F(x)||)`,
 Linux CI run of 5ffb40e measured a defect of 2.79e-17 for Aitken (residual 2.03e-12), against an atol of 3.6e-26 at
 the old scale and 8.7e-14 at the new one; Windows measures 0.0 for all three accelerators (the jitted and eager
 matrix-vector products agree bitwise there). The exit-criterion assertion is unchanged.
+
+## 14. Step 14 R1 ring re-run at the C03 Stokes numbers (2026-12-01, worker p7fE1, human ruling of 2026-12-01)
+Human ruling (gates.md, "Human rulings of 2026-12-01"): re-run the R1 ring added-mass check at the Stokes numbers
+C03 uses, where the oscillating layer is resolved; fixed before running; bound formula unchanged; if it still
+fails, C03 is blocked with kind `other`. Run plan, registered before any run:
+- Stokes numbers `beta = omega R^2 / nu = 250` and `1000` (replacing `1e4`); every other setting unchanged: the
+  amendment 12 geometry (`R = 0.5`, `R_o = 2 R`, box `[-1.25, 1.25]^2` with walls, `r_d / h = 0.42` for both
+  rings), `A = 0.01 R`, `X(t) = A (1 - cos omega t)` for one period, `N = 4 D / h` steps per period, option b CG
+  forcing solve, steps `n >= 1` compared.
+- Levels `D / h = 16` and `32` at each `beta`.
+- Bound formula unchanged (`_ring_bound`): `(h / 2)(|dm_a/dR| + |dm_a/dR_o|) / m_a + omega dt / 2 + (omega dt)^2 /
+  12 + delta (|dm_a/dR| + |dm_a/dR_o|) / m_a + A / R`, with `delta = R sqrt(2 / beta)` and `m_a = rho pi R^2 (R_o^2
+  + R^2) / (R_o^2 - R^2)`; only `beta` changes. Values it gives (computed before the run): `beta = 1000`: 0.4459 /
+  0.3082 at `D / h = 16 / 32`; `beta = 250`: 0.6069 / 0.4692 (`delta / h` = 0.36 / 0.72 and 0.72 / 1.43).
+- Test change: `test_ring_added_mass_load` is parametrized over `beta in (250, 1000)` (`RING_BETA = 1e4` replaced
+  by `RING_BETAS`, `beta` passed to `_ring_run` and `_ring_bound`); the assertions are unchanged: at each level the
+  error is within the bound (`assert_within_band`, proposed), the load without the inner-fluid term misses the
+  bound, and the error decreases from `D / h = 16` to `32`.
+- Pass rule: R1 passes only if every assertion holds at both levels for both `beta`. Then the `slow` test leaves
+  its failing state and step 16 (S-AM, then P7F-C03) is built. Otherwise the measured values are recorded here
+  and the work stops (C03 blocked, kind `other`, by the human). No `src` change, no debug cycle.
+- Result (2026-12-01; `tests/unit/fsi/test_ibm_fluid.py -k ring_added_mass`, 1 passed, 1 failed, 2444 s loaded):
+  `beta = 250`: error 0.5524 / 0.3829 against bounds 0.6069 / 0.4692 at `D / h = 16 / 32` (no-inner error 1.1278
+  / 0.9295, decreasing): passes. `beta = 1000`: error 0.4846 against 0.4459 at `D / h = 16`: fails
+  (`ToleranceError ibm.ring.b1000.dh16`); the test stops there, so `D / h = 32` was measured by a scratch script
+  that calls the test's `_ring_run` and `_ring_bound` unchanged: error 0.2473 against 0.3082 (no-inner 0.8333).
+  R1 fails under the pass rule above (one level of one `beta` out of bound). Run times: 2234 s for `beta = 250`,
+  164 s for `beta = 1000` at `D / h = 16` (loaded laptop, informational). No `src` change; step 16 (S-AM, C03) is
+  not built. `test_ring_added_mass_load[1000.0]` stays `slow` and failing (no skip, no xfail); the human blocks C03
+  with kind `other`.

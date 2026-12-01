@@ -219,3 +219,14 @@ Open items that need a human:
   archive.org item. The archived NASA TMR page is a pointer only under Q1. SymPy gives n = beta_star / beta_0 =
   75/59 (notes only).
 - To unblock: a library read of beta_0 and beta_star.
+
+## P7F-C03 (2026-12-01): ring added-mass check fails at beta 1000 (kind other)
+- Commands run: step 14 R1 ring check (3 debug cycles, Phase 7F amendment 12), then the human-ruled re-run at the
+  C03 Stokes numbers (amendment 14; ec221c9, 77e2657), bound formula unchanged.
+- Outputs: beta 250: error 0.5524 / bound 0.6069 (D/h 16), 0.3829 / 0.4692 (D/h 32), pass. beta 1000: 0.4846 /
+  0.4459 (D/h 16, fail), 0.2473 / 0.3082 (D/h 32). Without the inner-fluid term the error is 0.83 to 1.13, so the
+  check discriminates. Spike S-AM and the C03 test (step 16) were not built, per the ruling.
+- Hypotheses: the effective immersed-boundary wall sits about 1h out in oscillatory flow, beyond the h/2 of the
+  steady Couette calibration; the Stokes layer is under-resolved at beta 1000 on D/h 16.
+- Decision needed from human: accept C03 at beta 250 only, refine to D/h 32 and above for beta 1000, or keep C03
+  blocked. Until then P7F-C03 blocks Phase 7F (kind other).
