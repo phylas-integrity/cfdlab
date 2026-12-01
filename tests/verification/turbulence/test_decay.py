@@ -77,6 +77,7 @@ def _check_exponent(model: AbstractHomogeneousDecay, n_sym: sp.Expr, subs: dict[
     return n_val
 
 
+@pytest.mark.reference_blocked  # pope2000_keps_decay, wilcox2006_komega UNVERIFIED (BLOCKERS.md P10-C01)
 @pytest.mark.parametrize("closure", ["keps", "komega"])
 def test_exponent_derivation(closure: str, record_property: Any) -> None:
     """Homogeneous-decay power law (Pope 2000 section 10.4; Wilcox 2008): SymPy-derived ``n`` and ``t0``.
