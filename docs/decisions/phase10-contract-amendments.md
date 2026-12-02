@@ -155,3 +155,33 @@ n 65 (the converged case); `d_129` and the SST gap are not computed.
   in jvp only; the jvp against <grad J, d> comparison needs vjp_implicit, undeclared by amendments 13 and 16. SST
   channel converges at n 33. Decay t0 is n(c) k0 / (-dk/dt(0)); the exponent-derivative check runs inside each
   decay mode test.
+
+## 18. Dynamic LES smoke case with a positive coefficient (2026-12-01; human ruling, pre-registered before any run)
+Human ruling (2026-12-01): amendment 15's dynamic smoke case clips C_s^2 to 0 at every step, so the
+`les3d.dynamic.etdrk4` row never exercises its dynamic term. Choose a smoke case where the dynamic coefficient is
+positive, fixed before running. The smagorinsky and wale smoke cases are unchanged.
+- Candidate family: the random-phase field of `tests/unit/turbulence/les/test_germano.py`,
+  `R3(seed, k0 = 3, amp = 1.0, mean (0.3, -0.2, 0.1))` (seed 4 gave +5.0e-3 there, at N = 16 with width 2 h).
+- Case: N = 16 (two_thirds cutoff K = 5; N = 8 has K = 2 and would truncate k0 = 3), nu = 0.05, two_thirds,
+  ETDRK4(16 contour points, radius 1), dt = 0.02, 4 steps, objective kinetic energy, `params = {}`. The model's
+  width is Delta = L / N = h (not the 2 h of the unit test), so the seed-4 sign is not inherited; the rule decides.
+- Pass rule: Lilly's unclipped ratio <LM>/<MM> > 0 at all 5 states of the smoke run (t = 0, dt, ..., 4 dt),
+  measured with the public pieces of `test_models._lilly_ratio`; the minimum margin is recorded.
+- Fallback order, fixed now: seed 4, then seed 0, then seed 1; take the first seed that passes. If none passes,
+  stop and report; no further tuning (no change of k0, amp, N, nu, dt or steps).
+- Budget: under the 10 s generated-case budget where feasible; the measured time is recorded (informational on the
+  loaded laptop).
+- The old case (R3(7, 2, 2), N = 8) stays recorded by a separate test asserting it clips to 0 (documentation).
+- Outcome (2026-12-02, 43444ae): seed 4 fails (<LM>/<MM> -1.542e-3 at t = 0 rising to -2.006e-4 at t = 0.08);
+  seed 0 passes and is selected (+1.450e-3, +1.740e-3, +2.022e-3, +2.295e-3, +2.559e-3; min margin +1.450e-3);
+  seed 1 was not run. Smoke run 0.49 s after compile (15.2 s with compile, loaded laptop). On the new case the
+  dynamic term is active: SGS dissipation 6.818e-4, energy identity defect 6.1e-17 (rate_LES -0.09679,
+  rate_base -0.09611). Reruns, as measured: generated `conservation` 1 passed; P11-C01 Taylor vjp_unrolled and
+  vjp_checkpointed p0 0.9933, p1 2.0000, start ratio 48.68 (J0 269.05, dJ -0.30368, h0 0.01); dot product
+  defects 5.7e-14 and 4.3e-14 against tol 4.27e-7 (scale 1.355e4); `test_turbulence_coeffs.py -k dynamic` selects
+  only the undeclared vjp_implicit check (1 passed; the dynamic row has no coefficient to differentiate);
+  les/test_models.py 50 passed. Tie check for the Taylor sweep: at x0 +/- h0 d (the sweep's largest step, d from
+  key(0)) the ratio stays within 1.4495e-3 to 2.5600e-3 at every step, so no Taylor case is near the clip tie.
+  The old seed-7 case stays recorded as clipping to 0 (-1.49e-3 to -1.84e-3) by a separate slow test.
+- Stale prose, not changed here: docs/book/turbulence/04_les.ipynb still describes and shows output for the old
+  clipped case (SGS dissipation 0); it needs a re-execution.

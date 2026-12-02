@@ -11,7 +11,7 @@ jobs:
         with:
           version: "0.13.8"
       - run: sudo apt-get install -y jq
-      - run: uv sync --frozen
+      - run: uv sync --frozen --extra deploy  # Phase 15 deploy tests and pyright need iree, tensorflow and ai-edge-litert
       - run: uv run ruff check . && uv run ruff format --check . && uv run pyright
       - run: uv run python scripts/guard_tests.py
       - name: pytest

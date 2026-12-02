@@ -6,7 +6,7 @@ Pope 2000 section 13.4) against an independent NumPy assembly; the SGS term is a
 coefficient limits ``C_s = 0`` and ``C_w = 0`` recover the base ``RotationalNS3D`` (``CATALOG["limits"]`` by key,
 ``LimitSpec.params_override`` of amendment 1); SGS dissipation ``<2 nu_t S:S> >= 0``; the Galerkin energy identity
 ``<u, F_LES(u)> = <u, F_base(u)> - <2 nu_t S:S>`` through ``energy_rate`` (amendment 9: grid from ``model.base``); the
-dynamic coefficient ``<LM> / <MM>`` (Germano et al. 1991, Lilly 1992) measured on the smoke run (amendment 11); an
+dynamic coefficient ``<LM> / <MM>`` (Germano et al. 1991, Lilly 1992) positive on the smoke run (amendment 18); an
 ``N = 16``, ``T = 0.5`` Taylor-Green wiring run per row (finite, energy decreasing); registry identity, smoke cases
 and the TESTING_STANDARDS checklist (float32 stays float32, jit equals eager, vmap, ValueError rules, int config,
 gradients, no retracing).
@@ -23,7 +23,9 @@ import pytest
 from jax.test_util import check_grads
 
 from cfdlab import registry
+from cfdlab.core.interfaces import Case
 from cfdlab.registry.admodes import require_ad_mode
+from cfdlab.spectral.cases import random_velocity3d
 from cfdlab.spectral.fourier import to_physical, to_spectral
 from cfdlab.spectral.ns3d import RotationalNS3D
 from cfdlab.testing.invariants import CATALOG, LimitModel, run_case
@@ -53,6 +55,8 @@ CLAIMS = {SMAG: frozenset({"conservation", "limits"}), WALE_KEY: frozenset({"con
 CLAIMS[DYN] = frozenset({"conservation"})
 SMOKE_BUDGET_S = 10.0  # KICKOFF D1 time budget, not a tolerance
 MEAN = (0.3, -0.2, 0.1)
+N_OPS_COEFF = 200 * math.ceil(math.log2(16**3))  # Lilly ratio on N = 16: about 20 FFT passes, products, sums
+SMOKE_SHAPE = {SMAG: (8, 8, 8), WALE_KEY: (8, 8, 8), DYN: (16, 16, 16)}  # amendment 18: the dynamic case is N = 16
 
 
 def _case(key):
@@ -134,7 +138,8 @@ def test_les_smoke_case(key, cls, kind, refs):
     """Section 4 smoke case: N 8, nu 0.05, two_thirds, R3(7, 2, 2, mean), ETDRK4(16, 1), dt 0.02, 4 steps (timed).
 
     Coefficients come from the case parameters (amendments 5, 6): ``C_s = 0.17`` (conventional, unverified) and
-    ``C_w = 0.5`` (Nicoud and Ducros 1999 section 3.1); the dynamic row has none. Objective: kinetic energy.
+    ``C_w = 0.5`` (Nicoud and Ducros 1999 section 3.1); the dynamic row has none and its case is ``N = 16``,
+    ``R3(0, 3, 1, mean)`` (amendment 18, pre-registered). Objective: kinetic energy.
     """
     t0 = time.perf_counter()
     case = _case(key)
@@ -148,13 +153,14 @@ def test_les_smoke_case(key, cls, kind, refs):
     model = case.model
     assert type(model) is cls
     assert isinstance(model.base, RotationalNS3D)
-    assert (model.base.grid.shape, model.base.nu, model.base.dealias.rule) == ((8, 8, 8), 0.05, "two_thirds")
+    assert (model.base.grid.shape, model.base.nu, model.base.dealias.rule) == (SMOKE_SHAPE[key], 0.05, "two_thirds")
     assert isinstance(case.stepper, ETDRK4)
     assert (case.stepper.n_points, case.stepper.radius) == (16, 1.0)
     assert (case.dt, case.n_steps) == (0.02, 4)
     assert case.state0.dtype == jnp.complex128
     totals = np.asarray(model.conserved_totals(case.state0))
-    assert_array_roundoff(totals, np.asarray(MEAN), n_ops=8**3, dtype="float64", label=f"{key}:smoke_mean")
+    n_ops = math.prod(SMOKE_SHAPE[key])
+    assert_array_roundoff(totals, np.asarray(MEAN), n_ops=n_ops, dtype="float64", label=f"{key}:smoke_mean")
     if key == SMAG:
         assert isinstance(case.params["coeffs"], SmagorinskyCoefficients)
         assert float(case.params["coeffs"].c_s) == 0.17
@@ -232,7 +238,7 @@ def test_sgs_tendency_matches_numpy(key):
         )
 
 
-@pytest.mark.parametrize("key", COEF_IDS)
+@pytest.mark.parametrize("key", IDS)
 def test_sgs_dissipation_positive(key):
     """SGS dissipation ``<2 nu_t S:S> >= 0`` (eddy viscosity ``nu_t >= 0``), strictly positive on the smoke state."""
     case = _case(key)
@@ -265,8 +271,8 @@ def test_energy_rate_sgs_identity(key):
     )
 
 
-def _lilly_ratio(dyn, s, grid) -> tuple[float, float]:
-    """Unclipped ``<L_ij M_ij>`` and ``<M_ij M_ij>`` (Germano et al. 1991, Lilly 1992) from public pieces."""
+def _lilly_ratio(dyn, s, grid) -> tuple[float, float, float]:
+    """Unclipped ``<L_ij M_ij>``, ``<M_ij M_ij>`` and the operand size ``<|L_ij M_ij|>`` (Lilly 1992), public pieces."""
     hat = dyn.test_filter
     hs = hat(s, grid)
     u, hu = to_physical(s, grid), to_physical(hs, grid)
@@ -284,30 +290,61 @@ def _lilly_ratio(dyn, s, grid) -> tuple[float, float]:
     st = strain_rate(velocity_gradient(s, grid))
     sth = strain_rate(velocity_gradient(hs, grid))
     m = 2.0 * dyn.width**2 * (filt(mag(st)[None, None] * st) - dyn.ratio**2 * (mag(sth)[None, None] * sth))
-    return float(jnp.mean(jnp.sum(ell * m, axis=(0, 1)))), float(jnp.mean(jnp.sum(m * m, axis=(0, 1))))
+    lm = jnp.mean(jnp.sum(ell * m, axis=(0, 1)))
+    return (
+        float(lm),
+        float(jnp.mean(jnp.sum(m * m, axis=(0, 1)))),
+        float(jnp.mean(jnp.sum(jnp.abs(ell * m), axis=(0, 1)))),
+    )
 
 
-def test_dynamic_coefficient_margin_on_smoke_run():
-    """Amendment 11: Lilly's ratio ``<LM> / <MM>`` on the smoke run, measured at every step (recorded).
-
-    Measured: ``<LM> / <MM>`` is negative at all 5 states (-1.49e-3 at t = 0 to -1.84e-3 at t = 0.08), so the clip
-    ``max(., 0)`` is active, ``C_s^2 = 0`` bitwise and the smoke run of the dynamic row adds no SGS stress. The
-    states are not at the tie: ``-<LM> / <MM>`` is bounded away from 0 (``assert_positive``), so the derivative
-    through the clip is the zero derivative of the active branch.
-    """
-    case = _case(DYN)
+def _lilly_ratios(case: Case) -> list[tuple[float, float, float]]:
+    """``(ratio, coefficient, operand scale)`` at the 5 states of a dynamic smoke run (t = 0, dt, ..., 4 dt)."""
     model = case.model
     assert isinstance(model, DynamicLES3D)
     grid = model.base.grid
     dyn = DynamicSmagorinsky(model.delta)
-    s, ratios = case.state0, []
+    s, out = case.state0, []
     for _ in range(case.n_steps + 1):
-        lm, mm = _lilly_ratio(dyn, s, grid)
-        ratios.append(lm / mm)
-        assert float(dyn.coefficient(s, grid)) == 0.0
+        lm, mm, alm = _lilly_ratio(dyn, s, grid)
+        out.append((lm / mm, float(dyn.coefficient(s, grid)), alm / mm))
         s = run_case(case, state0=s, n_steps=1)
-    print(f"dynamic <LM>/<MM> over the smoke run: {ratios}; margin to the tie {min(-r for r in ratios):.6g}")
-    assert_positive([-r for r in ratios], scale=max(abs(r) for r in ratios), label="les_dynamic_lm_margin")
+    return out
+
+
+def test_dynamic_coefficient_margin_on_smoke_run():
+    """Amendment 18: Lilly's ratio ``<LM> / <MM>`` (Lilly 1992) is positive at every step of the dynamic smoke run.
+
+    Pre-registered rule (seeds 4, 0, 1; first positive at all 5 states). Measured on seed 0: ``+1.450e-3`` at t = 0
+    rising to ``+2.559e-3`` at t = 0.08, so the clip ``max(., 0)`` is inactive, ``C_s^2`` equals the ratio at
+    round-off and is bounded away from the tie (``assert_positive``); the dynamic SGS term is exercised.
+    """
+    rows = _lilly_ratios(_case(DYN))
+    ratios = [r for r, _, _ in rows]
+    print(f"dynamic <LM>/<MM> over the smoke run: {ratios}; min margin {min(ratios):.6g}")
+    assert len(rows) == 5
+    for i, (r, c, sc) in enumerate(rows):
+        assert_roundoff(c - r, scale=sc, n_ops=N_OPS_COEFF, dtype="float64", label=f"les_dynamic_coeff_step{i}")
+    assert_positive(ratios, scale=max(abs(r) for r in ratios), label="les_dynamic_lm_margin")
+    assert_positive([c for _, c, _ in rows], scale=max(abs(r) for r in ratios), label="les_dynamic_c_positive")
+
+
+@pytest.mark.slow  # why: measured 20.3 s on the loaded laptop
+def test_dynamic_old_case_clips_to_zero():
+    """Amendment 15 record (documentation): the section 4 case ``N = 8``, ``R3(7, 2, 2, mean)`` clips to 0.
+
+    Measured: ``<LM> / <MM>`` from ``-1.49e-3`` (t = 0) to ``-1.84e-3`` (t = 0.08), bounded away from the tie, and
+    ``C_s^2 = 0`` bitwise at every step (Lilly 1992 clip), so on that case the dynamic row is the base model.
+    """
+    model = make_les("dynamic", 8, 0.05, "two_thirds")
+    grid = model.base.grid
+    s0 = random_velocity3d(grid, seed=7, k0=2, amp=2.0, mean=MEAN)
+    stepper = ETDRK4(linear=model.linear_part(), n_points=16, radius=1.0)
+    rows = _lilly_ratios(Case(model, stepper, s0, {}, 0.02, 4, lambda s: kinetic_energy(s, grid)))
+    ratios = [r for r, _, _ in rows]
+    print(f"old dynamic case <LM>/<MM>: {ratios}; margin to the tie {min(-r for r in ratios):.6g}")
+    assert all(c == 0.0 for _, c, _ in rows)
+    assert_positive([-r for r in ratios], scale=max(abs(r) for r in ratios), label="les_dynamic_old_lm_margin")
 
 
 @pytest.mark.slow
@@ -407,7 +444,8 @@ def test_int_config_accepted():
 def test_check_grads_state(key):
     """Gradients in the state (jvp and vjp, order 1, real view) of ``J(s) = E(explicit_rhs(s))`` (finite differences).
 
-    The dynamic row sits on the active clip branch (``test_dynamic_coefficient_margin_on_smoke_run``), not the tie.
+    The dynamic row sits on the positive branch of the clip (``test_dynamic_coefficient_margin_on_smoke_run``,
+    amendment 18), away from the tie, so the derivative includes the dynamic coefficient.
     """
     case = _case(key)
     model, p = case.model, case.params

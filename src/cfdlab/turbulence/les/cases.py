@@ -12,6 +12,9 @@ Invariants
     Smoke cases (section 4): ``N = 8``, ``nu = 0.05``, two_thirds, ``R3(seed 7, k0 2, amp 2, mean (0.3, -0.2,
     0.1))``, ``dt = 0.02``, 4 steps. Coefficients come from the case parameters (Phase 10 amendments 5 and 6):
     ``C_s = 0.17`` (conventional, unverified, no numerical claim) and ``C_w = 0.5`` (Nicoud and Ducros 1999).
+    The dynamic row's smoke case (Phase 10 amendment 18, pre-registered) is ``N = 16``, ``R3(seed 0, k0 3, amp 1,
+    mean (0.3, -0.2, 0.1))``, otherwise as above: Lilly's ratio ``<LM>/<MM>`` is positive at every step (minimum
+    about ``+1.45e-3``), so the dynamic term is active; the section 4 case clips it to 0 (amendment 15).
 Limitations
     ``tgv_les_run`` is the P10-C08 setup (``Re = 1600``); at ``N = 64`` and ``T = 20`` it is a GPU job.
 
@@ -56,6 +59,7 @@ _KINDS: dict[str, type[AbstractSpectralLES]] = {
 SMOKE_N, SMOKE_NU, SMOKE_DT, SMOKE_STEPS = 8, 0.05, 0.02, 4
 SMOKE_C_S = 0.17  # conventional, unverified (amendment 6): a case parameter without a numerical claim
 SMOKE_C_W = 0.5  # Nicoud and Ducros 1999, section 3.1 (amendment 6 source check)
+DYNAMIC_SMOKE_N, DYNAMIC_SMOKE_SEED, DYNAMIC_SMOKE_K0, DYNAMIC_SMOKE_AMP = 16, 0, 3, 1.0  # amendment 18
 TGV_NU = 1.0 / 1600.0
 TGV_RECORD_EVERY = 0.05
 
@@ -97,10 +101,10 @@ def _params(kind: str) -> dict[str, Any]:
     return {}
 
 
-def _smoke(kind: str) -> Case:
-    model = make_les(kind)
+def _smoke(kind: str, n: int = SMOKE_N, seed: int = 7, k0: int = 2, amp: float = 2.0) -> Case:
+    model = make_les(kind, n)
     grid = model.base.grid
-    s0 = random_velocity3d(grid, seed=7, k0=2, amp=2.0, mean=(0.3, -0.2, 0.1))
+    s0 = random_velocity3d(grid, seed=seed, k0=k0, amp=amp, mean=(0.3, -0.2, 0.1))
     stepper = ETDRK4(linear=model.linear_part(), n_points=16, radius=1.0)
 
     def objective(s: Any) -> Any:
@@ -132,14 +136,21 @@ def wale_smoke_case() -> Case:
 
 
 def dynamic_smoke_case() -> Case:
-    """Return the ``les3d.dynamic.etdrk4`` smoke case (section 4); no coefficient parameter.
+    """Return the ``les3d.dynamic.etdrk4`` smoke case (Phase 10 amendment 18); no coefficient parameter.
 
     Returns
     -------
     Case
-        As ``smagorinsky_smoke_case`` with the dynamic model and ``params = {}``.
+        ``N = 16``, ``nu = 0.05``, two_thirds, ``R3(0, 3, 1, (0.3, -0.2, 0.1))``, ETDRK4(16, 1), dt 0.02, 4 steps,
+        the dynamic model and ``params = {}``.
+
+    Notes
+    -----
+    Pre-registered selection (amendment 18: seeds 4, 0, 1 in order, first with ``<LM>/<MM> > 0`` at all 5 states):
+    seed 4 is negative throughout (``-1.54e-3`` to ``-2.0e-4``), seed 0 is positive throughout (``+1.450e-3`` to
+    ``+2.559e-3``), so the clipped coefficient is the active Lilly ratio at every step.
     """
-    return _smoke("dynamic")
+    return _smoke("dynamic", DYNAMIC_SMOKE_N, DYNAMIC_SMOKE_SEED, DYNAMIC_SMOKE_K0, DYNAMIC_SMOKE_AMP)
 
 
 def tgv_les_run(

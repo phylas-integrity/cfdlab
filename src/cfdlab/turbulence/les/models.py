@@ -15,9 +15,10 @@ AD modes
     ``jvp``, ``vjp_unrolled`` and ``vjp_checkpointed`` through ``cfdlab.time.integrate`` (pure ``jnp``). The
     coefficient sets ``params["coeffs"]`` are arrays, so ``jax.grad`` reaches ``C_s`` and ``C_w``. Not differentiable
     (no derivative claimed): Smagorinsky at ``S = 0``, WALE at ``g = 0``, and the dynamic clip ``max(C_s^2, 0)``
-    at its tie. On the smoke run ``<LM> / <MM>`` is negative (-1.49e-3 to -1.84e-3, measured in
-    tests/unit/turbulence/les/test_models.py), so the clip is active, ``C_s^2 = 0`` and the dynamic smoke run adds
-    no SGS stress; its derivative is that of the active (zero) branch, not taken at the tie.
+    at its tie. On the smoke run (Phase 10 amendment 18) ``<LM> / <MM>`` is positive (+1.450e-3 to +2.559e-3,
+    measured in tests/unit/turbulence/les/test_models.py), so the clip is inactive, ``C_s^2`` is the Lilly ratio
+    and the dynamic smoke run carries the SGS stress; its derivative is that of the positive branch, away from the
+    tie.
 Invariants
     ``conservation``: the SGS term is a Fourier divergence, so its ``k = 0`` mode is exactly 0 and the mean momentum
     (``base.conserved_totals``) is conserved as in the base model. ``limits`` (Smagorinsky, WALE): ``C_s = 0`` or
