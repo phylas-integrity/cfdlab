@@ -1303,9 +1303,9 @@
      "reference_keys": [],
      "passes": false,
      "blocked": true,
-     "block_reason": "ring added-mass R1 fails at beta 1000, D/h 16 (0.4846 vs 0.4459) after the human-ruled re-run; Phase 7F amendment 14; see BLOCKERS.md",
+     "block_reason": "withdrawn as a measured limitation by human ruling 2026-12-02: immersed-boundary added mass 1.25 m_a at D/h 24, |f_inf/f_0 - 1| 0.0523 vs 0.0441 (Phase 7F amendment 15)",
      "evidence": null,
-     "block_kind": "other"
+     "block_kind": "withdrawn"
     },
     {
      "id": "P7F-C04",
@@ -1407,10 +1407,13 @@
      "test": "tests/unit/lbm/test_lattices.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "253b712ce3b2337d78eb910bd364161ddb5f12f9",
+      "tail": "......................................................                   [100%]\n54 passed in 33.35s\n   Building cfdlab @ file:///C:/Users/visha/dev/cfdlab\n      Built cfdlab @ file:///C:/Users/visha/dev/cfdlab\nUninstalled 1 package in 14ms\nInstalled 1 package in 11ms"
+     }
     },
     {
      "id": "P08-C02",
@@ -1418,10 +1421,13 @@
      "test": "tests/invariants/test_conservation.py -k lbm",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "253b712ce3b2337d78eb910bd364161ddb5f12f9",
+      "tail": "..................................                                       [100%]\n34 passed, 47 deselected in 39.09s"
+     }
     },
     {
      "id": "P08-C03",
@@ -1429,10 +1435,13 @@
      "test": "tests/verification/lbm/test_transport.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "253b712ce3b2337d78eb910bd364161ddb5f12f9",
+      "tail": "....................................                                     [100%]\n36 passed in 202.54s (0:03:22)"
+     }
     },
     {
      "id": "P08-C04",
@@ -1442,10 +1451,13 @@
       "ginzburg_trt_magic"
      ],
      "env": "cpu",
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "253b712ce3b2337d78eb910bd364161ddb5f12f9",
+      "tail": "...........................................................              [100%]\n59 passed in 989.53s (0:16:29)"
+     }
     },
     {
      "id": "P08-C05",
@@ -1453,10 +1465,13 @@
      "test": "tests/unit/lbm/test_boundaries.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "253b712ce3b2337d78eb910bd364161ddb5f12f9",
+      "tail": "........................................................................ [ 66%]\n.....................................                                    [100%]\n109 passed in 1060.63s (0:17:40)"
+     }
     },
     {
      "id": "P08-C06",
@@ -1464,10 +1479,13 @@
      "test": "tests/invariants/test_galilean.py -k lbm",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "253b712ce3b2337d78eb910bd364161ddb5f12f9",
+      "tail": "........                                                                 [100%]\n8 passed, 3 deselected in 95.59s (0:01:35)"
+     }
     },
     {
      "id": "P08-C07",
@@ -1475,10 +1493,13 @@
      "test": "tests/unit/lbm/test_kbc_stability.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "253b712ce3b2337d78eb910bd364161ddb5f12f9",
+      "tail": "...                                                                      [100%]\n3 passed in 69.16s (0:01:09)"
+     }
     },
     {
      "id": "P08-C08",
@@ -1494,7 +1515,8 @@
      "evidence": null,
      "block_kind": "reference"
     }
-   ]
+   ],
+   "status": "passed_with_blocks"
   },
   {
    "id": "09",
@@ -1509,10 +1531,13 @@
      "test": "tests/unit/sph/test_kernels.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "82bfea674cbbd4ec9421fca6101644061869de84",
+      "tail": "..........................................................               [100%]\n58 passed in 100.54s (0:01:40)"
+     }
     },
     {
      "id": "P09-C02",
@@ -1520,10 +1545,13 @@
      "test": "tests/unit/particles/test_neighbours.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "82bfea674cbbd4ec9421fca6101644061869de84",
+      "tail": ".....................................                                    [100%]\n37 passed in 207.09s (0:03:27)"
+     }
     },
     {
      "id": "P09-C03",
@@ -1531,10 +1559,13 @@
      "test": "tests/invariants/test_conservation.py -k sph",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "82bfea674cbbd4ec9421fca6101644061869de84",
+      "tail": "..........                                                               [100%]\n10 passed, 71 deselected in 557.89s (0:09:17)"
+     }
     },
     {
      "id": "P09-C04",
@@ -1542,10 +1573,13 @@
      "test": "tests/verification/sph",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "82bfea674cbbd4ec9421fca6101644061869de84",
+      "tail": "........                                                                 [100%]\n8 passed in 210.57s (0:03:30)"
+     }
     },
     {
      "id": "P09-C05",
@@ -1569,10 +1603,13 @@
       "lamb_kirchhoff_ellipse"
      ],
      "env": "cpu",
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "82bfea674cbbd4ec9421fca6101644061869de84",
+      "tail": ".............                                                            [100%]\n13 passed in 896.97s (0:14:56)"
+     }
     },
     {
      "id": "P09-C07",
@@ -1582,10 +1619,13 @@
       "johnson1985_hertz"
      ],
      "env": "cpu",
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "82bfea674cbbd4ec9421fca6101644061869de84",
+      "tail": "...                                                                      [100%]\n3 passed in 46.86s"
+     }
     },
     {
      "id": "P09-C08",
@@ -1593,10 +1633,13 @@
      "test": "tests/invariants/test_dem.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "82bfea674cbbd4ec9421fca6101644061869de84",
+      "tail": "........                                                                 [100%]\n8 passed in 201.45s (0:03:21)"
+     }
     },
     {
      "id": "P09-C09",
@@ -1604,10 +1647,13 @@
      "test": "tests/verification/dem/test_rolling.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "82bfea674cbbd4ec9421fca6101644061869de84",
+      "tail": ".........                                                                [100%]\n9 passed in 89.11s (0:01:29)"
+     }
     },
     {
      "id": "P09-C10",
@@ -1615,10 +1661,13 @@
      "test": "tests/invariants/test_cfd_dem.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "82bfea674cbbd4ec9421fca6101644061869de84",
+      "tail": ".............                                                            [100%]\n13 passed in 252.68s (0:04:12)"
+     }
     },
     {
      "id": "P09-C11",
@@ -1636,7 +1685,8 @@
      "evidence": null,
      "block_kind": "reference"
     }
-   ]
+   ],
+   "status": "passed_with_blocks"
   },
   {
    "id": "10",
@@ -1666,10 +1716,13 @@
      "test": "tests/invariants/test_positivity.py -k rans",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "131baf4c68ca23fbbd9159413153431caaea6aa0",
+      "tail": ".........                                                                [100%]\n9 passed, 14 deselected in 67.88s (0:01:07)"
+     }
     },
     {
      "id": "P10-C03",
@@ -1677,10 +1730,13 @@
      "test": "tests/unit/turbulence/test_limits.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "131baf4c68ca23fbbd9159413153431caaea6aa0",
+      "tail": ".....                                                                    [100%]\n5 passed in 111.59s (0:01:51)"
+     }
     },
     {
      "id": "P10-C04",
@@ -1690,10 +1746,13 @@
       "mkm1999"
      ],
      "env": "cpu",
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "131baf4c68ca23fbbd9159413153431caaea6aa0",
+      "tail": "...................                                                      [100%]\n19 passed in 400.80s (0:06:40)"
+     }
     },
     {
      "id": "P10-C05",
@@ -1701,10 +1760,13 @@
      "test": "tests/ad/test_turbulence_coeffs.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "131baf4c68ca23fbbd9159413153431caaea6aa0",
+      "tail": "................................                                         [100%]\n32 passed in 200.14s (0:03:20)"
+     }
     },
     {
      "id": "P10-C06",
@@ -1712,10 +1774,13 @@
      "test": "tests/unit/turbulence/les",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "131baf4c68ca23fbbd9159413153431caaea6aa0",
+      "tail": "........................................................................ [ 47%]\n........................................................................ [ 95%]\n.......                                                                  [100%]\n151 passed in 266.71s (0:04:26)"
+     }
     },
     {
      "id": "P10-C07",
@@ -1723,10 +1788,13 @@
      "test": "tests/unit/turbulence/test_diagnostics.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "131baf4c68ca23fbbd9159413153431caaea6aa0",
+      "tail": ".....................                                                    [100%]\n21 passed in 46.30s"
+     }
     },
     {
      "id": "P10-C08",
@@ -1741,7 +1809,8 @@
      "block_reason": null,
      "evidence": null
     }
-   ]
+   ],
+   "status": "passed_with_blocks"
   },
   {
    "id": "11",
@@ -1878,10 +1947,13 @@
      "test": "tests/unit/rom/test_pod.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "c4a42afe874cc27075bee80c5c05040139b8f326",
+      "tail": ".................................                                        [100%]\n33 passed in 33.38s"
+     }
     },
     {
      "id": "P12-C02",
@@ -1889,10 +1961,13 @@
      "test": "tests/verification/rom/test_pod_galerkin.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "c4a42afe874cc27075bee80c5c05040139b8f326",
+      "tail": ".............................................................            [100%]\n61 passed in 25.15s"
+     }
     },
     {
      "id": "P12-C03",
@@ -1900,10 +1975,13 @@
      "test": "tests/verification/rom/test_dmd_opinf.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "c4a42afe874cc27075bee80c5c05040139b8f326",
+      "tail": "....                                                                     [100%]\n4 passed in 27.98s"
+     }
     },
     {
      "id": "P12-C04",
@@ -1911,10 +1989,13 @@
      "test": "tests/invariants/test_rom_structure.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "c4a42afe874cc27075bee80c5c05040139b8f326",
+      "tail": "....                                                                     [100%]\n4 passed in 27.27s"
+     }
     },
     {
      "id": "P12-C05",
@@ -1922,10 +2003,13 @@
      "test": "tests/validation/ml/test_pinn_burgers.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "c4a42afe874cc27075bee80c5c05040139b8f326",
+      "tail": "..                                                                       [100%]\n2 passed in 299.77s (0:04:59)"
+     }
     },
     {
      "id": "P12-C06",
@@ -1933,10 +2017,13 @@
      "test": "tests/unit/ml/test_equivariance.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "c4a42afe874cc27075bee80c5c05040139b8f326",
+      "tail": "..............                                                           [100%]\n14 passed in 54.86s"
+     }
     },
     {
      "id": "P12-C07",
@@ -1944,10 +2031,13 @@
      "test": "tests/validation/ml/test_solver_in_loop.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "c4a42afe874cc27075bee80c5c05040139b8f326",
+      "tail": "........                                                                 [100%]\n8 passed in 123.27s (0:02:03)"
+     }
     },
     {
      "id": "P12-C08",
@@ -1955,12 +2045,16 @@
      "test": "tests/invariants/test_rollout_stability.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "c4a42afe874cc27075bee80c5c05040139b8f326",
+      "tail": ".........................                                                [100%]\n25 passed in 65.61s (0:01:05)"
+     }
     }
-   ]
+   ],
+   "status": "passed"
   },
   {
    "id": "13",
@@ -1984,10 +2078,13 @@
      "test": "tests/perf/test_benchmark_harness.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "5e3627d212e9b9945ea6c40c32598c29a86ebed5",
+      "tail": "...............................................................          [100%]\n63 passed in 218.87s (0:03:38)"
+     }
     },
     {
      "id": "P13-C02",
@@ -1995,10 +2092,13 @@
      "test": "tests/unit/benchmarks/test_fetch.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "5e3627d212e9b9945ea6c40c32598c29a86ebed5",
+      "tail": ".......                                                                  [100%]\n7 passed in 6.89s"
+     }
     },
     {
      "id": "P13-C03",
@@ -2006,10 +2106,13 @@
      "test": "tests/ad/test_distributed.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "5e3627d212e9b9945ea6c40c32598c29a86ebed5",
+      "tail": "..                                                                       [100%]\n2 passed in 17.60s"
+     }
     },
     {
      "id": "P13-C04",
@@ -2017,10 +2120,13 @@
      "test": "tests/harness/test_wheel.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "5e3627d212e9b9945ea6c40c32598c29a86ebed5",
+      "tail": "..                                                                       [100%]\n2 passed in 397.63s (0:06:37)"
+     }
     },
     {
      "id": "P13-C05",
@@ -2028,12 +2134,16 @@
      "test": "tests/harness/test_docs_build.py",
      "env": "cpu",
      "reference_keys": [],
-     "passes": false,
+     "passes": true,
      "blocked": false,
      "block_reason": null,
-     "evidence": null
+     "evidence": {
+      "sha": "5e3627d212e9b9945ea6c40c32598c29a86ebed5",
+      "tail": ".                                                                        [100%]\n1 passed in 247.16s (0:04:07)"
+     }
     }
-   ]
+   ],
+   "status": "passed"
   },
   {
    "id": "14",

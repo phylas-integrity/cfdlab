@@ -62,7 +62,8 @@ empty_parameter_set_mark = "fail_at_collect"
 testpaths = ["tests"]
 markers = ["unit", "verification", "invariants", "validation", "ad", "regression", "perf",
            "slow", "gpu: needs CUDA (Vast.ai)", "network", "openfoam: needs Docker OpenFOAM", "float32",
-           "reference_blocked: reads an UNVERIFIED reference key (BLOCKERS.md); fails by design until verified"]
+           "reference_blocked: reads an UNVERIFIED reference key (BLOCKERS.md); fails by design until verified",
+           "known_shortfall: a measured shortfall withdrawn by human ruling (docs/decisions); threshold unchanged"]
 
 [tool.coverage.run]
 branch = true

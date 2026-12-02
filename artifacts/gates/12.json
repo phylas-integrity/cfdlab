@@ -1,0 +1,63 @@
+{
+ "phase": "12",
+ "sha": "c4a42afe874cc27075bee80c5c05040139b8f326",
+ "time": "2026-12-02T21:18:07.734570+00:00",
+ "results": [
+  {
+   "id": "P12-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/rom/test_pod.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".................................                                        [100%]\n33 passed in 33.38s"
+  },
+  {
+   "id": "P12-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/rom/test_pod_galerkin.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".............................................................            [100%]\n61 passed in 25.15s"
+  },
+  {
+   "id": "P12-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/rom/test_dmd_opinf.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "....                                                                     [100%]\n4 passed in 27.98s"
+  },
+  {
+   "id": "P12-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_rom_structure.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "....                                                                     [100%]\n4 passed in 27.27s"
+  },
+  {
+   "id": "P12-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/ml/test_pinn_burgers.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..                                                                       [100%]\n2 passed in 299.77s (0:04:59)"
+  },
+  {
+   "id": "P12-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/ml/test_equivariance.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..............                                                           [100%]\n14 passed in 54.86s"
+  },
+  {
+   "id": "P12-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/ml/test_solver_in_loop.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........                                                                 [100%]\n8 passed in 123.27s (0:02:03)"
+  },
+  {
+   "id": "P12-C08",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_rollout_stability.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".........................                                                [100%]\n25 passed in 65.61s (0:01:05)"
+  }
+ ]
+}

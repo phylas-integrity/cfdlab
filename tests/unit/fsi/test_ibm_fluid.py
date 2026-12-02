@@ -282,7 +282,9 @@ def test_interface_work_is_load_dot_displacement():
 RING_R, RING_RO, RING_HALF = 0.5, 1.0, 1.25
 RING_OMEGA = 2.0 * math.pi
 RING_AMP = 0.01 * RING_R  # amplitude A = 0.01 R (the C03 initial displacement)
-RING_BETAS = (250.0, 1000.0)  # Stokes numbers omega R^2 / nu of C03 (amendment 14)
+# Stokes numbers omega R^2 / nu of C03 (amendment 14). beta = 1000 misses the bound at D/h = 16 (0.4846 vs 0.4459):
+# a recorded shortfall by human ruling 2026-12-02 (C03 accepted at beta = 250); it stays in the suite, marked.
+RING_BETAS = (250.0, pytest.param(1000.0, marks=pytest.mark.known_shortfall))
 RING_STEPS_PER_DH = 4  # N = 4 D / h steps per period, so omega dt is proportional to h
 RING_CG_RTOL = 1.0e-10  # forcing-solve configuration (solver setting, not an assertion tolerance)
 RING_CG_ATOL = 1.0e-12

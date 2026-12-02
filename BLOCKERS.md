@@ -190,7 +190,7 @@ Open items that need a human:
   vw40.log). Outcome: C05 withdrawn from the Phase 09 gate as a known limitation (amendment 18). Measured gap of the
   last valid run (b138da5), T_h - T_ref at Z = 1.22, 1.89, 2.33, 2.78, 3.22, 3.67: na20 +0.057, +0.026, +0.050,
   +0.054, +0.040, +0.030; na40 +0.057, +0.030, +0.066, +0.079, +0.071, +0.065; bands 0.010, 0.025, 0.035, 0.045,
-  0.035, 0.030. Open defect for the conductor: a82954e leaves the free-slip wall permeable in src.
+  0.035, 0.030. The a82954e wall-velocity change was reverted in 8437591 (no open defect).
 
 ## P09-C04 (2026-11-28): S-TVF Taylor-Green order fit outside 2 +/- 0.15 (kind other)
 - Commands run: pre-registered spike S-TVF (n = 32, 48, 64; h = 3 dx; c0 = 10) on main code (wt/p9stvf at ec2d65d,
@@ -230,3 +230,14 @@ Open items that need a human:
   steady Couette calibration; the Stokes layer is under-resolved at beta 1000 on D/h 16.
 - Decision needed from human: accept C03 at beta 250 only, refine to D/h 32 and above for beta 1000, or keep C03
   blocked. Until then P7F-C03 blocks Phase 7F (kind other).
+- Resolved 2026-12-02 by human ruling: C03 accepted at beta = 250; beta = 1000 kept as a `known_shortfall` case.
+
+## P7F-C03 (2026-12-02, second block): spike S-AM fails criterion (3) (kind other)
+- Commands run: spike S-AM at the pre-registered fallback (D/h = 24, 2 periods, 192 steps, b_geom 0.0341 at that h),
+  beta 250 and 1000 (both needed for f_inf and b_visc); amendment 15 (e52612c). No debug cycles: amendment 12's three
+  cycles already tested the effective-wall mechanism.
+- Outputs: stable at both betas (2 to 6 IQN-ILS iterations); f(250)/f_0 0.92773, f(1000)/f_0 0.93773 (criterion 2
+  passes); f_inf/f_0 0.94772, |f_inf/f_0 - 1| 0.0523 against b_geom + b_visc 0.0441 (criterion 3 fails); beta 250
+  alone 0.0723, also outside. Effective added mass 1.25 m_a, consistent with the R1 ring (1.21).
+- Decision needed from human: C03 cannot pass at beta 250 alone (its band needs the beta 1000 run). Options: withdraw
+  C03 as a measured limitation (`gate.py --withdraw`), or keep it blocked. Until then P7F-C03 blocks Phase 7F.

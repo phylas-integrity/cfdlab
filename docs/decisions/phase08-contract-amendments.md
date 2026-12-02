@@ -100,3 +100,11 @@
    N and res are unaffected.
    (c) Re 100 n = 128 has a 1363 s gap between `T = 3` and `T = 4` in its log (the process was not running: a
    suspend or stall, cause unknown). Without that gap its wall is about 349 s. This measured cost is not used.
+
+11. Correction to amendment 9 (2026-12-02, conductor, from the Phase 08 verifier). The Q6 fallback trigger was not
+    met: step 15 never ran the KBC rows, and the cited failure (p1 1.346) is the Phase 11 P11-C01 sweep at its own
+    h0 = 1e-4. A verifier rerun of step 15's Taylor test at h0 = 1e-5 passes on both KBC rows (D2Q9 p1 2.0047, D3Q27
+    p1 2.0292) and fails at h0 = 1e-3 (p1 1.719, 1.626). The KBC rows keep declaring no AD modes, now as a
+    conductor ruling: the registry-wide P11-C01 sweep, which every declared reverse-mode row must pass, fails them,
+    so declaring the modes would break the sweep. This under-claims; restoring them needs a row-specific h0 in the
+    sweep (a Phase 11 change) and is not done here.

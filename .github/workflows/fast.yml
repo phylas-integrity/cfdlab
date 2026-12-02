@@ -19,7 +19,7 @@ jobs:
           # The public repo omits .claude/, so the hook scripts tested by tests/harness/test_hooks.py are absent.
           extra=""
           if [ ! -d .claude/hooks ]; then extra="--ignore=tests/harness/test_hooks.py"; fi
-          uv run pytest -m "not slow and not gpu and not network and not openfoam and not reference_blocked" -q $extra
+          uv run pytest -m "not slow and not gpu and not network and not openfoam and not reference_blocked and not known_shortfall" -q $extra
 
   # Tests that read an UNVERIFIED reference key (BLOCKERS.md) fail by design until the key is verified. They run
   # here, visibly, and are allowed to fail so that the fast badge reports everything else.
@@ -32,4 +32,4 @@ jobs:
         with:
           version: "0.13.8"
       - run: uv sync --frozen
-      - run: uv run pytest -m "reference_blocked and not slow and not gpu" -q -rf
+      - run: uv run pytest -m "(reference_blocked or known_shortfall) and not slow and not gpu" -q -rf

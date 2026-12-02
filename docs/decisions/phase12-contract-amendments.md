@@ -98,3 +98,8 @@ until the human rules again.
   initialization; thresholds unchanged, measured values recorded here.
 - Steps 18 and 19 (C07, C08; 74ce249, 7c962ca): values match the prototype; each file takes about 10 min loaded and
   prints nothing for 9 min during training (gate runs them in the background).
+
+## 12. Pointer (2026-12-02): DeepONet training withdrawn
+Amendments 6 and 10: the DeepONet training criterion (ratio 9.01 against 10) was withdrawn as a recorded shortfall by
+human ruling on 2026-12-02 (docs/decisions/gates.md, "Human rulings of 2026-12-02"); the test remains, marked
+`known_shortfall`, threshold unchanged. It was never a P12 gate criterion.

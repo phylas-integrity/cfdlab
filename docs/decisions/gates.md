@@ -143,3 +143,31 @@ is not used. Amendment 26 and BLOCKERS.md are corrected to state both failures.
   jax.export). "Every exported model" in P15-C04 means every row in the deployed set. See docs/decisions/deploy.md.
 - The float32 policy round-off bound with n_ops = n_steps x ops_per_step is loose on long rows (tolerance 0.39 at
   scale 2.1 against measured 1e-6); the measured errors are logged in the precision report.
+
+### Human rulings of 2026-12-02
+- P7F-C03 is accepted at beta = 250 only. The ring added-mass check at beta = 1000 (0.4846 against bound 0.4459 at
+  D/h = 16, Phase 7F amendment 14) is a recorded shortfall: its test case stays in the suite under the
+  `known_shortfall` marker, with the bound unchanged. P7F-C03 is unblocked; step 16 (S-AM, C03) is built at beta = 250.
+- The DeepONet training criterion (Phase 12 amendment 6, ratio 9.01 against 10) is withdrawn as a recorded shortfall:
+  the test stays, marked `known_shortfall`, threshold unchanged. It is not a P12 gate criterion.
+- `known_shortfall` tests are deselected from the fast tier and nightly; the fast workflow's allowed-to-fail job
+  runs the non-slow ones together with `reference_blocked` tests.
+
+### Phase 10 human rulings (recorded 2026-12-02; given 2026-11-30 to 2026-12-02)
+- SA channel row declares `jvp` only (asked and answered 2026-11-30; Phase 10 amendment 13).
+- SST channel row declares `jvp` only and claims positivity only, its limits claim dropped (asked and answered
+  2026-11-30; amendment 16).
+- Dynamic LES row: choose a smoke case with a positive dynamic coefficient, fixed before running (human instruction
+  2026-12-02 "take care of dynamic LES" after the option was put to the human; amendment 18). The amendment 18
+  pre-registration commit (627a6c4) precedes its results commit (43444ae) by 46 s, so the seed order is attested by
+  the amendment text and by the outcome following it (seed 4 fails, seed 0 passes), not by elapsed time.
+
+### Phase 09 conductor notes (2026-12-02, from the Phase 09 verifier)
+- `TVF_ERROR_BOUND = 1.0e-2` in tests/verification/sph/test_tvf_taylor_green.py is the human-ruled error bound of
+  2026-11-28 (amendment 19), fixed before the run and passed to `assert_within_band`; like the DFG and Martin-Moyce
+  bands it is a ruled band value, not a round-off tolerance, so it stays a named test constant citing the ruling.
+- P09-C04's other two contract files (test_taylor_green_sph.py, test_isph_divergence.py) were never written; they are
+  added before the gate is marked.
+- P7F-C03 is withdrawn from the 7F gate as a measured limitation (human ruling 2026-12-02, after spike S-AM failed
+  criterion 3; amendment 15): the immersed-boundary effective added mass is 1.25 m_a at D/h = 24. The test draft and
+  run data are recorded in amendment 15; the bound is unchanged.

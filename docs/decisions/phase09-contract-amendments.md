@@ -112,13 +112,6 @@
     `ops_per_step()`), shared module-level helpers instead of subclassing a final class, stricter ValueError rules,
     and the builder signatures as committed (tank and dam-break builders return config dicts).
 
-12. Step 6 (b9ca0c8, SPH rows): 39 passed; 2 new generated cases. Open defect: particles/kdk.py (step 2) predates
-    revision 5 and `PredictorKDK.step` does not call `model.merge_flags`, so the sticky `nl_overflow` flag is lost
-    after each step; a follow-up commit to kdk.py adds the call and the section 3.2 unit test (overflow at step 2,
-    integrate, check_overflow raises), before step 7. Accepted: required static `cap` on WCSPH and DeltaWCSPH (for
-    `ops_per_step()`), shared module-level helpers instead of subclassing a final class, stricter ValueError rules,
-    and the builder signatures as committed (tank and dam-break builders return config dicts).
-
 13. kdk follow-up (6ceb455): `PredictorKDK.step` calls `model.merge_flags`, so the sticky `nl_overflow` flag
     survives every step (test: overflow at step 2 of 4, `check_overflow` raises; failed first). Ruling: `merge_flags`
     is optional on the runtime-checkable `KDKModel` protocol (called when the model defines it; every SPH model

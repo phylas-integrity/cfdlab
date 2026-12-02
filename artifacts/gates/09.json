@@ -1,0 +1,84 @@
+{
+ "phase": "09",
+ "sha": "82bfea674cbbd4ec9421fca6101644061869de84",
+ "time": "2026-12-02T23:06:13.463388+00:00",
+ "results": [
+  {
+   "id": "P09-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/sph/test_kernels.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..........................................................               [100%]\n58 passed in 100.54s (0:01:40)"
+  },
+  {
+   "id": "P09-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/particles/test_neighbours.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".....................................                                    [100%]\n37 passed in 207.09s (0:03:27)"
+  },
+  {
+   "id": "P09-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_conservation.py -k sph",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..........                                                               [100%]\n10 passed, 71 deselected in 557.89s (0:09:17)"
+  },
+  {
+   "id": "P09-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/sph",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........                                                                 [100%]\n8 passed in 210.57s (0:03:30)"
+  },
+  {
+   "id": "P09-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/sph/test_dam_break.py",
+   "returncode": 1,
+   "passed": false,
+   "tail": "   1.67  1.4435  1.43  0.0135  0.005 False\n   1.89  1.6595  1.63  0.0295  0.025 True\n   2.11  1.8590  1.83  0.0290  0.005 False\n   2.33  2.0463  1.98  0.0663  0.035 True\n   2.56  2.2294  2.20  0.0294  0.005 False\n   2.78  2.3985  2.32  0.0785  0.045 True\n   3.00  2.5632  2.51  0.0532  0.005 False\n   3.22  2.7210  2.65  0.0710  0.035 True\n   3.44  2.8757  2.83  0.0457  0.005 False\n   3.67  3.0345  2.97  0.0645  0.030 True\n   3.89  3.2110  3.11  0.1010  0.005 False\n=========================== short test summary info ===========================\nFAILED tests/validation/sph/test_dam_break.py::test_dam_break_front_arrival[na20]\nFAILED tests/validation/sph/test_dam_break.py::test_dam_break_front_arrival[na40]\n2 failed, 2 passed in 125.76s (0:02:05)"
+  },
+  {
+   "id": "P09-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/vortex",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".............                                                            [100%]\n13 passed in 896.97s (0:14:56)"
+  },
+  {
+   "id": "P09-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/dem/test_hertz.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...                                                                      [100%]\n3 passed in 46.86s"
+  },
+  {
+   "id": "P09-C08",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_dem.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........                                                                 [100%]\n8 passed in 201.45s (0:03:21)"
+  },
+  {
+   "id": "P09-C09",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/dem/test_rolling.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".........                                                                [100%]\n9 passed in 89.11s (0:01:29)"
+  },
+  {
+   "id": "P09-C10",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_cfd_dem.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".............                                                            [100%]\n13 passed in 252.68s (0:04:12)"
+  },
+  {
+   "id": "P09-C11",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/cfd_dem",
+   "returncode": 1,
+   "passed": false,
+   "tail": ">           raise UnverifiedReference(\n                f\"{key}: status={status}; verify against {node.get('source', '?')} ({node.get('locator', '?')})\"\n            )\nE           cfdlab.testing.provenance.UnverifiedReference: richardson_zaki1954.n_low_re: status=UNVERIFIED; verify against Richardson and Zaki, Sedimentation and fluidisation: Part I, Trans. Inst. Chem. Eng. 32 (1954) 35-53; reprinted in Chem. Eng. Res. Des. 75 (1997) S82-S100, doi:10.1016/S0263-8762(97)80006-8 (exponent n of the correlation at low particle Reynolds number (not read))\n\nkey        = 'richardson_zaki1954.n_low_re'\nnode       = {'value': nan, 'band': nan, 'band_kind': 'published', 'units': 'dimensionless (exponent n of V/V_t = eps^n in the low-Reynolds-number range)', ...}\npart       = 'n_low_re'\nstatus     = 'UNVERIFIED'\n\nsrc\\cfdlab\\testing\\provenance.py:53: UnverifiedReference\n=========================== short test summary info ===========================\nFAILED tests/validation/cfd_dem/test_settling_and_beds.py::test_hindered_settling_consistency\nFAILED tests/validation/cfd_dem/test_settling_and_beds.py::test_richardson_zaki_wen_yu_closure\n2 failed, 2 passed in 240.74s (0:04:00)"
+  }
+ ]
+}

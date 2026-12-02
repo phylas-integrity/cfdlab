@@ -185,3 +185,9 @@ positive, fixed before running. The smagorinsky and wale smoke cases are unchang
   The old seed-7 case stays recorded as clipping to 0 (-1.49e-3 to -1.84e-3) by a separate slow test.
 - Stale prose, not changed here: docs/book/turbulence/04_les.ipynb still describes and shows output for the old
   clipped case (SGS dissipation 0); it needs a re-execution.
+
+## 19. Amendment 12 superseded (2026-12-02, conductor, from the Phase 10 verifier)
+Amendment 12's "keep T = 2, dt 0.05, 40 steps" was superseded before any commit: dt 0.05 x 40 failed the helper's
+floor rule, and the conductor then fixed the order (1) dt 0.1 x 20 (T = 2), (2) dt 0.1 x 10 (T = 1) before those runs;
+(1) failed, (2) passed and is the committed smoke case (see the outcome under amendment 13). The order claim and the
+slack are unchanged.

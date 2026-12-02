@@ -275,3 +275,28 @@
   Couette calibration (r_d/h = 0.42) and the D/h = 80 run are recorded in amendments but not reproducible from a
   committed script.
 - Unblocks 7F steps 14, 16 and 19 to 22 (KICKOFF rule 6).
+
+## gate-08 (2026-12-02): Phase 08 lattice Boltzmann passed with blocks
+- `gate.py --check 08`: GATE 08 PASS; C08 (Ghia 1982 cavity comparison) reference-blocked. Steady cavity at the
+  amendment 10 pinned counts, Mach-gap ratio 4.007 (Re 100) and 3.999 (Re 1000).
+- Verifier: PASS. Amendment 9's evidence corrected in amendment 11 (KBC rows declare no AD modes by conductor ruling).
+
+## gate-12 (2026-12-02): Phase 12 ROM and ML passed
+- `gate.py --check 12`: GATE 12 PASS, C01 to C08 on CPU. Verifier: PASS (frozen thresholds, seeds and step counts
+  confirmed). Recorded shortfall outside the gate: DeepONet training ratio 9.01 against 10 (`known_shortfall`, human
+  ruling 2026-12-02); the autoencoder setup selection is disclosed in amendment 11.
+
+## gate-10 (2026-12-02): Phase 10 turbulence passed with blocks
+- `gate.py --check 10` re-run on 131baf4 after amendment 18: GATE 10 PASS; C01 (decay exponents vs Pope 2000 and
+  Wilcox 2008) reference-blocked; C02 to C07 pass. Verifier: FAIL on the first run (evidence predated amendment 18),
+  then PASS on the re-check. SA and SST channel rows forward-only and SST positivity-only by human ruling; SST leaves
+  C04 by pre-registered fallback; dynamic LES smoke case has a positive dynamic coefficient (amendment 18).
+
+## gate-09 (2026-12-02): Phase 09 SPH, vortex, DEM, CFD-DEM passed with blocks
+- GATE 09 PASS on the re-check at 82bfea6. C05 (dam break) withdrawn as a measured limitation by human ruling; C11
+  (Richardson-Zaki, Wen-Yu) reference-blocked. Verifier: FAIL on the first run (C04 missing two contract test files),
+  then PASS after test_taylor_green_sph.py and test_isph_divergence.py were added.
+
+## gate-13 (2026-12-02): Phase 13 benchmark harness and distribution passed
+- GATE 13 PASS: benchmark provenance for all registry rows, pooch sha256 fetch, shard_map gradient on 4 host devices,
+  clean wheel install (disclosed unit subset), docs build. Verifier: PASS.

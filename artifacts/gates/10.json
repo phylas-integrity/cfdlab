@@ -1,0 +1,56 @@
+{
+ "phase": "10",
+ "sha": "131baf4c68ca23fbbd9159413153431caaea6aa0",
+ "time": "2026-12-02T21:26:04.556264+00:00",
+ "results": [
+  {
+   "id": "P10-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/turbulence/test_decay.py",
+   "returncode": 1,
+   "passed": false,
+   "tail": ">           raise UnverifiedReference(\n                f\"{key}: status={status}; verify against {node.get('source', '?')} ({node.get('locator', '?')})\"\n            )\nE           cfdlab.testing.provenance.UnverifiedReference: wilcox2006_komega: status=UNVERIFIED; verify against Wilcox, Formulation of the k-w turbulence model revisited, AIAA J. 46 (2008) 2823-2838, doi:10.2514/1.36541 (source of record; not read); Wilcox, Turbulence Modeling for CFD, 3rd ed., DCW Industries 2006 (not read). Pointer only (not the source of record, phase-10.md Q1): NASA Turbulence Modeling Resource, Wilcox k-omega page, archived copy https://web.archive.org/web/20241222073538/https://turbmodels.larc.nasa.gov/wilcox.html (Wilcox 2008 k-omega model constants beta_0, beta_star and the homogeneous decay (f_beta = 1) (not read); TMR pointer page section 'Wilcox2006', constants list)\n\nkey        = 'wilcox2006_komega'\nnode       = {'value': nan, 'band': nan, 'band_kind': 'derived', 'units': 'dimensionless (decay exponent n = beta_star / beta_0 in k(t) = k0 (1 + t / t0)^(-n), f_beta = 1)', ...}\npart       = 'wilcox2006_komega'\nstatus     = 'UNVERIFIED'\n\nsrc\\cfdlab\\testing\\provenance.py:53: UnverifiedReference\n=========================== short test summary info ===========================\nFAILED tests/verification/turbulence/test_decay.py::test_exponent_derivation[keps]\nFAILED tests/verification/turbulence/test_decay.py::test_exponent_derivation[komega]\n2 failed, 5 passed in 30.60s"
+  },
+  {
+   "id": "P10-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_positivity.py -k rans",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".........                                                                [100%]\n9 passed, 14 deselected in 67.88s (0:01:07)"
+  },
+  {
+   "id": "P10-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/turbulence/test_limits.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".....                                                                    [100%]\n5 passed in 111.59s (0:01:51)"
+  },
+  {
+   "id": "P10-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/turbulence/test_channel_rans.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...................                                                      [100%]\n19 passed in 400.80s (0:06:40)"
+  },
+  {
+   "id": "P10-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/ad/test_turbulence_coeffs.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "................................                                         [100%]\n32 passed in 200.14s (0:03:20)"
+  },
+  {
+   "id": "P10-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/turbulence/les",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................................................................ [ 47%]\n........................................................................ [ 95%]\n.......                                                                  [100%]\n151 passed in 266.71s (0:04:26)"
+  },
+  {
+   "id": "P10-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/turbulence/test_diagnostics.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".....................                                                    [100%]\n21 passed in 46.30s"
+  }
+ ]
+}

@@ -17,7 +17,7 @@ jobs:
       - run: sudo apt-get install -y jq
       - run: uv sync --frozen --all-extras
       - name: All CPU tiers including slow and network, with branch coverage
-        run: uv run pytest -m "not gpu and not openfoam" -q --cov --cov-branch --cov-report=xml
+        run: uv run pytest -m "not gpu and not openfoam and not reference_blocked and not known_shortfall" -q --cov --cov-branch --cov-report=xml
       - name: Executed docs
         run: uv run sphinx-build -W -b html docs docs/_build
       - uses: actions/upload-artifact@v4

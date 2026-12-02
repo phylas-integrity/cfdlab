@@ -183,7 +183,8 @@ def _antiderivative_data():
     return u, yq[:, None], s
 
 
-@pytest.mark.slow  # measured 55 s loaded; fails by human ruling 2026-11-30 (ratio 9.01 vs 10, amendment 6)
+@pytest.mark.slow  # measured 55 s loaded; ratio 9.01 vs 10 (amendment 6)
+@pytest.mark.known_shortfall  # withdrawn as a recorded shortfall by human ruling 2026-12-02; threshold unchanged
 def test_antiderivative_training_reduces_loss():
     """Universal approximation of operators (Chen and Chen 1995; Lu et al. 2021): training reduces the loss.
 

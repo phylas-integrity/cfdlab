@@ -1,0 +1,63 @@
+{
+ "phase": "08",
+ "sha": "253b712ce3b2337d78eb910bd364161ddb5f12f9",
+ "time": "2026-12-02T00:26:45.599930+00:00",
+ "results": [
+  {
+   "id": "P08-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/lbm/test_lattices.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "......................................................                   [100%]\n54 passed in 33.35s\n   Building cfdlab @ file:///C:/Users/visha/dev/cfdlab\n      Built cfdlab @ file:///C:/Users/visha/dev/cfdlab\nUninstalled 1 package in 14ms\nInstalled 1 package in 11ms"
+  },
+  {
+   "id": "P08-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_conservation.py -k lbm",
+   "returncode": 0,
+   "passed": true,
+   "tail": "..................................                                       [100%]\n34 passed, 47 deselected in 39.09s"
+  },
+  {
+   "id": "P08-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/lbm/test_transport.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "....................................                                     [100%]\n36 passed in 202.54s (0:03:22)"
+  },
+  {
+   "id": "P08-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/lbm/test_poiseuille.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...........................................................              [100%]\n59 passed in 989.53s (0:16:29)"
+  },
+  {
+   "id": "P08-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/lbm/test_boundaries.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................................................................ [ 66%]\n.....................................                                    [100%]\n109 passed in 1060.63s (0:17:40)"
+  },
+  {
+   "id": "P08-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_galilean.py -k lbm",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........                                                                 [100%]\n8 passed, 3 deselected in 95.59s (0:01:35)"
+  },
+  {
+   "id": "P08-C07",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/lbm/test_kbc_stability.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...                                                                      [100%]\n3 passed in 69.16s (0:01:09)"
+  },
+  {
+   "id": "P08-C08",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/lbm/test_cavity.py",
+   "returncode": 1,
+   "passed": false,
+   "tail": ">           raise UnverifiedReference(\n                f\"{key}: status={status}; verify against {node.get('source', '?')} ({node.get('locator', '?')})\"\n            )\nE           cfdlab.testing.provenance.UnverifiedReference: ghia1982.re100_u: status=UNVERIFIED; verify against Ghia, Ghia and Shin, High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method, J. Comput. Phys. 48 (1982) 387-411, doi:10.1016/0021-9991(82)90058-4 (Table I (u-velocity along the vertical line through the geometric center of the cavity), column Re = 100; not seen)\n\nkey        = 'ghia1982.re100_u'\nnode       = {'value': nan, 'band': nan, 'band_kind': 'proposed', 'units': 'dimensionless (u / U_lid at y / L along the vertical centerline)', ...}\npart       = 're100_u'\nstatus     = 'UNVERIFIED'\n\nsrc\\cfdlab\\testing\\provenance.py:53: UnverifiedReference\n=========================== short test summary info ===========================\nFAILED tests/validation/lbm/test_cavity.py::test_cavity_ghia[100] - cfdlab.te...\nFAILED tests/validation/lbm/test_cavity.py::test_cavity_ghia[1000] - cfdlab.t...\n2 failed, 7 passed in 5512.90s (1:31:52)"
+  }
+ ]
+}

@@ -213,3 +213,38 @@ fails, C03 is blocked with kind `other`. Run plan, registered before any run:
   164 s for `beta = 1000` at `D / h = 16` (loaded laptop, informational). No `src` change; step 16 (S-AM, C03) is
   not built. `test_ring_added_mass_load[1000.0]` stays `slow` and failing (no skip, no xfail); the human blocks C03
   with kind `other`.
+
+## 15. Step 16 spike S-AM (2026-12-02, worker p7fS16, human ruling of 2026-12-02)
+Scope (human ruling, gates.md "Human rulings of 2026-12-02"): P7F-C03 is accepted at `beta = 250` only; the R1 ring
+check at `beta = 1000` stays a recorded shortfall (`known_shortfall`, bound unchanged). S-AM itself is run as
+pre-registered in section 9, at `beta = 250` and `1000`, because its pass criteria (2) and (3) and the C03 band
+(`f_inf = 2 f(1000) - f(250)`, `b_visc = |f(1000) - f(250)| / f_0`) need both runs; no criterion, level, bound or
+tolerance was changed.
+- Setup (section 8 C03, unchanged): walled box `[-1.25, 1.25]^2`, cylinder `R = 0.5` (`circle_body`, inward
+  `r_d = 0.42 h`) and fixed ring `R_o = 2 R` (`ring_body`, outward), option b forcing with CG (`rtol 1e-10`, `atol
+  1e-12`, 2000 steps, the R1 ring values), `rho_f = 1`, `m_s = 2 rho_f pi R^2`, `k = (2 pi)^2 (m_s + m_a)`,
+  `X(0) = (0.01 R, 0)`, fluid and body at rest, `SpringMountedRigidBody` (no damping), `PartitionedMidpoint` with
+  `IQNILS(0.5, 4)` on `X`, `COUPLING_RTOL`, `COUPLING_ATOL x 0.01 R`, `COUPLING_MAX_ITER`. Time step (the contract
+  leaves it open): `N = 4 D / h` steps per nominal period, as the R1 ring check (amendment 14). Frequency by the
+  section 8 rule (zero crossings over the measured periods after the first, log-decrement damping correction).
+- Budget fallback (section 9, applied by measurement before the full run): at `D / h = 32` a coupled step took
+  52 s after compile (4 IQN-ILS iterations), so 3 periods (384 steps) would take about 5.5 h per `beta`, above 2 h.
+  The pre-registered fallback `D / h = 24`, 2 periods (192 steps, window `t in [1, 2]`) was run, with `b_geom`
+  recomputed at `h = 1/24`: 0.0341 (0.0256 at `D / h = 32`). Run times 4983 s (`beta = 250`) and 5010 s (`beta =
+  1000`), run in parallel on the loaded laptop.
+- Result: (1) stable, every step `converged = True` at both `beta` (IQN-ILS iterations 2 to 6, mean 4.3 / 4.5):
+  pass. (2) `f(250) / f_0 = 0.92773` (`zeta = 0.0495`, damped 0.92660), `f(1000) / f_0 = 0.93773` (`zeta =
+  0.0203`, damped 0.93754); `f(1000) > f(250)`: pass. (3) `f_inf / f_0 = 0.94772`, `|f_inf / f_0 - 1| = 0.0523`
+  against `b_geom + b_visc = 0.0341 + 0.0100 = 0.0441`: fail. S-AM fails.
+- Effective added mass from `k / omega^2 - m_s`: `1.25 m_a` at `f_inf` (`1.36 m_a` at `beta = 250`), consistent
+  with the R1 ring diagnosis of amendment 12 (fitted `M / m_a = 1.21` at `D / h = 32`; effective walls `+0.60 h`
+  and `-0.89 h` from the nominal radii in oscillatory flow, against the `c = 1/2` assumed by `b_geom`). At the
+  ruled `beta = 250` scope alone the band cannot be formed (`b_visc` and `f_inf` need `beta = 1000`); the
+  single-`beta` error `|f(250) / f_0 - 1| = 0.0723` also exceeds both `b_geom` and `b_geom + b_visc`.
+- Debug cycles: none spent. The miss is the effective-wall offset that amendment 12's three cycles on the same
+  geometry, forcing and retraction already investigated without finding a `src` defect (the inner-fluid term moved
+  the load by 0.026; fictitious-domain fills made the option b force solve unsolvable); another `src` cycle would
+  repeat those hypotheses at about 2.8 h of CPU per cycle. No `src` change; `tests/validation/fsi/test_added_mass.py`
+  is not committed (step 16 stops here). The spike harness (C03 case builder, coupled run and frequency rule,
+  written as the test helpers) is kept uncommitted in `.scratch/` of worktree wt/p7fS16. P7F-C03 is for the human
+  to block with kind `other` (section 15).
