@@ -248,3 +248,27 @@ tolerance was changed.
   is not committed (step 16 stops here). The spike harness (C03 case builder, coupled run and frequency rule,
   written as the test helpers) is kept uncommitted in `.scratch/` of worktree wt/p7fS16. P7F-C03 is for the human
   to block with kind `other` (section 15).
+## 16. Step 19 spike S-TH and Turek-Hron gap fills (renumbered from a duplicate 15) (2026-12-02, worker p7fE2, from 49596ad and 160596f)
+- S-TH (section 9, pass rule unchanged). Before any cycle the option b CG forcing solve hit `max_steps = 20000` at
+  `D / h = 10` (CFD1). Cycle 1: `J P S` was non-symmetric (asym 2.1e-2, 5 negative eigenvalues) because marker
+  weights differed; ruling of the cycle: one common weight `S h / n` (it only rescales the unknowns, so the body force
+  `-sum_k F_k dV_k` is unchanged). Still failed: two exact null modes (2e-15), alternating x-forces on the two flag
+  rows at spacing h. Cycle 2: flag marker spacing `FLAG_SPACING_OVER_H = 1.25` h (smallest scanned value with full
+  rank at `D / h = 10`); `J P S` condition 2.0e4, 2.3e4, 8.7e4, 1.2e5 at `D / h` 10, 16, 20, 32 (cylinder alone 1.1e4
+  to 8.8e4). Follow-up 160596f: flag markers at uniform arclength along the wet polyline, independent of the node
+  subdivision (per-segment placement at SVK 8 x 2 left the C08 fluid solve at CG `max_steps`).
+- Timing (CFD1 to `0.5 STEADY_TOL`, assembled `J P S`, loaded laptop): `D / h = 10` 401.5 s (drag 15.1181, lift
+  1.1549), 16 920.9 s (14.6478, 1.2651), 20 2242.7 s (14.5133, 1.1332). Measured `p = log2(2242.7 / 401.5) = 2.48 < 3`,
+  so `p = 3`: `t_40 = 4.98 h > 4 h`, primary fails; fallback `t_32 = 921 x 8 s = 2.05 h <= 4 h`: S-TH passes on the
+  pre-registered fallback. C07 CFD and C08 run at `D / h = 16, 32`, the 16 -> 32 difference printed as the measured
+  gap. The matrix-free `IBMFluid` path did not finish 2000 steps in 15.4 min at `D / h = 10` (> 0.46 s/step, against
+  0.138 s/step assembled).
+- Gap fills: public `flag_boundary`, `flag_kinematics` and `FLAG_SPACING_OVER_H` in `fsi.turek_hron`; `drag_lift`
+  takes `record = (marker_force, body)` and `params = {"rho_f": ...}`; geometry from the trailing nine columns of any
+  `turek_hron2006_*.params` row. The fixed-marker CFD runs (and each fixed-marker steady FSI1 fluid solve) use
+  `DirectForcingSSPRK3` with the assembled `J P S` (the P05-C08 option b solve) instead of `IBMFluid`, which forbids
+  a forcing matrix; the equations are identical. C07 and C08 repeat the P05-C08 flux-corrected outflow BC (a test-local
+  subclass, as in Phase 05). At `D / h = 16, 32`, `H / h` is not an integer, so `h_y` differs from `h_x` by under
+  0.7 percent. FSI1 relative steady residual: `max |u^{n+1} - u^n| / (dt U^2 / D)`. CSM3 runs 10 s; frequency from
+  parabola-refined maxima over the last 2 periods. A band miss with VERIFIED keys is the section 16 H2 kind-other
+  block; bands unchanged.

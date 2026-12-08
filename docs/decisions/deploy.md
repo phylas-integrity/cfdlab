@@ -5,22 +5,70 @@ Built without a separate design contract under the standing human ruling in docs
 
 ## Deployed row set
 
-`cfdlab.deploy.export.DEPLOY_FAMILIES = ("fv", "dg", "lbm")`, selected from `registry.ALL` by family. Measured on
-Windows, Python 3.13, jax 0.12.0.1, iree-base-compiler 3.14.0, TensorFlow 2.22.0 (jax2tf and TFLite converter),
-ai-edge-litert 2.4.1:
+`cfdlab.deploy.export.DEPLOY_FAMILIES = ("fv", "dg", "lbm")` plus `DEPLOY_EQUATIONS = (("rans", "rans0d"),)`, selected
+from `registry.ALL` by `metadata.family` and `metadata.equations`, never by a key list. Measured on Windows,
+Python 3.13, jax 0.12.0.1, iree-base-compiler 3.14.0, TensorFlow 2.20.0 (jax2tf and TFLite converter), ai-edge-litert
+2.4.1. Deployed rows: 18 FV, 5 DG, 9 LBM and the 3 `rans0d.decay.*` rows (35 rows, three backends each).
 
-- `jax.export` serializes every FV, DG, LBM, FD (MAC, vorticity), ROM and RANS step map; it refuses the SPH, vortex
-  and FSI rows (host callbacks and a boolean `sub`; the spectral rows were not exported to float32).
-- IREE fails on the three `fd2d.*` projection rows (the FFT/DST Poisson solve in `linalg/fft_poisson.py`) and the
-  TFLite converter fails on the same rows (`linalg/poisson.py:259`, `tfl.sin` not legalized). The FD family is
-  therefore not in the deployed set; nothing is skipped inside it, the family is not selected.
-- Every FV, DG and LBM row lowers on both runtimes.
+- Every FV, DG, LBM and `rans0d` row passes `jax.export`, IREE and LiteRT, and its verification smoke and claimed
+  state-only invariant smoke at the float32 policy tolerances.
+- Every other registry row was tried on `jax.export`, IREE and LiteRT with the helpers in `cfdlab.deploy`
+  (`step_map`, `export_step_map`, `compile_iree`, `convert_litert`, `verification_smoke`, `invariant_smoke`). The
+  rows that fail are listed below with the exact error. Nothing is skipped inside a deployed set.
+
+### Excluded rows
+
+| Family (rows) | Backend | Exact error |
+| --- | --- | --- |
+| fd (3, `fd2d.*` projection) | IREE | FFT/DST Poisson solve in `linalg/fft_poisson.py` not lowered |
+| fd (3) | LiteRT | `linalg/poisson.py:259`, `tfl.sin` not legalized |
+| spectral 1D (`spectral.burgers1d`, `spectral.ks1d`) | `jax.export` | ok |
+| spectral 1D | IREE | `time/exponential.py:156:8: error: internal error: jit global source initialization order invalid: global "__hoisted_tensor_33xf32_0" has no value` |
+| spectral 1D | LiteRT | `time/exponential.py:156:8: error: failed to legalize operation 'tfl.add' that was explicitly marked illegal` |
+| spectral 2D/3D (`spectral.ins2d.vorticity`, `spectral.ins2d.kolmogorov`, `spectral.ins3d.rotational`) | IREE | `spectral/dealias.py:188:19: error: failed to legalize operation 'stablehlo.fft' that was explicitly marked illegal` (`fft_type = IRFFT`) |
+| spectral 2D/3D | LiteRT | `time/exponential.py:156:8: error: failed to legalize operation 'tfl.add' that was explicitly marked illegal` |
+| les (3, `les3d.*.etdrk4`) | IREE | `spectral/dealias.py:188:19: error: failed to legalize operation 'stablehlo.fft' that was explicitly marked illegal` (`fft_type = IRFFT`) |
+| les (3) | LiteRT | `time/exponential.py:156:8: error: failed to legalize operation 'tfl.add' that was explicitly marked illegal` |
+| rans1d channel (3, `rans1d.channel.{laminar,sa,sst}.be`) | IREE | `lineax/_solver/lu.py:53:17: error: failed to legalize operation 'stablehlo.custom_call' that was explicitly marked illegal` (`call_target_name = "lapack_sgetrf_ffi"`) |
+| rans1d channel (3) | LiteRT | `'tf.XlaCallModule' op is neither a custom op nor a flex op` (`ConverterError: Could not translate MLIR to FlatBuffer`) |
+| rom (`rom.galerkin.vorticity2d`) | `jax.export` (float32 build) | `ValueError: basis is not W-orthonormal: max |V^T W V - I| = 7.357e-09` raised by `step_map` when the case is cast to float32, before any export; IREE and LiteRT not reached |
+| dem (2, `dem.linear.kdk`, `dem.hertz_mindlin.kdk`) | `jax.export` | ok |
+| dem (2) | IREE | the module compiles and runs, but `verification_smoke` raises a bare `AssertionError`: the state has `bool` leaves and zero-size `(8, 0, 3)` leaves, which the float32 smoke helpers do not accept, so no pass is claimed |
+| dem (2) | LiteRT | `dem/contact.py:628:18: error: 'tfl.concatenation' op failed to verify that values and output must have same element type` (`jnp.cross` on the mixed-dtype state) |
+| cfd_dem (`cfd_dem.unresolved.stokes.peskin4`) | `jax.export` | `NotImplementedError: serialization of host_callbacks is not yet implemented`; IREE and LiteRT not reached |
+
+The SPH, vortex and FSI rows were not re-probed here; they remain excluded for host callbacks and a boolean `sub`
+(earlier measurement). The earlier claim that ROM and RANS step maps serialize is corrected: all `rans` rows
+serialize, the ROM row does not build at float32.
 
 ## Float32 policy
 
 `step_map(key, case, float32)` casts every floating leaf of model, stepper, state and parameters to float32 (complex
 to complex64) before tracing. Tolerances are `roundoff_atol(n_ops, scale, float32)`, `n_ops = n_steps * ops_per_step`,
 the same count as the float64 invariant tests. No tolerance constant is changed.
+
+## Bound looseness
+
+The policy tolerance is `roundoff_atol(n_ops, scale, float32)`, a worst-case Higham bound, `10 gamma_n max|u|`. For
+long runs `n_ops` is large and the bound is no longer small relative to the field. Figures from
+`artifacts/precision_report.jsonl` (35 rows, 105 row-backend records, regenerated by
+`tests/perf/test_precision_report.py`):
+
+- Records where the tolerance is at least 10% of the reference scale: 81 of 105 (27 of 35 rows).
+- Median of tolerance divided by scale: 0.219.
+- Worst row: `lbm.d3q27.kbc`, tolerance 1.656 at scale 0.2997 (ratio 5.53, on all three backends). Three records have a
+  tolerance larger than the field itself.
+- Worst measured error as a fraction of its tolerance: 1.04e-3 (`rans0d.decay.sst.rk4`, `jax_export`). Measured
+  errors are at most 1.53e-6 of the reference scale (median 4.2e-7).
+
+On those rows the round-off bound cannot tell a correct artifact from a wrong one: an output that is zero everywhere
+has an error equal to the scale, which is below a tolerance of 5.53 times the scale. The policy tolerance is not
+changed. `tests/perf/test_precision_report.py` adds a separate, disclosed acceptance check, `ACCEPTANCE_REL_ERROR =
+1e-3`: each record's measured error must be at most 1e-3 of its reference scale. It is not a round-off tolerance. It
+passes with a margin of about 650 on the worst record and has a negative control (a zeroed artifact has relative
+error 1 and must fail).
+
+The deploy tests (`tests/unit/deploy`, `tests/validation/deploy`, `tests/perf/test_precision_report.py`) need `uv sync --extra deploy`.
 
 ## Backends
 

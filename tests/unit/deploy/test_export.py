@@ -3,7 +3,7 @@
 Law checked: a serialized StableHLO artifact is the same computation as the function it was traced from, so the
 deserialized artifact reproduces the original outputs to round-off at float64 (Higham 2002, Lemma 3.1, through
 ``assert_array_roundoff``) and, having no Python source, never retraces. Reference key: none (algebraic identity).
-Rows are chosen by ``exportable_entries`` (family filter over ``registry.ALL``).
+Rows are chosen by ``exportable_entries`` (family and equations filter over ``registry.ALL``).
 """
 
 import jax
@@ -13,6 +13,7 @@ import pytest
 
 from cfdlab import registry
 from cfdlab.deploy.export import (
+    DEPLOY_EQUATIONS,
     DEPLOY_FAMILIES,
     TraceCounter,
     cast_floating,
@@ -30,12 +31,15 @@ ROWS = exportable_entries(registry.ALL)
 
 @pytest.mark.unit
 def test_exportable_entries_selects_by_family():
-    """The deploy set is exactly the registry rows of the deploy families, in registry order."""
+    """The deploy set is exactly the rows of the deploy families plus the rows of the deploy (family, equations)."""
+
+    def chosen(e):
+        return e.metadata.family in DEPLOY_FAMILIES or (e.metadata.family, e.metadata.equations) in DEPLOY_EQUATIONS
+
     assert len(ROWS) > 0
-    assert {e.metadata.family for e in ROWS} == set(DEPLOY_FAMILIES)
-    assert [e.metadata.key for e in ROWS] == [
-        e.metadata.key for e in registry.ALL if e.metadata.family in DEPLOY_FAMILIES
-    ]
+    assert {e.metadata.family for e in ROWS} == set(DEPLOY_FAMILIES) | {f for f, _ in DEPLOY_EQUATIONS}
+    assert [e.metadata.key for e in ROWS] == [e.metadata.key for e in registry.ALL if chosen(e)]
+    assert not any(e.metadata.equations == "rans1d_channel" for e in ROWS)
 
 
 @pytest.mark.unit

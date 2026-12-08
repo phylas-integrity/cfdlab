@@ -32,6 +32,7 @@ from cfdlab.core.interfaces import Case, PyTree, SolverEntry
 from cfdlab.testing.invariants import _run_body
 
 __all__ = [
+    "DEPLOY_EQUATIONS",
     "DEPLOY_FAMILIES",
     "StepMap",
     "TraceCounter",
@@ -43,15 +44,24 @@ __all__ = [
     "step_map",
 ]
 
-# Families whose step maps are exported and lowered by both edge runtimes. Rows are chosen by family from the
+# Families whose step maps are exported and lowered by both edge runtimes. Rows are chosen by metadata from the
 # registry, never by a hand-written key list. The "fd" rows (MAC and vorticity projection, an FFT or DST Poisson
-# solve) and the particle, spectral (complex FFT) and host-callback families are not in the set: measured on this
-# machine, IREE 3.14.0 and TFLite (TensorFlow 2.22.0) cannot lower the Poisson solve (docs/decisions/deploy.md).
+# solve) and the particle, spectral (complex FFT), LES, ROM, DEM, CFD-DEM and 1D RANS (lineax LU custom call) rows are
+# not in the set: measured on this machine, IREE 3.14.0 and TFLite (TensorFlow 2.20.0) cannot lower them, or the row
+# cannot be built at float32 or exported at all (docs/decisions/deploy.md, "Excluded rows").
 DEPLOY_FAMILIES: tuple[str, ...] = ("fv", "dg", "lbm")
+
+# ``(family, equations)`` pairs selected inside a family that is otherwise excluded: the 0D RANS decay rows are
+# explicit ODE systems (RK4, no linear solve) and pass export, IREE and LiteRT at the float32 policy tolerances; the
+# 1D RANS channel rows use a lineax LU solve that lowers to a LAPACK custom call neither runtime has.
+DEPLOY_EQUATIONS: tuple[tuple[str, str], ...] = (("rans", "rans0d"),)
 
 
 def exportable_entries(entries: tuple[SolverEntry, ...]) -> tuple[SolverEntry, ...]:
-    """Return the entries whose family is in ``DEPLOY_FAMILIES``, in registration order.
+    """Return the entries selected for edge deployment, in registration order.
+
+    A row is selected when its family is in ``DEPLOY_FAMILIES`` or its ``(family, equations)`` pair is in
+    ``DEPLOY_EQUATIONS``.
 
     Parameters
     ----------
@@ -63,7 +73,11 @@ def exportable_entries(entries: tuple[SolverEntry, ...]) -> tuple[SolverEntry, .
     tuple of SolverEntry
         Rows selected for edge deployment.
     """
-    return tuple(e for e in entries if e.metadata.family in DEPLOY_FAMILIES)
+    return tuple(
+        e
+        for e in entries
+        if e.metadata.family in DEPLOY_FAMILIES or (e.metadata.family, e.metadata.equations) in DEPLOY_EQUATIONS
+    )
 
 
 class TraceCounter:

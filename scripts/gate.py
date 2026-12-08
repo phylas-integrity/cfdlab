@@ -132,7 +132,19 @@ def run_criterion(c: dict) -> dict:
 def cmd_check(pid: str) -> None:
     d = load()
     ph = phase(d, pid)
-    results = [run_criterion(c) for c in cpu(ph)]
+    # Withdrawn criteria (human ruling) are not re-run: their measured result is recorded in BLOCKERS.md.
+    results = [
+        {
+            "id": c["id"],
+            "cmd": "",
+            "returncode": None,
+            "passed": False,
+            "tail": "withdrawn: " + str(c.get("block_reason")),
+        }
+        if withdrawn(c)
+        else run_criterion(c)
+        for c in cpu(ph)
+    ]
     ART.mkdir(parents=True, exist_ok=True)
     out = {"phase": pid, "sha": head(), "time": dt.datetime.now(dt.UTC).isoformat(), "results": results}
     (ART / f"{pid}.json").write_text(json.dumps(out, indent=1) + "\n")

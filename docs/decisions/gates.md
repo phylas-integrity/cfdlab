@@ -171,3 +171,18 @@ is not used. Amendment 26 and BLOCKERS.md are corrected to state both failures.
 - P7F-C03 is withdrawn from the 7F gate as a measured limitation (human ruling 2026-12-02, after spike S-AM failed
   criterion 3; amendment 15): the immersed-boundary effective added mass is 1.25 m_a at D/h = 24. The test draft and
   run data are recorded in amendment 15; the bound is unchanged.
+
+### Human ruling of 2026-12-05 (Turek-Hron)
+- P7F-C07 and P7F-C08 are withdrawn from the 7F gate as measured limitations at CPU resolution; the Turek-Hron bands
+  need GPU-scale grids, which join the GPU queue with C09. C07's measured values stay in BLOCKERS.md; C08's FSI1 run
+  did not complete on CPU in 4 days and was stopped.
+
+### Conductor notes on 7F records (2026-12-07, from the 7F verifier)
+- The P7F-C03 withdrawal ruling (recorded above under the Phase 09 notes by mistake) belongs to Phase 7F: human
+  ruling 2026-12-02 after spike S-AM failed (Phase 7F amendment 15).
+- `gate.py --check` no longer re-runs withdrawn criteria (6c6c64f). This was a conductor change made under the
+  2026-12-01 --withdraw authorization, to avoid re-running multi-day runs that cannot count; it is reported to the
+  human for confirmation. Withdrawn criteria are recorded with passes False and their reason.
+- The withdrawn C07 and C08 test files stay in the suite (C08 added from the worker's draft), marked
+  `known_shortfall` so the slow and nightly tiers deselect them; bands unchanged. The duplicate Phase 7F amendment 15
+  (S-TH) is renumbered 16.

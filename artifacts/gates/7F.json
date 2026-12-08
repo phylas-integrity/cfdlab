@@ -1,0 +1,70 @@
+{
+ "phase": "7F",
+ "sha": "9239fa5f461edc2953840d6d8b12582100de1ff8",
+ "time": "2026-12-07T16:19:09.887317+00:00",
+ "results": [
+  {
+   "id": "P7F-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/fsi/test_interface.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "............................                                             [100%]\n28 passed in 261.94s (0:04:21)"
+  },
+  {
+   "id": "P7F-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_fsi_energy.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".....                                                                    [100%]\n5 passed in 184.33s (0:03:04)"
+  },
+  {
+   "id": "P7F-C03",
+   "cmd": "",
+   "returncode": null,
+   "passed": false,
+   "tail": "withdrawn: withdrawn as a measured limitation by human ruling 2026-12-02: immersed-boundary added mass 1.25 m_a at D/h 24, |f_inf/f_0 - 1| 0.0523 vs 0.0441 (Phase 7F amendment 15)"
+  },
+  {
+   "id": "P7F-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/verification/fsi/test_piston.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...                                                                      [100%]\n3 passed in 326.98s (0:05:26)"
+  },
+  {
+   "id": "P7F-C05",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/fsi/test_coupling_stability.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...                                                                      [100%]\n3 passed in 477.50s (0:07:57)"
+  },
+  {
+   "id": "P7F-C06",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/invariants/test_free_stream.py -k ale",
+   "returncode": 0,
+   "passed": true,
+   "tail": "....                                                                     [100%]\n4 passed, 12 deselected in 335.48s (0:05:35)"
+  },
+  {
+   "id": "P7F-C07",
+   "cmd": "",
+   "returncode": null,
+   "passed": false,
+   "tail": "withdrawn: withdrawn as a measured limitation at CPU resolution by human ruling 2026-12-05 (Turek-Hron bands need GPU-scale grids; measured values in BLOCKERS.md and Phase 7F amendment 15)"
+  },
+  {
+   "id": "P7F-C08",
+   "cmd": "",
+   "returncode": null,
+   "passed": false,
+   "tail": "withdrawn: withdrawn by human ruling 2026-12-05: FSI1 not CPU-feasible (no completion after 4 days at D/h 32); Turek-Hron bands need GPU-scale grids; see BLOCKERS.md"
+  },
+  {
+   "id": "P7F-C10",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/ad/test_taylor.py -k fsi",
+   "returncode": 0,
+   "passed": true,
+   "tail": "...                                                                      [100%]\n3 passed, 107 deselected in 389.41s (0:06:29)"
+  }
+ ]
+}

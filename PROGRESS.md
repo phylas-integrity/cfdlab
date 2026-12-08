@@ -300,3 +300,8 @@
 ## gate-13 (2026-12-02): Phase 13 benchmark harness and distribution passed
 - GATE 13 PASS: benchmark provenance for all registry rows, pooch sha256 fetch, shard_map gradient on 4 host devices,
   clean wheel install (disclosed unit subset), docs build. Verifier: PASS.
+
+## gate-7F (2026-12-07): Phase 7F fluid-structure interaction passed with withdrawals
+- GATE 7F PASS: C01 interface, C02 energy, C04 piston, C05 coupling stability, C06 ALE free stream, C10 AD pass.
+  Withdrawn by human rulings as measured limitations: C03 added mass (immersed-boundary effective added mass 1.25 m_a
+  at D/h 24), C07 and C08 Turek-Hron (bands need GPU-scale grids). C09 gpu pending. Verifier: PASS.

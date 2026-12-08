@@ -10,15 +10,22 @@ every (model, backend) pair to a JSON-lines file. Reference key: none. Models co
 import json
 import math
 
+import jax.numpy as jnp
+import numpy as np
 import pytest
 
 from cfdlab import registry
-from cfdlab.deploy.export import exportable_entries
-from cfdlab.deploy.precision import BACKENDS, PrecisionRecord, build_report, write_report
+from cfdlab.deploy.export import exportable_entries, step_map
+from cfdlab.deploy.precision import BACKENDS, PrecisionRecord, build_report, precision_record, write_report
 from cfdlab.testing.invariants import case_id
 from cfdlab.testing.tolerances import assert_roundoff
 
 ROWS = exportable_entries(registry.ALL)
+
+# Disclosed acceptance check, not a round-off tolerance and not a policy value: measured float32 errors are about 2.4e-6
+# of the reference scale, so 1e-3 passes with a margin of about 400 and still rejects a wrong artifact (docs/decisions/
+# deploy.md, "Bound looseness"). The policy tolerance ``roundoff_atol`` is unchanged.
+ACCEPTANCE_REL_ERROR = 1e-3
 
 
 @pytest.fixture(scope="module")
@@ -58,3 +65,38 @@ def test_absolute_error_is_within_float32_roundoff_bound(entry, report):
         assert isinstance(r, PrecisionRecord)
         assert_roundoff(r.abs_error, scale=r.ref_abs, n_ops=r.n_ops, dtype="float32", label=f"{r.key}:{r.backend}")
         assert r.ok
+
+
+def assert_within_acceptance(r: PrecisionRecord) -> float:
+    """Assert ``abs_error <= ACCEPTANCE_REL_ERROR * ref_abs`` and return the relative error."""
+    rel = r.abs_error / r.ref_abs
+    assert rel <= ACCEPTANCE_REL_ERROR, f"{r.key}:{r.backend} relative error {rel:.3e} > {ACCEPTANCE_REL_ERROR:.0e}"
+    return rel
+
+
+@pytest.mark.perf
+@pytest.mark.float32
+@pytest.mark.parametrize("entry", ROWS, ids=case_id)
+def test_relative_error_is_within_disclosed_acceptance_check(entry, report):
+    """Every backend's error is at most ``ACCEPTANCE_REL_ERROR`` of the reference scale (tighter than the bound)."""
+    records, _ = report
+    mine = [r for r in records if r.key == entry.metadata.key]
+    assert {r.backend for r in mine} == set(BACKENDS)
+    for r in mine:
+        assert_within_acceptance(r)
+
+
+@pytest.mark.perf
+@pytest.mark.float32
+def test_acceptance_check_rejects_a_zeroed_artifact():
+    """Negative control: an artifact that returns zeros has relative error 1 and must fail the acceptance check."""
+    entry = ROWS[0]
+    sm = step_map(entry.metadata.key, entry.smoke_case(), jnp.float32)
+
+    def zeroed(*leaves):
+        return tuple(np.zeros_like(np.asarray(o)) for o in sm.fn(*leaves))
+
+    rec = precision_record(entry, "zeroed", zeroed)
+    assert rec.abs_error == pytest.approx(rec.ref_abs)
+    with pytest.raises(AssertionError):
+        assert_within_acceptance(rec)

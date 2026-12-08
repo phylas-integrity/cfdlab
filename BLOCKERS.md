@@ -241,3 +241,22 @@ Open items that need a human:
   alone 0.0723, also outside. Effective added mass 1.25 m_a, consistent with the R1 ring (1.21).
 - Decision needed from human: C03 cannot pass at beta 250 alone (its band needs the beta 1000 run). Options: withdraw
   C03 as a measured limitation (`gate.py --withdraw`), or keep it blocked. Until then P7F-C03 blocks Phase 7F.
+- Resolved 2026-12-02: withdrawn as a measured limitation by human ruling (`gate.py --withdraw`).
+
+## P7F-C07 (2026-12-05): Turek-Hron CSM and CFD parts outside their bands (kind other, section 16 H2)
+- Commands run: tests/validation/fsi/test_turek_hron_parts.py at the S-TH fallback levels (D/h 16, 32; CSM 80x8)
+  (672e2d0; amendment 15).
+- Outputs: CSM1 ux -7.18032e-3 vs -7.18767e-3 +/- 1.4e-7, uy -66.0640e-3 vs -66.1023e-3 +/- 7e-7 (level steps shrink
+  6.2e-5 then 2.1e-5); CFD1 drag 14.4264 vs 14.2929 +/- 5e-5, lift 1.27302 vs 1.11905 +/- 5e-6; CFD2 drag 135.956 vs
+  136.700 +/- 5e-4, lift 14.7208 vs 10.5343 +/- 1.5e-4 (not converged between levels). CSM2 and CSM3 not measured:
+  the dense Newton solve on 80x8 needs about 10 GB (machine 15.7 GB), CSM3 about 2000 such solves.
+- Decision needed from human: withdraw C07 as a measured limitation of the immersed-boundary FSI at CPU-feasible
+  resolution, or keep it blocked (finer grids and a Krylov structure solver would be needed).
+- Resolved 2026-12-05: withdrawn as a CPU-resolution limitation by human ruling (`gate.py --withdraw`).
+
+## P7F-C08 (2026-12-07): Turek-Hron FSI1 not CPU-feasible (withdrawn by human ruling)
+- Commands run: tests/validation/fsi/test_turek_hron_fsi1.py at the S-TH fallback level (D/h 32), started 2026-12-03
+  15:12 PST; stopped 2026-12-07 after about 4 days without completing (no output until exit, machine shared).
+- Outputs: none; C07's CFD1 parts at the same level already miss their bands (P7F-C07 above).
+- Human ruling 2026-12-05: C07 and C08 withdrawn as measured limitations at CPU resolution; the Turek-Hron bands need
+  GPU-scale grids, queued with C09.

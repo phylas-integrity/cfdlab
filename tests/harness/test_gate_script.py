@@ -353,3 +353,47 @@ def test_split_reference_key_is_verified_only_when_all_sub_keys_are(gate):
     assert "reference keys are VERIFIED; --unblock" in _exit(gate.cmd_mark, "00")
     reg.write_text("[k1]\n")
     assert gate.unverified_keys(c) == ["k1"]
+
+
+def test_withdraw_needs_reason_and_blockers_entry(gate):
+    """--withdraw refuses an empty reason, a criterion with no BLOCKERS.md entry, and unknown ids."""
+    gate.cmd_init()
+    assert "--withdraw needs --reason" in _exit(gate.cmd_withdraw, "01", "P01-C01", "")
+    assert "add a BLOCKERS.md entry for P01-C01 first" in _exit(gate.cmd_withdraw, "01", "P01-C01", "ruling")
+    (gate.ROOT / "BLOCKERS.md").write_text("# Blockers\n## P01-C01 (2026-12-01)\n## P01-C99 (2026-12-01)\n")
+    assert "unknown criterion P01-C99" in _exit(gate.cmd_withdraw, "01", "P01-C99", "ruling")
+    gate.cmd_withdraw("01", "P01-C01", "human ruling 2026-12-01")
+    c = json.loads(gate.GATES.read_text())["phases"][1]["criteria"][0]
+    assert (c["blocked"], c["block_kind"], c["block_reason"], c["passes"]) == (
+        True,
+        "withdrawn",
+        "human ruling 2026-12-01",
+        False,
+    )
+
+
+def test_withdrawn_criterion_is_not_run_and_marks_passed_with_blocks(gate, capsys):
+    """--check does not run a withdrawn criterion and excuses it; --mark sets passed_with_blocks, green for dependents.
+
+    --mark refuses once the criterion's BLOCKERS.md entry is gone.
+    """
+    _with_reference_criterion(gate, REG_UNVERIFIED)
+    gate.cmd_withdraw("00", "P00-C03", "human ruling")
+    gate.fail_ids = {"tests/r.py"}
+    gate.calls.clear()
+    assert _exit(gate.cmd_check, "00") == 0
+    assert not any(cmd[-1].endswith("tests/r.py") for cmd in gate.calls)
+    out = capsys.readouterr().out
+    assert "P00-C03    FAIL  rc=None  (withdrawn by ruling)" in out
+    assert "GATE 00 PASS" in out
+    gate.cmd_verdict("00", "PASS", "")
+    blockers = (gate.ROOT / "BLOCKERS.md").read_text()
+    (gate.ROOT / "BLOCKERS.md").write_text("# Blockers\n")
+    assert "P00-C03" in _exit(gate.cmd_mark, "00")
+    (gate.ROOT / "BLOCKERS.md").write_text(blockers)
+    gate.cmd_mark("00")
+    d = json.loads(gate.GATES.read_text())
+    ph = d["phases"][0]
+    assert ph["status"] == "passed_with_blocks"
+    assert ph["criteria"][2]["passes"] is False
+    assert gate.deps_green(d, d["phases"][1])
