@@ -1,42 +1,42 @@
 {
  "phase": "13",
- "sha": "5e3627d212e9b9945ea6c40c32598c29a86ebed5",
- "time": "2026-12-02T21:42:37.203204+00:00",
+ "sha": "e2f390656a683707c025921bab0eeac1fef892b6",
+ "time": "2026-12-08T16:10:37.473300+00:00",
  "results": [
   {
    "id": "P13-C01",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/perf/test_benchmark_harness.py",
    "returncode": 0,
    "passed": true,
-   "tail": "...............................................................          [100%]\n63 passed in 218.87s (0:03:38)"
+   "tail": "...............................................................          [100%]\n63 passed in 251.93s (0:04:11)"
   },
   {
    "id": "P13-C02",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/benchmarks/test_fetch.py",
    "returncode": 0,
    "passed": true,
-   "tail": ".......                                                                  [100%]\n7 passed in 6.89s"
+   "tail": ".......                                                                  [100%]\n7 passed in 13.34s"
   },
   {
    "id": "P13-C03",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/ad/test_distributed.py",
    "returncode": 0,
    "passed": true,
-   "tail": "..                                                                       [100%]\n2 passed in 17.60s"
+   "tail": "..                                                                       [100%]\n2 passed in 20.67s"
   },
   {
    "id": "P13-C04",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_wheel.py",
    "returncode": 0,
    "passed": true,
-   "tail": "..                                                                       [100%]\n2 passed in 397.63s (0:06:37)"
+   "tail": "..                                                                       [100%]\n2 passed in 573.09s (0:09:33)"
   },
   {
    "id": "P13-C05",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_docs_build.py",
    "returncode": 0,
    "passed": true,
-   "tail": ".                                                                        [100%]\n1 passed in 247.16s (0:04:07)"
+   "tail": ".                                                                        [100%]\n1 passed in 325.34s (0:05:25)"
   }
  ]
 }
