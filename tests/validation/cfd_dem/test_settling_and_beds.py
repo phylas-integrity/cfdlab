@@ -346,6 +346,7 @@ def _settling_run(eps: float, n_v: float, mutant: str = "none") -> dict[str, Any
     }
 
 
+@pytest.mark.reference_blocked  # reads an UNVERIFIED reference key (BLOCKERS.md)
 @pytest.mark.slow  # 3 x 20000 coupled steps plus 9 mutant runs (contract P09-C11)
 def test_hindered_settling_consistency(record_property):
     """Richardson-Zaki (1954) form from model A: ``(v - j) / u_t = eps^{n_RZ}`` with ``VoidageStokes(n_RZ - 2)``.
@@ -402,6 +403,7 @@ def _wen_yu_model_a_exponent(printed: float) -> float:
     return -(math.log(beta(e2)) - math.log(beta(e1))) / (math.log(e2) - math.log(e1))
 
 
+@pytest.mark.reference_blocked  # reads an UNVERIFIED reference key (BLOCKERS.md)
 @pytest.mark.slow  # 3 x 20000 coupled steps plus 9 mutant runs (contract P09-C11)
 def test_richardson_zaki_wen_yu_closure(record_property):
     """C11 hindered-settling gate: the Wen-Yu (1966) closure reproduces the Richardson-Zaki (1954) exponent.

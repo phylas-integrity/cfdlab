@@ -93,6 +93,7 @@ def _case(key: str, n: int) -> Case:
     )
 
 
+@pytest.mark.reference_blocked  # reads an UNVERIFIED reference key (BLOCKERS.md)
 @pytest.mark.slow
 @pytest.mark.parametrize("entry", ENTRIES, ids=IDS)
 def test_positivity_euler1d_toro_test2(entry: SolverEntry) -> None:
@@ -104,6 +105,7 @@ def test_positivity_euler1d_toro_test2(entry: SolverEntry) -> None:
     CATALOG["positivity"](entry, _case(entry.metadata.key, 100))
 
 
+@pytest.mark.reference_blocked  # reads an UNVERIFIED reference key (BLOCKERS.md)
 @pytest.mark.slow
 @pytest.mark.parametrize("entry", ENTRIES, ids=IDS)
 def test_positivity_euler1d_toro_test2_n400(entry: SolverEntry) -> None:
@@ -117,6 +119,7 @@ def _bad(model: AbstractFV1DModel, u: Any) -> bool:
     return bool(not np.all(np.isfinite(np.asarray(u))) or not np.all(np.isfinite(parts)) or np.min(parts) <= 0.0)
 
 
+@pytest.mark.reference_blocked  # reads an UNVERIFIED reference key (BLOCKERS.md)
 @pytest.mark.slow
 def test_roe_euler1d_loses_positivity_toro_test2() -> None:
     """Negative control (Einfeldt et al. 1991: Roe is not positivity preserving), key ``toro2009_table4_1``.

@@ -205,6 +205,7 @@ def _check_profile(re: int, name: str) -> None:
         )
 
 
+@pytest.mark.reference_blocked  # reads an UNVERIFIED reference key (BLOCKERS.md)
 @pytest.mark.slow
 @pytest.mark.parametrize("re", [100, 1000])
 def test_centerline_u(re):
@@ -212,6 +213,7 @@ def test_centerline_u(re):
     _check_profile(re, "u")
 
 
+@pytest.mark.reference_blocked  # reads an UNVERIFIED reference key (BLOCKERS.md)
 @pytest.mark.slow
 @pytest.mark.parametrize("re", [100, 1000])
 def test_centerline_v(re):

@@ -57,6 +57,7 @@ def _pressure_function(p: float, left: np.ndarray[Any, Any], right: np.ndarray[A
     return f_k(left) + f_k(right) + float(right[1] - left[1])
 
 
+@pytest.mark.reference_blocked  # reads an UNVERIFIED reference key (BLOCKERS.md)
 @pytest.mark.slow
 @pytest.mark.parametrize("k", TESTS, ids=[f"test{k}" for k in TESTS])
 def test_star_state_matches_toro_table_4_2(k: int) -> None:

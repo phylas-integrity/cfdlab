@@ -232,6 +232,7 @@ def _u_num(f: np.ndarray) -> np.ndarray:
     return np.where(d_fine > 0.0, F_S3 * d_fine / (2.0**p - 1.0), 0.0)
 
 
+@pytest.mark.reference_blocked  # reads an UNVERIFIED reference key (BLOCKERS.md)
 @pytest.mark.slow
 @pytest.mark.parametrize("re", [100, 1000])
 def test_cavity_ghia(re):

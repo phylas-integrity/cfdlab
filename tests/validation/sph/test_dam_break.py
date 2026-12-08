@@ -154,6 +154,7 @@ def test_reference_table_normalisation_row():
     assert_roundoff(abs(row[0] - T_NORM), scale=T_NORM, n_ops=1, dtype="float64", label="norm_t")
 
 
+@pytest.mark.known_shortfall  # P09-C05 withdrawn by human ruling (docs/decisions/gates.md)
 @pytest.mark.slow
 @pytest.mark.parametrize("na", [20, 40], ids=["na20", "na40"])
 def test_dam_break_front_arrival(na, record_property):

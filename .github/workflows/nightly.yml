@@ -17,7 +17,14 @@ jobs:
       - run: sudo apt-get install -y jq
       - run: uv sync --frozen --all-extras
       - name: All CPU tiers including slow and network, with branch coverage
-        run: uv run pytest -m "not gpu and not openfoam and not reference_blocked and not known_shortfall" -q --cov --cov-branch --cov-report=xml
+        run: |
+          # The public repo omits .claude/, so the hook scripts (tests/harness/test_hooks.py) are absent, and
+          # init.sh on a fresh clone (test_init_on_fresh_clone) runs those hook tests too.
+          extra=""
+          if [ ! -d .claude/hooks ]; then
+            extra="--ignore=tests/harness/test_hooks.py --deselect=tests/harness/test_init.py::test_init_on_fresh_clone"
+          fi
+          uv run pytest -m "not gpu and not openfoam and not reference_blocked and not known_shortfall" -q --cov --cov-branch --cov-report=xml $extra
       - name: Executed docs
         run: uv run sphinx-build -W -b html docs docs/_build
       - uses: actions/upload-artifact@v4

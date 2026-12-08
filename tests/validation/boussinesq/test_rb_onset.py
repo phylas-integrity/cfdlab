@@ -109,6 +109,7 @@ def test_free_free_onset():
     _check_onset(model, basis, ra_ref, "rb_free_free")
 
 
+@pytest.mark.reference_blocked  # reads an UNVERIFIED reference key (BLOCKERS.md)
 @pytest.mark.slow
 def test_rigid_rigid_onset():
     """Rigid-rigid onset ``Ra_c`` at ``k_c`` (Chandrasekhar 1961, chapter II; Reid and Harris 1958), rule 2 keys."""
