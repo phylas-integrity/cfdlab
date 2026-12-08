@@ -41,4 +41,4 @@ jobs:
           version: "0.13.8"
       - run: uv sync --frozen
       - name: Weekly mutmut on stencils, limiters, Riemann solvers and tolerance helpers
-        run: uv run mutmut run --paths-to-mutate src/cfdlab/testing/tolerances.py
+        run: uv run mutmut run  # paths in [tool.mutmut], pyproject.toml

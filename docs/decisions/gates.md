@@ -144,6 +144,21 @@ is not used. Amendment 26 and BLOCKERS.md are corrected to state both failures.
 - The float32 policy round-off bound with n_ops = n_steps x ops_per_step is loose on long rows (tolerance 0.39 at
   scale 2.1 against measured 1e-6); the measured errors are logged in the precision report.
 
+### Phase 15 conductor note (2026-12-08), supersedes the 2026-12-01 scope above
+- Deployed set: 35 rows, namely 18 fv, 5 dg, 9 lbm and 3 rans0d rows (the rans0d rows were added after the
+  2026-12-01 note). "Every exported model" in P15-C04 means every row of this 35-row set. The excluded families
+  (fd, spectral, les, rans1d, rom, dem, cfd_dem, and the sph, vortex and fsi rows) and the measured failure of each are
+  in the exclusion table of docs/decisions/deploy.md, which is the record of scope.
+- Bound looseness: the 0.39-at-scale-2.1 figure above is superseded by the measured table in deploy.md ("Bound
+  looseness"): 27 of 35 rows have tolerance at least 10% of the reference scale, median ratio 0.219; the worst measured
+  float32 error is 1.53e-6 of the reference scale.
+
+### Human ruling of 2026-12-08
+- P15 precision acceptance check: `ACCEPTANCE_REL_ERROR = 1e-3` in tests/perf/test_precision_report.py is accepted as a
+  disclosed, test-local acceptance check (precedent: the TVF band). It is not a round-off tolerance and not a policy
+  value; it is stricter than the policy bound, has a negative control (a zeroed artifact fails), and passes with a
+  margin of about 650 (worst measured 1.53e-6 of the reference scale). cfdlab.testing.tolerances is unchanged.
+
 ### Human rulings of 2026-12-02
 - P7F-C03 is accepted at beta = 250 only. The ring added-mass check at beta = 1000 (0.4846 against bound 0.4459 at
   D/h = 16, Phase 7F amendment 14) is a recorded shortfall: its test case stays in the suite under the

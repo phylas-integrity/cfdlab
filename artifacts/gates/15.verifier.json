@@ -1,0 +1,7 @@
+{
+ "phase": "15",
+ "verdict": "PASS",
+ "note": "verifier a18a3471bd59b0261 P15 PASS 2026-12-08 after 7a84a12, 0df117f (human ruling 2026-12-08 on the 1e-3 acceptance check); gate artifact at d151e88",
+ "sha": "2993ddf27b7bb37e0ca856701e8b978044f7f948",
+ "time": "2026-12-08T15:58:48.111388+00:00"
+}

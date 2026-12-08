@@ -305,3 +305,9 @@
 - GATE 7F PASS: C01 interface, C02 energy, C04 piston, C05 coupling stability, C06 ALE free stream, C10 AD pass.
   Withdrawn by human rulings as measured limitations: C03 added mass (immersed-boundary effective added mass 1.25 m_a
   at D/h 24), C07 and C08 Turek-Hron (bands need GPU-scale grids). C09 gpu pending. Verifier: PASS.
+
+## gate-15 (2026-12-08): Phase 15 edge deployment passed
+- GATE 15 PASS: C01 export, C02 IREE, C03 TFLite, C04 precision report over the 35-row deployed set (18 fv, 5 dg,
+  9 lbm, 3 rans0d); exclusions and their measured failures are in docs/decisions/deploy.md. Worst float32 error is
+  1.53e-6 of the reference scale; the test-local 1e-3 acceptance check is accepted by human ruling 2026-12-08.
+  Verifier: PASS after two record rounds (scope note, ruling, margin comment).

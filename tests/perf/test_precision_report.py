@@ -22,9 +22,10 @@ from cfdlab.testing.tolerances import assert_roundoff
 
 ROWS = exportable_entries(registry.ALL)
 
-# Disclosed acceptance check, not a round-off tolerance and not a policy value: measured float32 errors are about 2.4e-6
-# of the reference scale, so 1e-3 passes with a margin of about 400 and still rejects a wrong artifact (docs/decisions/
-# deploy.md, "Bound looseness"). The policy tolerance ``roundoff_atol`` is unchanged.
+# Disclosed acceptance check, not a round-off tolerance and not a policy value (human ruling 2026-12-08,
+# docs/decisions/gates.md): measured float32 errors are at most 1.53e-6 of the reference scale, so 1e-3 passes
+# with a margin of about 650 and still rejects a wrong artifact (docs/decisions/deploy.md, "Bound looseness").
+# The policy tolerance ``roundoff_atol`` is unchanged.
 ACCEPTANCE_REL_ERROR = 1e-3
 
 

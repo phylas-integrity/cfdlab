@@ -1,0 +1,35 @@
+{
+ "phase": "15",
+ "sha": "d151e88c7c729b87e5550cea34aa48ff68585b06",
+ "time": "2026-12-08T15:49:48.243327+00:00",
+ "results": [
+  {
+   "id": "P15-C01",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/deploy/test_export.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": ".......................................                                  [100%]\n39 passed in 489.33s (0:08:09)"
+  },
+  {
+   "id": "P15-C02",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/deploy/test_iree_physics.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "....................................                                     [100%]\n36 passed in 983.57s (0:16:23)"
+  },
+  {
+   "id": "P15-C03",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/validation/deploy/test_litert_physics.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "....................................                                     [100%]\n36 passed in 433.92s (0:07:13)"
+  },
+  {
+   "id": "P15-C04",
+   "cmd": "uv run pytest -q -p no:cacheprovider tests/perf/test_precision_report.py",
+   "returncode": 0,
+   "passed": true,
+   "tail": "........................................................................ [100%]\n72 passed in 47724.60s (13:15:24)"
+  }
+ ]
+}
