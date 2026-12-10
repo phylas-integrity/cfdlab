@@ -42,6 +42,9 @@ dev = ["pytest>=9", "pytest-cov", "pytest-regressions", "hypothesis", "beartype=
 # mutmut 3 reads its paths here; the weekly nightly job runs it on Linux (it does not run on Windows).
 paths_to_mutate = ["src/cfdlab/testing/tolerances.py"]
 pytest_add_cli_args_test_selection = ["tests/unit/testing/test_tolerances.py"]
+# mutmut imports cfdlab before pytest starts, which the jaxtyping plugin refuses; mutation runs drop
+# --jaxtyping-packages (runtime shape checks are not what the mutants test).
+pytest_add_cli_args = ["-o", "addopts=-ra --import-mode=importlib"]
 
 [tool.uv]
 required-version = "==0.13.8"
