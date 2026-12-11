@@ -1,6 +1,8 @@
 """Unit tests for cfdlab.testing.tolerances (criterion P00-C07)."""
 
 import json
+import time
+from fractions import Fraction
 
 import numpy as np
 import pytest
@@ -246,3 +248,464 @@ def test_golden_tolerances_rejects_bad_scales(metrics, scales):
     with pytest.raises(ValueError, match=r"golden_tolerances"):
         tol.golden_tolerances(scales, n_ops=10, dtype="float64")
     assert not metrics.exists()
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Mutation-hardening tests: every log record is checked field by field, each at-the-boundary comparison is pinned,
+# and the dtype / float-coercion arguments are exercised with inputs on which a dropped argument changes the result.
+# ---------------------------------------------------------------------------------------------------------------
+
+
+def _core(rec):
+    """Return a log record without its volatile fields (test id, wall-clock time)."""
+    return {k: v for k, v in rec.items() if k not in ("test", "time")}
+
+
+def _ols(x, y):
+    """Closed-form least squares: slope, intercept and R^2 of y against x (independent of np.polyfit)."""
+    n = len(x)
+    mx, my = sum(x) / n, sum(y) / n
+    sxx = sum((a - mx) ** 2 for a in x)
+    slope = sum((a - mx) * (b - my) for a, b in zip(x, y, strict=True)) / sxx
+    icpt = my - slope * mx
+    ss_res = sum((b - (slope * a + icpt)) ** 2 for a, b in zip(x, y, strict=True))
+    ss_tot = sum((b - my) ** 2 for b in y)
+    return slope, icpt, 1.0 - ss_res / ss_tot
+
+
+class _Near:
+    """Equality up to the round-off bound of n_ops operations on values of size ``scale`` (tolerances.roundoff_atol)."""
+
+    def __init__(self, ref, scale=1.0, n_ops=1000):
+        self.ref = np.asarray(ref, float)
+        self.atol = tol.roundoff_atol(n_ops, max(scale, float(np.max(np.abs(self.ref)))), "float64")
+
+    def __eq__(self, other):
+        other = np.asarray(other, float)
+        return other.shape == self.ref.shape and bool(np.all(np.abs(other - self.ref) <= self.atol))
+
+    __hash__ = None  # type: ignore[assignment]  # why: comparison helper, never hashed
+
+    def __repr__(self):
+        return f"_Near({self.ref.tolist()}, atol={self.atol:.3e})"
+
+
+def _all_floats(values):
+    return all(type(v) is float for v in values)
+
+
+def test_metrics_path_default_is_artifacts_file_in_cwd(tmp_path, monkeypatch):
+    """Without CFDLAB_METRICS the log goes to artifacts/test_metrics.jsonl, spelled exactly so (lower case)."""
+    monkeypatch.delenv("CFDLAB_METRICS", raising=False)
+    monkeypatch.chdir(tmp_path)
+    assert tol._metrics_path().parts == ("artifacts", "test_metrics.jsonl")
+    tol._log({"a": 1})
+    assert [p.name for p in tmp_path.iterdir()] == ["artifacts"]
+    assert [p.name for p in (tmp_path / "artifacts").iterdir()] == ["test_metrics.jsonl"]
+
+
+def test_log_creates_nested_parents_and_appends_twice(tmp_path, monkeypatch):
+    """The log creates missing parent directories (parents=True) and tolerates an existing one (exist_ok=True)."""
+    path = tmp_path / "a" / "b" / "m.jsonl"
+    monkeypatch.setenv("CFDLAB_METRICS", str(path))
+    tol._log({"i": 1})
+    tol._log({"i": 2})
+    assert [r["i"] for r in _records(path)] == [1, 2]
+
+
+def test_log_test_field_is_first_token_of_pytest_current_test(metrics, monkeypatch):
+    """The test id is the text before the first single space; split on any whitespace would cut it earlier."""
+    monkeypatch.setenv("PYTEST_CURRENT_TEST", "t.py::case\t[a b] (call)")
+    tol._log({})
+    # Derived: "t.py::case\t[a" is the part before the first " " (the tab is not a separator for split(" ")).
+    assert _records(metrics)[-1]["test"] == "t.py::case\t[a"
+
+
+def test_log_test_field_empty_without_pytest_current_test(metrics, monkeypatch):
+    """With PYTEST_CURRENT_TEST unset the id is the empty string (not None, not a placeholder)."""
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    tol._log({})
+    assert _records(metrics)[-1]["test"] == ""
+
+
+def test_log_time_field_and_json_coercion(metrics):
+    """Each record has a float wall-clock 'time' and numpy scalars are serialised via float()."""
+    t0 = time.time()
+    tol._log({"f32": np.float32(0.5), "i64": np.int64(3)})
+    t1 = time.time()
+    rec = _records(metrics)[-1]
+    assert t0 <= rec["time"] <= t1
+    assert rec["f32"] == 0.5
+    assert rec["i64"] == 3.0
+    assert set(rec) == {"test", "time", "f32", "i64"}
+
+
+def test_log_caller_fields_override_defaults(metrics):
+    """Caller-supplied keys win over the default 'test' and 'time' (record is built defaults first)."""
+    tol._log({"test": "mine", "time": -1.0})
+    rec = _records(metrics)[-1]
+    assert rec["test"] == "mine"
+    assert rec["time"] == -1.0
+
+
+def test_assert_roundoff_record_float32_exact(metrics):
+    """float32 bound: defect 5e-6 passes at scale 2, n_ops 10 (bound 10 gamma_10 2, about 1.2e-5) and is logged in full.
+
+    The float64 bound for the same call is ~4e-14, so a dropped dtype argument would fail this call.
+    """
+    tol.assert_roundoff(5e-6, scale=2.0, n_ops=10, dtype=np.float32, label="f32")
+    assert _core(_records(metrics)[-1]) == {
+        "kind": "roundoff",
+        "label": "f32",
+        "abs": 5e-6,
+        "ref_abs": 2.0,
+        "tol": tol.roundoff_atol(10, 2.0, "float32"),
+        "n_ops": 10,
+        "dtype": "float32",
+        "ok": True,
+    }
+    with pytest.raises(tol.ToleranceError, match=r"f32bad: \|defect\|=1\.000e-04 > atol=[0-9]\.192e-05"):
+        tol.assert_roundoff(1e-4, scale=2.0, n_ops=10, dtype=np.float32, label="f32bad")
+
+
+def test_assert_array_roundoff_passes_dtype_and_label(metrics):
+    """Array defect 1e-6 against max|b| = 4 is under the float32 bound (~2.4e-6) but over the float64 one."""
+    b = np.array([1.0, 2.0, 4.0])
+    a = b + np.array([0.0, 1e-6, 0.5e-6])
+    tol.assert_array_roundoff(a, b, n_ops=1, dtype="float32", label="arr")
+    rec = _core(_records(metrics)[-1])
+    assert rec["label"] == "arr"
+    assert rec["dtype"] == "float32"
+    assert rec["ref_abs"] == 4.0
+    assert rec["tol"] == tol.roundoff_atol(1, 4.0, "float32")
+    assert rec["abs"] == _Near(1e-6)
+    assert rec["ok"] is True
+
+
+def test_observed_order_accepts_exact_rationals():
+    """Fractions are coerced to float before log (an object array would break np.log): err = h^2 gives slope 2."""
+    hs = np.array([Fraction(1, 2), Fraction(1, 4), Fraction(1, 8)], dtype=object)
+    errs = np.array([h**2 for h in hs], dtype=object)
+    slope, local = tol.observed_order(hs, errs)
+    assert slope == _Near(2.0)
+    assert local == _Near([2.0, 2.0])
+
+
+def test_convergence_order_record_float32_with_three_levels(metrics):
+    """Int inputs, float32, reference 2e4, three kept levels: every logged field is checked.
+
+    Derived: h = 8, 4, 2, 1 with err = h^2 = 64, 16, 4, 1. The float32 floor is 100 * 10 * gamma_1(float32) * 2e4
+    ~ 1.19, so err 1 (h = 1) is dropped and exactly MIN_LEVELS = 3 remain; their slope is exactly 2. The
+    float64 floor (~2e-3) would keep all four, so a dropped dtype changes 'dropped', and n_ops_hint defaults to 1.
+    """
+    hs, errs = np.array([1, 8, 2, 4]), np.array([1, 64, 4, 16])
+    tol.assert_convergence_order(hs, errs, expected=2.0, reference_abs=2e4, label="rec", dtype=np.float32)
+    rec = _core(_records(metrics)[-1])
+    assert _all_floats(rec["hs"])
+    assert _all_floats(rec["errs"])
+    assert rec == {
+        "kind": "order",
+        "label": "rec",
+        "hs": [8.0, 4.0, 2.0, 1.0],
+        "errs": [64.0, 16.0, 4.0, 1.0],
+        "ref_abs": 2e4,
+        "floor": 100.0 * tol.roundoff_atol(1, 2e4, "float32"),
+        "dropped": [1.0],
+        "expected": 2.0,
+        "dtype": "float32",
+        "observed": _Near(2.0),
+        "local": _Near([2.0, 2.0]),
+        "monotone": True,
+        "ok": True,
+    }
+
+
+def test_convergence_order_error_exactly_at_floor_is_dropped(metrics):
+    """An error equal to the floor is not asymptotic (strict >): it is dropped and the other four still fit."""
+    floor = 100.0 * tol.roundoff_atol(1, 1.0, "float64")
+    hs = [0.5, 0.25, 0.125, 0.0625, 0.03125]
+    errs = [h**2 for h in hs[:4]] + [floor]
+    tol.assert_convergence_order(hs, errs, expected=2.0, reference_abs=1.0, label="atfloor")
+    rec = _records(metrics)[-1]
+    assert rec["floor"] == floor
+    assert rec["dropped"] == [0.03125]
+
+
+def test_convergence_order_too_few_levels_record(metrics):
+    """The failing record is complete: ok False and the reason string, with the sorted data and the floor."""
+    hs = [0.1, 0.05, 0.025]
+    errs = [1e-2, 1e-3, 1e-16]
+    with pytest.raises(tol.ToleranceError, match=r"few: only 2 levels above round-off floor 1\.110e-13"):
+        tol.assert_convergence_order(hs, errs, expected=2.0, reference_abs=1.0, label="few")
+    assert _core(_records(metrics)[-1]) == {
+        "kind": "order",
+        "label": "few",
+        "hs": hs,
+        "errs": errs,
+        "ref_abs": 1.0,
+        "floor": 100.0 * tol.roundoff_atol(1, 1.0, "float64"),
+        "dropped": [0.025],
+        "expected": 2.0,
+        "dtype": "float64",
+        "ok": False,
+        "reason": "too few asymptotic levels",
+    }
+
+
+def test_convergence_order_equal_consecutive_errors_not_monotone(metrics):
+    """Errors [4, 2, 2, 1] at h = 8, 4, 2, 1 are flat once, so not strictly decreasing.
+
+    Derived: with x = log h = ln2 (3, 2, 1, 0) and y = log err = ln2 (2, 1, 1, 0), slope = Sxy/Sxx = 3/5 = 0.6,
+    so expected = 0.6 is met exactly and only the monotonicity condition can fail.
+    """
+    with pytest.raises(tol.ToleranceError, match="monotone=False"):
+        tol.assert_convergence_order(
+            np.array([8, 4, 2, 1]), np.array([4, 2, 2, 1]), expected=0.6, reference_abs=1.0, label="flat"
+        )
+    rec = _records(metrics)[-1]
+    assert rec["observed"] == _Near(0.6)
+    assert rec["monotone"] is False
+    assert rec["ok"] is False
+
+
+def test_convergence_order_slack_is_inclusive(metrics, monkeypatch):
+    """|p - expected| equal to ORDER_SLACK passes (<=): the slack is set to the observed deviation itself."""
+    hs, errs = np.array([8, 4, 2, 1]), np.array([1000, 300, 100, 20])
+    p, _ = tol.observed_order([8.0, 4.0, 2.0, 1.0], [1000.0, 300.0, 100.0, 20.0])
+    monkeypatch.setattr(tol, "ORDER_SLACK", abs(p - 4.0))
+    tol.assert_convergence_order(hs, errs, expected=4.0, reference_abs=1.0, label="edge")
+    assert _records(metrics)[-1]["ok"] is True
+
+
+def test_convergence_order_failure_message_rounds_local_slopes_to_three_places():
+    """Local slopes are log2 of the successive error ratios 10/3, 3, 5 = 1.7370, 1.5850, 2.3219 -> 3 places."""
+    with pytest.raises(tol.ToleranceError) as exc:
+        tol.assert_convergence_order(
+            np.array([8, 4, 2, 1]), np.array([1000, 300, 100, 20]), expected=4.0, reference_abs=1.0, label="msg"
+        )
+    assert "(local [1.737, 1.585, 2.322])" in str(exc.value)
+    assert "expected 4.0 +/- 0.15, monotone=True" in str(exc.value)
+
+
+def test_exponential_convergence_record_float32(metrics):
+    """Int ns, float32: floor 100 * gamma_1 * 1 = 5.96e-5 keeps errs 1, 0.1, 0.01, 8e-5 and drops 1e-7.
+
+    The float64 floor (1.1e-13) would keep 1e-7 too and the n=2 floor (1.19e-4) would drop 8e-5, so either changes
+    the fit. Expected rate, intercept-free R^2 come from the closed-form least squares on (n, ln err) for n = 1..4.
+    """
+    ns = np.array([1, 2, 3, 4, 5])
+    errs = [1.0, 0.1, 0.01, 8e-5, 1e-7]
+    tol.assert_exponential_convergence(ns, errs, reference_abs=1.0, label="e32", dtype="float32")
+    slope, _, r2 = _ols([1.0, 2.0, 3.0, 4.0], [float(np.log(e)) for e in errs[:4]])
+    assert _core(_records(metrics)[-1]) == {
+        "kind": "exp_order",
+        "label": "e32",
+        "ns": [1.0, 2.0, 3.0, 4.0, 5.0],
+        "errs": errs,
+        "rate": _Near(slope),
+        "r2": _Near(r2),
+        "ok": True,
+    }
+
+
+def test_exponential_convergence_exactly_three_levels_and_integer_inputs(metrics):
+    """Int ns and errs: exactly MIN_LEVELS = 3 kept levels is enough; err = 10^(4-n) has rate -ln 10 and R^2 1."""
+    tol.assert_exponential_convergence(np.array([1, 2, 3]), np.array([100, 10, 1]), reference_abs=1.0, label="ints")
+    rec = _core(_records(metrics)[-1])
+    assert _all_floats(rec["ns"])
+    assert _all_floats(rec["errs"])
+    assert rec["rate"] == _Near(-np.log(10.0))
+    assert rec["r2"] == _Near(1.0)
+    assert rec["ok"] is True
+
+
+def test_exponential_convergence_error_at_floor_is_dropped(metrics):
+    """An error exactly equal to the floor is dropped (strict >), leaving the clean rate -0.5 over n = 4, 8, 12."""
+    floor = 100.0 * tol.roundoff_atol(1, 1.0, "float64")
+    ns = [4, 8, 12, 16]
+    errs = [float(np.exp(-0.5 * n)) for n in ns[:3]] + [floor]
+    tol.assert_exponential_convergence(ns, errs, reference_abs=1.0, label="atfloor")
+    rec = _records(metrics)[-1]
+    assert rec["rate"] == _Near(-0.5)
+    assert rec["r2"] == _Near(1.0)
+
+
+def test_exponential_convergence_too_few_levels_record(metrics):
+    """The failing record carries kind, label, the data and ok False; message cites the floor."""
+    ns, errs = [1, 2, 3, 4], [1.0, 0.5, 1e-17, 1e-18]
+    with pytest.raises(tol.ToleranceError, match=r"few: fewer than 3 levels above floor 1\.110e-13"):
+        tol.assert_exponential_convergence(ns, errs, reference_abs=1.0, label="few")
+    assert _core(_records(metrics)[-1]) == {
+        "kind": "exp_order",
+        "label": "few",
+        "ns": [1.0, 2.0, 3.0, 4.0],
+        "errs": errs,
+        "ok": False,
+    }
+
+
+def test_exponential_convergence_r2_formula_and_boundary(metrics, monkeypatch):
+    """Noisy data with hand-derived fit: n = 0..3, ln err = (0, -1, -1, -2).
+
+    Derived: mean n 1.5, mean y -1, Sxy = -3, Sxx = 5, so slope = -0.6 and intercept = -0.1; residuals
+    (0.1, -0.3, 0.3, -0.1) give SS_res = 0.2, SS_tot = 2, R^2 = 0.9 < 0.95, so the call fails. An R^2 exactly at
+    MIN_R2_EXP then passes (>=).
+    """
+    ns = [0, 1, 2, 3]
+    errs = [1.0, float(np.exp(-1.0)), float(np.exp(-1.0)), float(np.exp(-2.0))]
+    with pytest.raises(tol.ToleranceError, match=r"rate -6\.000e-01, R\^2 0\.900"):
+        tol.assert_exponential_convergence(ns, errs, reference_abs=1.0, label="noisy")
+    rec = _core(_records(metrics)[-1])
+    assert rec["rate"] == _Near(-0.6)
+    assert rec["r2"] == _Near(0.9)
+    assert rec["ok"] is False
+    monkeypatch.setattr(tol, "MIN_R2_EXP", rec["r2"])
+    tol.assert_exponential_convergence(ns, errs, reference_abs=1.0, label="noisy_edge")
+    assert _records(metrics)[-1]["ok"] is True
+
+
+def test_exponential_convergence_zero_slope_fails(metrics, monkeypatch):
+    """A flat-then-symmetric fit has slope exactly 0 (n = -1, 0, 1 with errs 0.5, 0.25, 0.5) and must fail (slope < 0).
+
+    R^2 is 0 there; the R^2 threshold is lowered below it so that only the slope condition decides.
+    """
+    monkeypatch.setattr(tol, "MIN_R2_EXP", -1.0)
+    with pytest.raises(tol.ToleranceError, match="rate"):
+        tol.assert_exponential_convergence([-1, 0, 1], [0.5, 0.25, 0.5], reference_abs=1.0, label="flat")
+    assert _records(metrics)[-1]["rate"] == 0.0
+
+
+def test_taylor_record_float32_and_floor_scaling(metrics):
+    """Int hs/r0, float32, scale 3e4: floor = 100 * 10 * gamma_1(float32) * 3e4 ~ 1.79, n_ops = 1 (not 2: 3.58).
+
+    Derived: r1 = (256, 64, 16, 3, 1.2) at h = 16, 8, 4, 2, 1. 1.2 is below the float32 floor and is dropped
+    (float64 would keep it); 3 sits between the n=1 and n=2 floors and is kept. p1 is the closed-form slope of
+    ln r1 on ln h over the four kept points; p0 = 1 for r0 = h.
+    """
+    hs, r0, r1 = np.array([16, 8, 4, 2, 1]), np.array([16, 8, 4, 2, 1]), [256.0, 64.0, 16.0, 3.0, 1.2]
+    tol.assert_taylor_slopes(hs, r0, r1, scale=3e4, label="t32", dtype="float32")
+    p1, _, _ = _ols([float(np.log(h)) for h in hs[:4]], [float(np.log(r)) for r in r1[:4]])
+    rec = _core(_records(metrics)[-1])
+    assert _all_floats(rec["hs"])
+    assert _all_floats(rec["r0"])
+    assert rec == {
+        "kind": "taylor",
+        "label": "t32",
+        "hs": [16.0, 8.0, 4.0, 2.0, 1.0],
+        "r0": [16.0, 8.0, 4.0, 2.0, 1.0],
+        "r1": r1,
+        "p0": _Near(1.0),
+        "p1": _Near(p1),
+        "scale": 3e4,
+        "ok": True,
+    }
+    assert abs(p1 - 2.0) > 0.1  # the kept deviating point is what makes the floor test discriminating
+
+
+def test_taylor_integer_first_order_remainder(metrics):
+    """Int r1 is coerced to float in the log: hs = (8, 4, 2, 1), r0 = h, r1 = h^2 gives p0 = 1, p1 = 2."""
+    tol.assert_taylor_slopes(
+        np.array([8, 4, 2, 1]), np.array([8, 4, 2, 1]), np.array([64, 16, 4, 1]), scale=1.0, label="ints"
+    )
+    rec = _core(_records(metrics)[-1])
+    assert _all_floats(rec["r1"])
+    assert rec["p1"] == _Near(2.0)
+
+
+def test_taylor_level_at_floor_dropped_and_three_levels_enough(metrics):
+    """r1 = (5h^2 x3, floor, 1e-17): only the first three exceed the floor (strict >), and three suffice."""
+    floor = 100.0 * tol.roundoff_atol(1, 1.0, "float64")
+    hs = [1e-2 / 2**k for k in range(5)]
+    r1 = [5 * h**2 for h in hs[:3]] + [floor, 1e-17]
+    tol.assert_taylor_slopes(hs, [3 * h for h in hs], r1, scale=1.0, label="edge")
+    rec = _records(metrics)[-1]
+    assert rec["ok"] is True
+    assert rec["p1"] == _Near(2.0)
+
+
+def test_taylor_too_few_levels_record(metrics):
+    """The failing record is complete, with ok False, and the message names the floor."""
+    hs = [1e-2 / 2**k for k in range(4)]
+    r0, r1 = [3 * h for h in hs], [5 * h**2 for h in hs[:2]] + [1e-17, 1e-18]
+    with pytest.raises(tol.ToleranceError, match=r"few: first-order remainder hits round-off floor 1\.110e-13"):
+        tol.assert_taylor_slopes(hs, r0, r1, scale=1.0, label="few")
+    assert _core(_records(metrics)[-1]) == {"kind": "taylor", "label": "few", "hs": hs, "r0": r0, "r1": r1, "ok": False}
+
+
+def test_taylor_slack_inclusive_for_zeroth_order(metrics, monkeypatch):
+    """r0 = h^1.5 has p0 = 1.5; with ORDER_SLACK = |p0 - 1| the zeroth-order check passes at equality (<=)."""
+    hs = [1e-2 / 2**k for k in range(5)]
+    r0 = [h**1.5 for h in hs]
+    p0, _ = tol.observed_order(hs, r0)
+    monkeypatch.setattr(tol, "ORDER_SLACK", abs(p0 - 1.0))
+    tol.assert_taylor_slopes(hs, r0, [5 * h**2 for h in hs], scale=1.0, label="edge0")
+    assert _records(metrics)[-1]["ok"] is True
+
+
+def test_taylor_slack_inclusive_for_first_order(metrics, monkeypatch):
+    """r1 = h^2.5 has p1 = 2.5; with ORDER_SLACK = |p1 - 2| the first-order check passes at equality (<=)."""
+    hs = [1e-2 / 2**k for k in range(5)]
+    r1 = [h**2.5 for h in hs]
+    p1, _ = tol.observed_order(hs, r1)
+    monkeypatch.setattr(tol, "ORDER_SLACK", abs(p1 - 2.0))
+    tol.assert_taylor_slopes(hs, [3 * h for h in hs], r1, scale=1.0, label="edge1")
+    assert _records(metrics)[-1]["ok"] is True
+
+
+def test_within_band_records_are_complete(metrics):
+    """Pass and fail records carry label, value, ref, band, band_kind and ok; the message lists value, ref, band."""
+    tol.assert_within_band(1.05, ref=1.0, band=0.1, label="in", band_kind="published")
+    with pytest.raises(tol.ToleranceError, match=r"out: value 1\.2 outside 1 \+/- 0\.1 \(proposed\)"):
+        tol.assert_within_band(1.2, ref=1.0, band=0.1, label="out", band_kind="proposed")
+    assert [_core(r) for r in _records(metrics)] == [
+        {"kind": "band", "label": "in", "value": 1.05, "ref": 1.0, "band": 0.1, "band_kind": "published", "ok": True},
+        {"kind": "band", "label": "out", "value": 1.2, "ref": 1.0, "band": 0.1, "band_kind": "proposed", "ok": False},
+    ]
+
+
+def test_statistical_record_boundary_and_sign(metrics):
+    """Samples (2, 2, 2, -2) with N_SIGMA = 5.
+
+    Derived: mean 1, deviations (1, 1, 1, -3), sum of squares 12, sample std sqrt(12/3) = 2,
+    SE = 2 / sqrt(4) = 1. Target 6 sits exactly N_SIGMA * SE = 5 from the mean, so it passes (<=); target -4
+    is 5 away only when the sign of the mean is respected; 6.5 is 5.5 SE away and fails.
+    """
+    s = [2.0, 2.0, 2.0, -2.0]
+    tol.assert_statistical(s, target=6.0, label="edge")
+    tol.assert_statistical(s, target=-4.0, label="edge_neg")
+    with pytest.raises(tol.ToleranceError, match=r"far: mean 1 vs target 6\.5, SE 1, n=4"):
+        tol.assert_statistical(s, target=6.5, label="far")
+    base = {"kind": "stat", "n": 4, "mean": 1.0, "se": 1.0}
+    assert [_core(r) for r in _records(metrics)] == [
+        {**base, "label": "edge", "target": 6.0, "ok": True},
+        {**base, "label": "edge_neg", "target": -4.0, "ok": True},
+        {**base, "label": "far", "target": 6.5, "ok": False},
+    ]
+    # target + mean = 7 would exceed 5 SE: a sign flip on the mean is caught by the first two calls.
+
+
+def test_statistical_accepts_exact_rationals():
+    """Rationals are coerced to float64 before the moments are taken."""
+    tol.assert_statistical([Fraction(2), Fraction(2), Fraction(2), Fraction(-2)], target=6.0, label="frac")
+
+
+def test_positive_single_element_passes(metrics):
+    """A one-element array is admissible (size > 0, not > 1); rationals are coerced to float."""
+    tol.assert_positive([Fraction(1, 3)], scale=1.0, label="one")
+    rec = _core(_records(metrics)[-1])
+    assert rec["min"] == _Near(1.0 / 3.0)
+    assert rec["argmin"] == 0
+    assert rec["ok"] is True
+
+
+def test_golden_tolerances_empty_message():
+    """The empty-mapping error names the problem."""
+    with pytest.raises(ValueError, match=r"^golden_tolerances: scales is empty$"):
+        tol.golden_tolerances({}, n_ops=1, dtype="float64")
+
+
+def test_convergence_order_sorts_numeric_string_levels():
+    """Levels given as numeric strings are coerced to float before sorting (unary minus is undefined on strings)."""
+    hs = np.array(["0.25", "0.5", "0.125", "0.0625"])
+    errs = [0.0625, 0.25, 0.015625, 0.00390625]  # h^2 for each h above
+    tol.assert_convergence_order(hs, errs, expected=2.0, reference_abs=1.0, label="strs")

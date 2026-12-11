@@ -153,6 +153,12 @@ is not used. Amendment 26 and BLOCKERS.md are corrected to state both failures.
   looseness"): 27 of 35 rows have tolerance at least 10% of the reference scale, median ratio 0.219; the worst measured
   float32 error is 1.53e-6 of the reference scale.
 
+### Human ruling of 2026-12-11
+- scripts/gate.py `--check` does not run criteria withdrawn by human ruling (`block_kind: "withdrawn"`); it reports them
+  as "withdrawn by ruling" with returncode None and excuses them, as `--mark` already did (commit 6c6c64f). Approved
+  after the fact: re-running withdrawn criteria (multi-day Turek-Hron jobs for P7F-C07/C08) produces results that
+  cannot count. Covered by tests/harness/test_gate_script.py (test_withdrawn_criterion_is_not_run_and_marks_passed_with_blocks).
+
 ### Human ruling of 2026-12-08
 - P15 precision acceptance check: `ACCEPTANCE_REL_ERROR = 1e-3` in tests/perf/test_precision_report.py is accepted as a
   disclosed, test-local acceptance check (precedent: the TVF band). It is not a round-off tolerance and not a policy
