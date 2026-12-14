@@ -1,0 +1,11 @@
+started 2026-12-11 15:01:39 PST; cmd: .venv/Scripts/python.exe scripts/repro/p05_couette_calibration.py --dh 40 --option b
+circular Couette, D/h = 40, option b, T_exact = 4.188790
+  r_d/h 0.3000: torque error +0.03446
+  r_d/h 0.5000: torque error -0.29722
+  r_d/h 0.3208: torque error +0.02482
+  r_d/h 0.3346: torque error +0.01738
+  r_d/h 0.3668: torque error +0.00097
+  r_d/h 0.3687: torque error +0.00010
+calibrated r_d/h = 0.3687 (torque error +9.78e-05, steady residual 3.0e-08)
+RETRACTION_OVER_H in src = 0.42; rounded calibrated value = 0.37
+exit 0; wall 1027 s; finished 2026-12-11 15:18:46 PST

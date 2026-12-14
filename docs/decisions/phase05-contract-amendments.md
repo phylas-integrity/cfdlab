@@ -226,3 +226,35 @@
 29. Correction to amendment 26 (2026-11-30, from the Phase 05 verifier): option b fails S1 criteria (i) and (ii);
     (ii) measures observed order 2.75 against [0.8, 2.2] (c_D 5.63776, 5.57408, 5.58357 at D/h 10, 20, 40). Both are
     waived by the human ruling (gates.md, 2026-11-26 and 2026-11-30); (iii) passes.
+    Reproduction (added 2026-12-01, Phase 05 verifier finding): `scripts/repro/p05_couette_calibration.py` recomputes the
+    circular-Couette torque zero of `r_d/h` (RETRACTION_OVER_H = 0.42, option b, D/h = 40) and
+    `scripts/repro/p05_dfg_dh80.py` recomputes the D/h = 80 confirmation (c_D 5.57757471 of amendment 28). Both are
+    reconstructions: the original calibration lived only in scratch, so the Couette geometry (annulus R_o = 2R in a
+    no-slip box) is the script's own; its agreement with 0.42 is stated by the script output, not assumed here.
+    Reproduction result (2026-12-11 and 2026-12-14, worktree wt/p05repro): the reconstruction does not reproduce
+    0.42. Command `.venv/Scripts/python.exe scripts/repro/p05_couette_calibration.py --dh 40 --option b`, log
+    `artifacts/repro/p05_couette_dh40_b.log` (2026-12-11, 1027 s): secant zero r_d/h = 0.3687 (torque error +9.8e-5,
+    steady residual 3.0e-8), rounding to 0.37 against the recorded 0.42. At r_d/h = 0.42 the same script gives a
+    torque error of -1.85 % (scratch rerun with the steady tolerance tightened to 1e-9, which also leaves the zero at
+    0.3687, error +1.1e-4). Three script fixes were needed before option b ran at all (commit 1736757); none changes
+    the solved system or a tolerance: (1) one common marker weight on both rings, because `J P S` is symmetric only
+    for equal weights and the two rings' arc spacings differ (the exact solve sees only `F_k Delta V_k`); (2) the
+    warm start co-rotates the fluid inside the inner cylinder (the exact steady state; it was at rest); (3) the
+    forcing system is solved by an LU factorization made once (`FactoredSolve`) instead of `CG(rtol 1e-12, atol
+    1e-10)`, because lineax CG cannot meet its solution-space test on this two-ring matrix (condition number about
+    4e5) and reaches `max_steps` at the first step; every LU solve is checked against the CG's own residual test
+    with the same atol and rtol. Geometry sensitivity (commit 7a84460, `--outer-on-ro`, outer ring markers on R_o
+    instead of R_o + r_d, log `artifacts/repro/p05_couette_dh40_b_outer_on_ro.log`, 2026-12-14, 708 s): r_d/h =
+    0.3228. So the outer-wall treatment alone moves the zero by 0.046 h, and the zero is a property of the
+    calibration geometry as well as of the kernel and force model. Likely causes of the gap, none confirmed: the
+    original scratch geometry (box, gap ratio, outer-wall treatment) is unknown and differs from this
+    reconstruction; the original solver path differed (the recorded CG configuration fails on this script's
+    geometry, so the original was not this exact setup with that solver); and the zero measured here moves with the
+    geometry by about as much as the gap. The evidence does not show 0.42 to be wrong or right; it shows that the
+    calibration is not reproducible from the record, and that a different, equally plausible Couette setup gives
+    0.32 to 0.37.
+    DFG D/h = 80 (amendment 28): in progress, started 2026-12-14 08:07 PST (commit 6b043e8), log
+    `artifacts/repro/p05_dfg_dh80.log`. The earlier attempt (libfix worktree, 2026-12-01) logged only the D/h = 40
+    line (c_D 5.58356604, matching amendment 26) and died; a 20-step probe shows that the test's forcing CG reaches
+    `max_steps` at D/h = 80 from a cold start, the likely cause. The script runs D/h = 80 with that CG first and
+    falls back to `FactoredSolve` (same matrix and residual test) if it fails; the log names the solver used.
