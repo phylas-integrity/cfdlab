@@ -253,7 +253,11 @@
     geometry by about as much as the gap. The evidence does not show 0.42 to be wrong or right; it shows that the
     calibration is not reproducible from the record, and that a different, equally plausible Couette setup gives
     0.32 to 0.37.
-    DFG D/h = 80 (amendment 28): in progress, started 2026-12-14 08:07 PST (commit 6b043e8), log
+    DFG D/h = 80 (amendment 28): REPRODUCED. Finished 2026-12-17 10:19 PST (wall 267125 s, exit 0), log
+    `artifacts/repro/p05_dfg_dh80.log`: D/h = 40 c_D 5.58356604, c_L 0.01077156 (identical to amendment 26);
+    D/h = 80 c_D 5.57718445, c_L 0.01067713 with the test's own forcing CG (no fallback), against the recorded
+    5.57757471 and 0.01068355; |c_D(80) - c_D(40)| = 0.0064 < 0.01, the pre-registered confirmation passes.
+    Run history: started 2026-12-14 08:07 PST (commit 6b043e8), log
     `artifacts/repro/p05_dfg_dh80.log`. The earlier attempt (libfix worktree, 2026-12-01) logged only the D/h = 40
     line (c_D 5.58356604, matching amendment 26) and died; a 20-step probe shows that the test's forcing CG reaches
     `max_steps` at D/h = 80 from a cold start, the likely cause. The script runs D/h = 80 with that CG first and

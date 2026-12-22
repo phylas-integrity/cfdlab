@@ -1,0 +1,10 @@
+cmd: .venv/Scripts/python.exe -u scripts/repro/p05_dfg_dh80.py (commit 6b043e8)
+started 2026-12-14 08:07:34 pid 4780 state40 C:\Users\visha\dev\cfdlab-wt\p05repro\artifacts\repro\p05_dfg_dh40_state.npz
+D/h = 40: c_D 5.58356604  c_L 0.01077156  residual 4.47e-09  slip 4.21e-15
+  wall 3966 s; D/h = 80 started 2026-12-14 09:13:39
+D/h = 80: c_D 5.57718445  c_L 0.01067713  residual 4.85e-09  slip 6.99e-16
+  forcing solve: CG (the test's configuration)
+  wall 263147 s
+recorded (amendment 28): c_D 5.57757471  c_L 0.01068355
+|c_D(80) - c_D(40)| = 0.0064; pre-registered confirmation PASS
+exit 0; wall 267125 s; finished 2026-12-17 10:19:31 PST

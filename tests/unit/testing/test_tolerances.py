@@ -565,11 +565,22 @@ def test_exponential_convergence_r2_formula_and_boundary(metrics, monkeypatch):
 
 
 def test_exponential_convergence_zero_slope_fails(metrics, monkeypatch):
-    """A flat-then-symmetric fit has slope exactly 0 (n = -1, 0, 1 with errs 0.5, 0.25, 0.5) and must fail (slope < 0).
+    """A fit with slope exactly 0 must fail (slope < 0, not slope <= 0).
 
-    R^2 is 0 there; the R^2 threshold is lowered below it so that only the slope condition decides.
+    The data (n = -1, 0, 1 with errs 0.5, 0.25, 0.5) have least-squares slope 0 in exact arithmetic, but np.polyfit
+    returns about +-1e-17 depending on the platform LAPACK (it passed on Windows and failed on Linux CI). The fit is
+    therefore pinned to exactly (0, ln 0.5) so that only the strict comparison decides. R^2 is then negative; the R^2
+    threshold is lowered below it so that it does not decide.
     """
-    monkeypatch.setattr(tol, "MIN_R2_EXP", -1.0)
+    real_polyfit = np.polyfit
+
+    def exact_flat_fit(x, y, deg):
+        assert deg == 1
+        _ = real_polyfit(x, y, deg)
+        return np.array([0.0, float(np.log(0.5))])
+
+    monkeypatch.setattr(tol.np, "polyfit", exact_flat_fit)
+    monkeypatch.setattr(tol, "MIN_R2_EXP", -10.0)
     with pytest.raises(tol.ToleranceError, match="rate"):
         tol.assert_exponential_convergence([-1, 0, 1], [0.5, 0.25, 0.5], reference_abs=1.0, label="flat")
     assert _records(metrics)[-1]["rate"] == 0.0
