@@ -207,3 +207,10 @@ is not used. Amendment 26 and BLOCKERS.md are corrected to state both failures.
 - The withdrawn C07 and C08 test files stay in the suite (C08 added from the worker's draft), marked
   `known_shortfall` so the slow and nightly tiers deselect them; bands unchanged. The duplicate Phase 7F amendment 15
   (S-TH) is renumbered 16.
+
+Human ruling of 2026-12-24: the three tests in tests/perf/test_precision_report.py that use the module fixture
+``report`` (which builds the full precision report, every exported model on every backend) are marked ``slow``. An
+idle fast-tier run on 2026-12-23 spent 56246 s in that fixture setup (the P15-C04 gate run recorded 47724.60 s), far
+over the 60 s fast-tier limit. Coverage is unchanged: P15-C04 runs the file directly with no marker filter (72
+tests collected), and the nightly job does not deselect ``slow``. test_acceptance_check_rejects_a_zeroed_artifact
+does not use the fixture and stays in the fast tier.

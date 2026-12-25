@@ -47,3 +47,25 @@ out, so the magnitudes reach artifacts/test_metrics.jsonl. Tests: tests/unit/tes
 equals roundoff_atol of its own scale, rtol is 0, one record per column, ValueError cases).
 
 APPROVED-BY-VERIFIER: "APPROVED: The T1 golden_tolerances entry matches contract section 17 word for word apart from the date, only adds and loosens nothing, holds up semantically, and its helper and tests implement exactly that spec as a pure append; the tests catch every realistic mutant." (verifier, step T stage i, 2026-11-24; code re-checked in stage iv: 15 of 16 mutants killed)
+
+## 2026-12-24 assert_exponential_convergence: identical kept errors fail with ToleranceError (no constant changed)
+
+Human authorization 2026-12-24. When every error kept above the round-off floor is identical, the R^2 of the fit of
+ln(err) on N is 0/0: the total sum of squares is exactly 0 and the helper raised ZeroDivisionError instead of
+ToleranceError (four errors of 1e-2), or, when y.mean() rounds away from the common value, a total sum of squares of
+order 1e-29 gave an R^2 set by rounding alone (0.80 for five errors of 2.2e-7, -0.14 for seven of 3.3e-5) with a
+slope of order -1e-16, so the R^2 threshold decided by chance: five errors of 2.401025280511816e-12 (above the
+floor) gave R^2 1.0 and passed, a sequence that does not converge at all.
+
+| Change | Assertion | Basis |
+| --- | --- | --- |
+| flat = (np.ptp(ln err_kept) == 0); r2 = 0.0 when flat or the total sum of squares is 0; ok also requires not flat | identical kept errors are a failure with a log record (rate, r2 0.0, ok false) and ToleranceError | exponential (spectral) convergence means ln err decreases linearly in N (Trefethen 2000, Spectral Methods in MATLAB, ch. 4; Canuto et al. 2006, ch. 5); constant error shows no decrease, so it can never satisfy the law, and the zero-variance case is decided exactly on the data, not through a rounded mean |
+
+This tightens only: every input that passed before and is not flat still passes with the same rate and R^2; flat
+inputs, which previously crashed or could pass by rounding, now fail. MIN_R2_EXP, MIN_LEVELS, PLATEAU_FACTOR and the
+other helpers are unchanged. Tests: tests/unit/testing/test_tolerances.py (identical kept errors raise
+ToleranceError with a record r2 0.0, ok false; identical errors whose mean rounds off the common value also fail,
+including the five errors of 2.401025280511816e-12 that passed before; one flat case runs with MIN_R2_EXP lowered
+to -10 so that the flat check alone decides).
+
+APPROVED-BY-VERIFIER: "APPROVED: The change only tightens. Over 200,000 random cases no failing input starts passing, and every non-flat input keeps a bit-identical rate, R^2 and ok. The entry's numbers reproduce exactly, and both proposed tests kill a full revert." (verifier, 2026-12-24; its two recommendations, the false pass and a test with MIN_R2_EXP lowered, are applied above)

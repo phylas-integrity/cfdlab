@@ -153,10 +153,12 @@ def assert_exponential_convergence(
         _log({"kind": "exp_order", "label": label, "ns": ns_a.tolist(), "errs": er_a.tolist(), "ok": False})
         raise ToleranceError(f"{label}: fewer than {MIN_LEVELS} levels above floor {floor:.3e}")
     x, y = ns_a[keep], np.log(er_a[keep])
+    flat = bool(np.ptp(y) == 0)  # identical kept errors: no decay, and R^2 would be 0/0 (docs/decisions/tolerances.md)
     fit: NDArray[np.float64] = np.polyfit(x, y, 1)
     slope, icpt = float(fit[0]), float(fit[1])
-    r2 = 1 - float(np.sum((y - (slope * x + icpt)) ** 2)) / float(np.sum((y - y.mean()) ** 2))
-    ok = slope < 0 and r2 >= MIN_R2_EXP
+    ss_tot = float(np.sum((y - y.mean()) ** 2))
+    r2 = 0.0 if flat or ss_tot == 0 else 1 - float(np.sum((y - (slope * x + icpt)) ** 2)) / ss_tot
+    ok = not flat and slope < 0 and r2 >= MIN_R2_EXP
     _log(
         {
             "kind": "exp_order",

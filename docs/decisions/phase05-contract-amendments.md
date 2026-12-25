@@ -262,3 +262,6 @@
     line (c_D 5.58356604, matching amendment 26) and died; a 20-step probe shows that the test's forcing CG reaches
     `max_steps` at D/h = 80 from a cold start, the likely cause. The script runs D/h = 80 with that CG first and
     falls back to `FactoredSolve` (same matrix and residual test) if it fails; the log names the solver used.
+    Human ruling (2026-12-24): RETRACTION_OVER_H stays 0.42. The Couette calibration gap recorded above (0.3687 at
+    D/h = 40 option b, 0.3228 with the outer ring on R_o) is disclosed, not acted on; P05-C08, P05-C09, amendments
+    26, 28 and 29 and the Phase 7F runs that use 0.42 are not rerun.

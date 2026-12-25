@@ -586,6 +586,35 @@ def test_exponential_convergence_zero_slope_fails(metrics, monkeypatch):
     assert _records(metrics)[-1]["rate"] == 0.0
 
 
+@pytest.mark.parametrize(
+    ("value", "n"),
+    [(1e-2, 4), (2.2e-7, 5), (2.401025280511816e-12, 5)],
+    ids=["exact_zero_variance", "mean_rounds_r2_0p8", "mean_rounds_passed_before"],
+)
+def test_exponential_convergence_identical_errors_fail(metrics, value, n):
+    """Identical kept errors show no decay and must fail with ToleranceError (docs/decisions/tolerances.md, 2026-12-24).
+
+    Before the fix, four errors of 1e-2 raised ZeroDivisionError (R^2 = 0/0), and when ln(err).mean() rounds off the
+    common value the total sum of squares is of order 1e-29: five errors of 2.2e-7 gave R^2 0.80, and five of
+    2.401025280511816e-12 gave R^2 1.0 with slope about -1e-16 and passed.
+    """
+    with pytest.raises(tol.ToleranceError, match="flat"):
+        tol.assert_exponential_convergence(list(range(1, n + 1)), [value] * n, reference_abs=1.0, label="flat")
+    rec = _records(metrics)[-1]
+    assert rec["r2"] == 0.0
+    assert rec["ok"] is False
+
+
+def test_exponential_convergence_identical_errors_fail_on_flat_check_alone(metrics, monkeypatch):
+    """With MIN_R2_EXP lowered to -10 the R^2 test cannot reject, so only the flat check decides."""
+    monkeypatch.setattr(tol, "MIN_R2_EXP", -10.0)
+    with pytest.raises(tol.ToleranceError, match="flat"):
+        tol.assert_exponential_convergence(
+            [1, 2, 3, 4, 5], [2.401025280511816e-12] * 5, reference_abs=1.0, label="flat"
+        )
+    assert _records(metrics)[-1]["ok"] is False
+
+
 def test_taylor_record_float32_and_floor_scaling(metrics):
     """Int hs/r0, float32, scale 3e4: floor = 100 * 10 * gamma_1(float32) * 3e4 ~ 1.79, n_ops = 1 (not 2: 3.58).
 

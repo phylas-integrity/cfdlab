@@ -39,6 +39,7 @@ def report(tmp_path_factory):
     return records, path
 
 
+@pytest.mark.slow  # builds the full report: 13 to 16 h on CPU (gates.md, 2026-12-24)
 @pytest.mark.perf
 def test_report_covers_every_exported_model_and_backend(report):
     """The file has exactly one finite record per (exported model, backend) with the absolute errors logged."""
@@ -54,6 +55,7 @@ def test_report_covers_every_exported_model_and_backend(report):
         assert r["n_ops"] > 0
 
 
+@pytest.mark.slow  # builds the full report: 13 to 16 h on CPU (gates.md, 2026-12-24)
 @pytest.mark.perf
 @pytest.mark.float32
 @pytest.mark.parametrize("entry", ROWS, ids=case_id)
@@ -75,6 +77,7 @@ def assert_within_acceptance(r: PrecisionRecord) -> float:
     return rel
 
 
+@pytest.mark.slow  # builds the full report: 13 to 16 h on CPU (gates.md, 2026-12-24)
 @pytest.mark.perf
 @pytest.mark.float32
 @pytest.mark.parametrize("entry", ROWS, ids=case_id)
